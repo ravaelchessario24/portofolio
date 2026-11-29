@@ -362,9 +362,11 @@ export function AllProjectsView({
                       Coming Soon
                     </span>
                     <p className="mt-2 text-xs font-mono text-neutral-500 dark:text-neutral-400">
-                      {lang === 'id'
-                        ? 'Sedang dalam tahap riset & eksplorasi data'
-                        : 'In research & dataset exploration phase'}
+                      {project.comingSoonNote
+                        ? pick(project.comingSoonNote, lang)
+                        : lang === 'id'
+                          ? 'Sedang dalam tahap pengembangan MVP'
+                          : 'MVP currently in development'}
                     </p>
                   </div>
                 ) : (
@@ -474,7 +476,7 @@ export function ExperienceTimelineView({
                   <>
                     <img
                       src={withBase(exp.src)}
-                      alt={exp.title}
+                      alt={pick(exp.title, lang)}
                       className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 block dark:hidden ${
                         exp.imageFit === 'contain'
                           ? 'object-contain p-1 bg-white'
@@ -483,7 +485,7 @@ export function ExperienceTimelineView({
                     />
                     <img
                       src={withBase(exp.srcDark)}
-                      alt={exp.title}
+                      alt={pick(exp.title, lang)}
                       className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 hidden dark:block ${
                         exp.imageFit === 'contain'
                           ? 'object-contain p-1 bg-neutral-900'
@@ -494,7 +496,7 @@ export function ExperienceTimelineView({
                 ) : (
                   <img
                     src={withBase(exp.src)}
-                    alt={exp.title}
+                    alt={pick(exp.title, lang)}
                     className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 ${
                       exp.imageFit === 'contain'
                         ? 'object-contain p-1 bg-white dark:bg-neutral-900'
@@ -504,7 +506,7 @@ export function ExperienceTimelineView({
                 )}
                 <div>
                   <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
-                    {exp.title}
+                    {pick(exp.title, lang)}
                   </h2>
                   <p className="text-xs font-medium text-neutral-600 dark:text-neutral-300">
                     {pick(exp.role, lang)} ·{' '}
@@ -539,7 +541,7 @@ export function ExperienceTimelineView({
                       onClick={() =>
                         onOpenLightbox(
                           withBase(photo.src),
-                          `${exp.title} — ${pick(exp.role, lang)}`,
+                          `${pick(exp.title, lang)} — ${pick(exp.role, lang)}`,
                           pick(photo.caption, lang),
                         )
                       }
@@ -670,7 +672,7 @@ export function AllAnimeMusicView({
         <h1 className="mt-3 text-xl md:text-2xl font-bold tracking-tight">
           {lang === 'id'
             ? 'Tentang Diriku — Film, Buku & Musik'
-            : 'Beyond the Data — Films, Books & Music'}
+            : 'About Me — Films, Books & Music'}
         </h1>
       </div>
 
@@ -1069,7 +1071,7 @@ export function ContactPageView({
           </a>
 
           <a
-            href={withBase('files/CV_Muhammad_Ravael_Chessario_Ramdoni.pdf')}
+            href={withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf')}
             target="_blank"
             rel="noopener noreferrer"
             className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
@@ -1184,7 +1186,7 @@ export function CommandMenuModal({
       label:
         lang === 'id'
           ? 'Tentang Diriku (Film, Buku & Musik)'
-          : 'Beyond the Data (Films, Books & Music)',
+          : 'About Me (Films, Books & Music)',
       icon: <Tv className="w-4 h-4" />,
       action: () => {
         onScrollToSection('movies');
@@ -1259,7 +1261,7 @@ export function CommandMenuModal({
       label: lang === 'id' ? 'Unduh CV / Résumé (PDF)' : 'Download CV / Résumé (PDF)',
       icon: <FileText className="w-4 h-4" />,
       action: () => {
-        window.open(withBase('files/CV_Muhammad_Ravael_Chessario_Ramdoni.pdf'), '_blank');
+        window.open(withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf'), '_blank');
         onClose();
       },
     },

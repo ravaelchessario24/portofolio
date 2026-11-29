@@ -357,14 +357,14 @@
   .mem-folder-anchor {
     position: absolute;
     top: 8px;
-    right: calc(100% + 16px);
+    right: calc(100% + max(12px, (18vw - 150px) / 2));
     margin: 0;
   }
 }
 
 @media (min-width: 1280px) {
   .mem-folder-anchor {
-    right: calc(100% + 16px + 2vw);
+    right: calc(100% + (26vw - 150px) / 2);
   }
 }
 

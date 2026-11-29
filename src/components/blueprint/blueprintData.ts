@@ -10,6 +10,8 @@ import {
   Wrench,
   ServerCog,
   Headset,
+  ShieldCheck,
+  FlaskConical,
 } from 'lucide-react';
 import {
   SiPython,
@@ -38,6 +40,12 @@ export type TechKey =
   | 'python'
   | 'sql'
   | 'mysql'
+  | 'postgresql'
+  | 'sqlalchemy'
+  | 'bcrypt'
+  | 'sqlite'
+  | 'openpyxl'
+  | 'pytest'
   | 'excel'
   | 'pivottable'
   | 'xlookup'
@@ -57,6 +65,12 @@ export const iconMap: Record<TechKey, TechIcon> = {
   python: SiPython,
   sql: Database,
   mysql: SiMysql,
+  postgresql: SiPostgresql,
+  sqlalchemy: Database,
+  bcrypt: ShieldCheck,
+  sqlite: Database,
+  openpyxl: FileSpreadsheet,
+  pytest: FlaskConical,
   excel: FileSpreadsheet,
   pivottable: Table2,
   xlookup: BarChart3,
@@ -77,6 +91,12 @@ export const techNames: Record<TechKey, string> = {
   python: 'Python',
   sql: 'SQL',
   mysql: 'MySQL',
+  postgresql: 'PostgreSQL',
+  sqlalchemy: 'SQLAlchemy',
+  bcrypt: 'bcrypt',
+  sqlite: 'SQLite',
+  openpyxl: 'openpyxl',
+  pytest: 'pytest',
   excel: 'Microsoft Excel',
   pivottable: 'Pivot Table & Slicer',
   xlookup: 'XLOOKUP & SUMIFS',
@@ -95,13 +115,14 @@ export const techNames: Record<TechKey, string> = {
 
 export interface BlueprintExperience {
   id: string;
-  title: string;
+  title: { id: string; en: string } | string;
   role: { id: string; en: string };
   dates: { id: string; en: string };
   location: { id: string; en: string };
   src: string;
   srcDark?: string;
   type: { id: string; en: string };
+  isCurrent?: boolean;
   imageFit?: 'contain' | 'cover';
   points: { id: string[]; en: string[] };
   tech: ({ id: string; en: string } | string)[];
@@ -110,6 +131,50 @@ export interface BlueprintExperience {
 }
 
 export const blueprintExperiences: BlueprintExperience[] = [
+  {
+    id: 'donshiro-it-support',
+    title: {
+      id: 'Donshiro (Servis Komputer dan Laptop)',
+      en: 'Donshiro (Computer & Laptop Repair)',
+    },
+    role: {
+      id: 'IT Support Assistant',
+      en: 'IT Support Assistant',
+    },
+    dates: { id: 'Jan 2026 – Sekarang', en: 'Jan 2026 – Present' },
+    location: { id: 'Tangerang, Indonesia', en: 'Tangerang, Indonesia' },
+    src: 'images/donshiro-logo.webp',
+    srcDark: 'images/donshiro-logo-dark.webp',
+    type: { id: 'Aktif · Sekarang', en: 'Active · Present' },
+    isCurrent: true,
+    imageFit: 'contain',
+    points: {
+      id: [
+        'Penerimaan & Ringkasan Teknis 100+ Klien: Menangani penerimaan dan menggali detail keluhan perangkat komputer maupun laptop dari 100+ klien untuk menyusun ringkasan teknis yang akurat sebagai acuan perbaikan tim teknisi.',
+        'Jembatan Komunikasi Troubleshooting: Menjembatani komunikasi antara kebutuhan pengguna dan tim teknisi guna mempercepat proses troubleshooting serta meminimalkan miskomunikasi dalam penanganan masalah perangkat.',
+        'Administrasi Servis & Pembaruan Proaktif: Mengelola pencatatan administrasi servis secara terstruktur dan memberikan pembaruan status pengerjaan secara proaktif kepada pelanggan hingga perangkat selesai diperbaiki.',
+      ],
+      en: [
+        'Device Intake & Technical Triage for 100+ Clients: Handled intake and gathered detailed computer and laptop issue symptoms from 100+ clients to produce accurate technical summaries guiding the repair technicians.',
+        'Bridging Users & Technicians: Translated user-reported issues into clear technical context for the repair team to speed up troubleshooting and minimize miscommunication.',
+        'Structured Service Administration: Managed structured service records and proactively updated customers on repair status until every device was resolved and returned.',
+      ],
+    },
+    tech: [
+      'IT Support',
+      'Troubleshooting',
+      { id: 'Administrasi Servis', en: 'Service Administration' },
+      { id: 'Komunikasi Teknis', en: 'Technical Communication' },
+      { id: 'Dokumentasi Klien', en: 'Client Documentation' },
+    ],
+    metrics: [
+      { label: { id: 'Klien Ditangani', en: 'Clients Assisted' }, value: '100+' },
+      { label: { id: 'Peran', en: 'Role' }, value: 'IT Support' },
+      { label: { id: 'Status', en: 'Status' }, value: 'Sekarang' },
+      { label: { id: 'Mulai', en: 'Started' }, value: 'Jan 2026' },
+    ],
+    photos: [],
+  },
   {
     id: 'magang-paud',
     title: 'PAUD KB Flamboyan',
@@ -281,6 +346,7 @@ export interface BlueprintProject {
   status: 'live' | 'building' | 'research' | 'coming-soon';
   hasPin: boolean;
   isComingSoon?: boolean;
+  comingSoonNote?: { id: string; en: string };
   metrics?: { label: { id: string; en: string }; value: string }[];
 }
 
@@ -453,6 +519,52 @@ export const blueprintProjects: BlueprintProject[] = [
       { label: { id: 'Retensi Pasien Aktif', en: 'Active Retention Rate' }, value: '70,5%' },
       { label: { id: 'Anomali SIMRS Teraudit', en: 'SIMRS Anomalies Audited' }, value: '12.753' },
     ],
+  },
+  {
+    slug: 'mini-it-helpdesk',
+    title: {
+      id: 'Mini IT Helpdesk & Sistem Manajemen Tiket',
+      en: 'Mini IT Helpdesk & Ticketing Management System',
+    },
+    imageTitle: 'Mini IT Helpdesk Web App',
+    src: '',
+    gallery: [],
+    description: {
+      id: 'Aplikasi web berbasis peran (User & Admin) untuk melaporkan dan mengelola tiket kendala IT kantor/instansi dengan autentikasi password bcrypt, filter status/kategori/prioritas, serta dashboard statistik tren tiket harian dan rata-rata waktu penyelesaian di PostgreSQL (Supabase).',
+      en: 'Role-based web application (User & Admin) for reporting and managing office IT support tickets—featuring bcrypt password hashing, status/category/priority filters, and an admin analytics view for daily ticket trends and mean resolution time on PostgreSQL (Supabase).',
+    },
+    longDescription: { id: [], en: [] },
+    tech: ['python', 'streamlit', 'postgresql', 'sqlalchemy', 'bcrypt'],
+    status: 'coming-soon',
+    hasPin: false,
+    isComingSoon: true,
+    comingSoonNote: {
+      id: 'Pelaporan Tiket IT, 2 Peran (User/Admin) & Statistik Penyelesaian',
+      en: 'Role-Based IT Ticketing & Resolution Analytics MVP',
+    },
+  },
+  {
+    slug: 'excel-csv-validator',
+    title: {
+      id: 'Excel/CSV Importer dengan Validasi Kualitas Data',
+      en: 'Config-Driven Excel/CSV Importer & Data Validator',
+    },
+    imageTitle: 'Excel/CSV Importer & Validator',
+    src: '',
+    gallery: [],
+    description: {
+      id: 'Aplikasi pengunggah file .xlsx/.csv mentah dengan aturan validasi terpusat berbasis konfigurasi (kolom wajib, tipe data, format tanggal, rentang angka, dan cek duplikat), unduhan laporan baris error beserta alasannya, serta penyimpanan khusus baris valid ke database lengkap dengan log riwayat import.',
+      en: 'Data ingestion app that validates messy .xlsx/.csv uploads against a centralized rule config (required columns, data types, date formats, numeric ranges, and duplicate checks), exports row-level error reports, and commits only valid rows to the database with import audit logs.',
+    },
+    longDescription: { id: [], en: [] },
+    tech: ['python', 'streamlit', 'pandas', 'sqlalchemy', 'openpyxl', 'sqlite', 'pytest'],
+    status: 'coming-soon',
+    hasPin: false,
+    isComingSoon: true,
+    comingSoonNote: {
+      id: 'Pemeriksaan Kualitas Data, Laporan Error & Riwayat Log Import',
+      en: 'Data Quality Gatekeeper, Error Report Export & Import Audit Log',
+    },
   },
 ];
 

@@ -72,7 +72,7 @@ const NAV_ITEMS = [
   { label: { id: 'Keahlian', en: 'Skills' }, href: 'skills' },
   { label: { id: 'Pendidikan', en: 'Education' }, href: 'education' },
   { label: { id: 'Highlights', en: 'Highlights' }, href: 'highlights' },
-  { label: { id: 'Tentang Diriku', en: 'Beyond the Data' }, href: 'movies' },
+  { label: { id: 'Tentang Diriku', en: 'About Me' }, href: 'movies' },
 ];
 
 export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
@@ -469,37 +469,112 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
         </div>
 
-        {/* Redesigned Profile Header + Cursor-Following Pixel Cat Divider */}
-        <div data-bp="profile" className="px-3.5 sm:px-5 pt-4 sm:pt-5">
-          {/* Top Row: Avatar + Name & Location + Controls */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 pb-3.5">
-            <div className="order-2 sm:order-1 flex items-center gap-3 sm:gap-3.5 min-w-0 w-full sm:w-auto sm:flex-1">
+        {/* Architectural Dotted-Grid Profile Bar (Photo | Tagline + Controls / Tommy Rail / Name | Location) */}
+        <div data-bp="profile" className="relative flex items-stretch">
+          {/* Left Avatar Cell — Separated by Vertical Dotted Line */}
+          <div className="relative w-[96px] sm:w-[128px] shrink-0 p-1.5 sm:p-2 flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() =>
+                openLightbox(
+                  withBase('images/ravael-profile.webp'),
+                  'Muhammad Ravael Chessario Ramdoni',
+                  lang === 'id'
+                    ? 'S1 Teknologi Informasi — ITB Ahmad Dahlan Jakarta (IPK 3,77 / 4,00 · Cum Laude)'
+                    : 'B.Sc. in Information Technology — ITB Ahmad Dahlan Jakarta (GPA 3.77 / 4.00 · Cum Laude)',
+                )
+              }
+              data-bp="avatar"
+              className="relative w-full aspect-square sm:h-full rounded-[12px] overflow-hidden block cursor-zoom-in border border-neutral-300 dark:border-neutral-700 bg-white shadow-2xs"
+            >
+              <img
+                src={withBase('images/ravael-profile.webp')}
+                alt="Muhammad Ravael Chessario Ramdoni"
+                className="w-full h-full object-cover transition-transform duration-500 ease-out hover:scale-105"
+              />
+            </button>
+            <div
+              className="absolute top-0 bottom-0 right-0 w-[1px] pointer-events-none"
+              style={dashedY}
+            />
+          </div>
+
+          {/* Right Profile Cells: Top Action Row + Tommy Dotted Rail + Name & Location */}
+          <div className="relative flex-1 flex flex-col justify-between min-w-0">
+            {/* Top Row: Bold Tagline + Controls */}
+            <div className="px-2.5 sm:px-4 pt-2 pb-1 flex flex-wrap sm:flex-nowrap justify-between items-center gap-x-2.5 gap-y-1.5">
               <button
                 type="button"
-                onClick={() =>
-                  openLightbox(
-                    withBase('images/ravael-profile.webp'),
-                    'Muhammad Ravael Chessario Ramdoni',
-                    lang === 'id'
-                      ? 'S1 Teknologi Informasi — ITB Ahmad Dahlan Jakarta (IPK 3,77 / 4,00 · Cumlaude)'
-                      : 'B.Sc. in Information Technology — ITB Ahmad Dahlan Jakarta (GPA 3.77 / 4.00 · Cumlaude)',
-                  )
-                }
-                data-bp="avatar"
-                className="relative w-[84px] h-[84px] sm:w-[96px] sm:h-[96px] rounded-[15px] overflow-hidden shrink-0 cursor-zoom-in border border-neutral-200/90 dark:border-neutral-700 bg-white shadow-2xs"
+                onClick={() => navigateToView('home')}
+                data-bp="tagline"
+                className="order-2 sm:order-1 w-full sm:w-auto text-[10.5px] sm:text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100 hover:opacity-80 leading-snug cursor-pointer text-left min-w-0 sm:flex-1"
               >
-                <img
-                  src={withBase('images/ravael-profile.webp')}
-                  alt="Muhammad Ravael Chessario Ramdoni"
-                  className="w-full h-full object-cover transition-transform duration-500 ease-out hover:scale-105"
-                />
+                {lang === 'id'
+                  ? 'Seorang Data dan Tech Enthusiast yang suka vibe coding'
+                  : 'A Data and Tech Enthusiast who loves vibe coding'}
               </button>
 
-              <div className="min-w-0 flex-1">
+              <div
+                data-bp="controls"
+                className="order-1 sm:order-2 ml-auto sm:ml-0 flex items-center gap-1.5 shrink-0"
+              >
+                {/* ID / EN Switcher */}
+                <button
+                  type="button"
+                  onClick={toggleLang}
+                  aria-label="Switch Language ID / EN"
+                  className="inline-flex items-center gap-1 h-7 sm:h-7 px-2 text-[10.5px] sm:text-[11px] font-mono rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
+                >
+                  <span
+                    className={
+                      lang === 'id' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-45'
+                    }
+                  >
+                    ID
+                  </span>
+                  <span className="opacity-35">/</span>
+                  <span
+                    className={
+                      lang === 'en' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-45'
+                    }
+                  >
+                    EN
+                  </span>
+                </button>
+
+                {/* Circular Search / Command Menu Trigger */}
+                <button
+                  type="button"
+                  onClick={() => setCmdOpen(true)}
+                  aria-label="Open Command Menu"
+                  title={lang === 'id' ? 'Cari / Menu Cepat (⌘K)' : 'Search / Command Menu (⌘K)'}
+                  className="w-7 h-7 rounded-full inline-flex items-center justify-center bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                </button>
+
+                {/* Dark / Light Theme Toggle */}
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label="Toggle Theme"
+                  className="w-7 h-7 rounded-lg inline-flex items-center justify-center bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
+                >
+                  {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Interactive Roaming Pixel Cat ("Tommy") on Horizontal Dotted Divider */}
+            <ProfileCatPet lang={lang} />
+
+            {/* Bottom Row: Full Name | Dotted Separator | Location */}
+            <div className="flex flex-col sm:flex-row sm:items-stretch min-w-0">
+              <div className="px-2.5 sm:px-4 py-1.5 sm:py-2 flex-1 min-w-0 flex items-center">
                 <h1
                   onClick={() => navigateToView('home')}
                   data-bp="title"
-                  className="text-[16px] sm:text-[17.5px] md:text-[18.5px] 2xl:text-[20px] font-bold tracking-tight text-neutral-950 dark:text-neutral-50 leading-snug cursor-pointer"
+                  className="text-[14px] sm:text-[16.5px] md:text-[18px] 2xl:text-[20px] font-bold tracking-tight text-neutral-950 dark:text-neutral-50 leading-snug cursor-pointer"
                   style={{
                     textShadow:
                       '-0.4px 0 rgba(255,0,80,0.22), 0.4px 0 rgba(0,200,255,0.22)',
@@ -507,80 +582,33 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 >
                   Muhammad Ravael Chessario Ramdoni
                 </h1>
+              </div>
 
-                <p
+              {/* Dotted Separator between Full Name and Location */}
+              <div className="block sm:hidden w-full h-[1px]" style={dashedX} />
+              <div className="hidden sm:block w-[1px] shrink-0" style={dashedY} />
+
+              <div className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 shrink-0 flex items-center">
+                <span
                   data-bp="loc"
-                  className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400"
+                  className="text-[10.5px] sm:text-xs text-neutral-500 dark:text-neutral-400 font-medium tracking-wide whitespace-nowrap"
                 >
                   Tangerang, Indonesia
-                </p>
+                </span>
               </div>
             </div>
-
-            <div
-              data-bp="controls"
-              className="order-1 sm:order-2 ml-auto sm:ml-0 flex items-center gap-1.5 shrink-0 self-start sm:self-start"
-            >
-              {/* ID / EN Switcher */}
-              <button
-                type="button"
-                onClick={toggleLang}
-                aria-label="Switch Language ID / EN"
-                className="inline-flex items-center gap-1 h-7 sm:h-8 px-2.5 text-[10.5px] sm:text-[11px] font-mono rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
-              >
-                <span
-                  className={
-                    lang === 'id' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-45'
-                  }
-                >
-                  ID
-                </span>
-                <span className="opacity-35">/</span>
-                <span
-                  className={
-                    lang === 'en' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-45'
-                  }
-                >
-                  EN
-                </span>
-              </button>
-
-              {/* Circular Search / Command Menu Trigger */}
-              <button
-                type="button"
-                onClick={() => setCmdOpen(true)}
-                aria-label="Open Command Menu"
-                title={lang === 'id' ? 'Cari / Menu Cepat (⌘K)' : 'Search / Command Menu (⌘K)'}
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full inline-flex items-center justify-center bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
-              >
-                <Search className="w-3.5 h-3.5" />
-              </button>
-
-              {/* Dark / Light Theme Toggle */}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle Theme"
-                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg inline-flex items-center justify-center bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
-              >
-                {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-              </button>
-            </div>
           </div>
-
-          {/* Interactive Cursor-Following Pixel Cat on Horizontal Divider */}
-          <ProfileCatPet lang={lang} />
         </div>
 
-        {/* Subview Top Full-Bleed Divider */}
-        {view !== 'home' && (
-          <div className="relative w-full h-[1px] mt-4 z-20">
-            <div
-              className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
-              style={dashedX}
-            />
-          </div>
-        )}
+        {/* Full-Bleed Horizontal Blueprint Line 2 (Directly Below Dotted Profile Bar) */}
+        <div className="relative w-full h-[1px] z-20">
+          <div
+            className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
+            style={dashedX}
+          />
+          <div className="hidden md:block absolute left-0 top-0 w-[3px] h-[3px] -translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
+          <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
+        </div>
 
         {/* ====================================================================
            SUB-VIEWS OR MAIN HOME VIEW
@@ -640,23 +668,14 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
         {view === 'home' && (
           <>
-            {/* INTRO TAGLINE, BIO, CTA BUTTONS & SOCIAL PILLS */}
-            <div className="pt-3.5 px-3 sm:px-5 pb-6">
-              <p
-                data-bp="tagline"
-                className="text-[11px] sm:text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100 leading-relaxed"
-              >
-                {lang === 'id'
-                  ? 'Seorang Data dan Tech Enthusiast yang suka vibe coding'
-                  : 'A Data and Tech Enthusiast who loves vibe coding'}
-              </p>
-
+            {/* BIO, CTA BUTTONS & SOCIAL PILLS */}
+            <div className="pt-4 px-3.5 sm:px-5 pb-6">
               <p
                 data-bp="bio"
-                className="mt-2 text-xs sm:text-[13.5px] md:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed"
+                className="text-xs sm:text-[13.5px] md:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed"
               >
                 {lang === 'id'
-                  ? 'Halo, saya Ravael. Saya terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu, magang, maupun proyek yang memungkinkan saya berkembang sebagai Data Analyst, Data Scientist, dan Tenaga IT.'
+                  ? 'Halo, aku Ravael. Aku terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu, magang, maupun proyek yang memungkinkan aku berkembang sebagai Data Analyst, Data Scientist, dan Tenaga IT.'
                   : "Hi, I'm Ravael. I'm open to contributing through full-time roles, internships, or projects that allow me to grow as a Data Analyst, Data Scientist, and IT Staff."}
               </p>
 
@@ -699,7 +718,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 </a>
 
                 <a
-                  href={withBase('files/CV_Muhammad_Ravael_Chessario_Ramdoni.pdf')}
+                  href={withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:opacity-90 transition"
@@ -710,15 +729,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
               </div>
             </div>
 
-            {/* Full-Bleed Horizontal Blueprint Line 2 (Below Hero Profile Card) */}
-            <div className="relative w-full h-[1px] mb-4 z-20">
-              <div
-                className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
-                style={dashedX}
-              />
-              <div className="hidden md:block absolute left-0 top-0 w-[3px] h-[3px] -translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
-              <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
-            </div>
+            {/* In-Column Horizontal Dotted Divider (Below Bio & CTA Block) */}
+            <div className="w-full h-[1px] mb-4" style={dashedX} />
 
             {/* ================================================================
                1. EXPERIENCES SECTION
@@ -745,7 +757,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                               <>
                                 <img
                                   src={withBase(exp.src)}
-                                  alt={exp.title}
+                                  alt={pick(exp.title, lang)}
                                   className={`w-11 h-11 rounded-md border border-neutral-300 dark:border-neutral-700 shrink-0 block dark:hidden ${
                                     exp.imageFit === 'contain'
                                       ? 'object-contain p-1 bg-white'
@@ -754,7 +766,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                 />
                                 <img
                                   src={withBase(exp.srcDark)}
-                                  alt={exp.title}
+                                  alt={pick(exp.title, lang)}
                                   className={`w-11 h-11 rounded-md border border-neutral-300 dark:border-neutral-700 shrink-0 hidden dark:block ${
                                     exp.imageFit === 'contain'
                                       ? 'object-contain p-1 bg-neutral-900'
@@ -765,7 +777,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                             ) : (
                               <img
                                 src={withBase(exp.src)}
-                                alt={exp.title}
+                                alt={pick(exp.title, lang)}
                                 className={`w-11 h-11 rounded-md border border-neutral-300 dark:border-neutral-700 shrink-0 ${
                                   exp.imageFit === 'contain'
                                     ? 'object-contain p-1 bg-white dark:bg-neutral-900'
@@ -776,9 +788,18 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
                                 <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                                  {exp.title}
+                                  {pick(exp.title, lang)}
                                 </h3>
-                                <span className="text-[11px] font-mono px-2 py-[2px] rounded border border-dashed border-neutral-400/40 text-neutral-600 dark:text-neutral-400">
+                                <span
+                                  className={`inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-[2px] rounded border ${
+                                    exp.isCurrent
+                                      ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                                      : 'border-dashed border-neutral-400/40 text-neutral-600 dark:text-neutral-400'
+                                  }`}
+                                >
+                                  {exp.isCurrent && (
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                                  )}
                                   {pick(exp.type, lang)}
                                 </span>
                               </div>
@@ -830,7 +851,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                     onClick={() =>
                                       openLightbox(
                                         withBase(photo.src),
-                                        `${exp.title} — ${pick(exp.role, lang)}`,
+                                        `${pick(exp.title, lang)} — ${pick(exp.role, lang)}`,
                                         pick(photo.caption, lang),
                                       )
                                     }
@@ -896,6 +917,9 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 <div className="grid grid-cols-1 md:grid-cols-2">
                   {blueprintProjects.map((project, index) => {
                     const isComingSoon = Boolean(project.isComingSoon);
+                    const totalProjects = blueprintProjects.length;
+                    const notLastMobile = index < totalProjects - 1;
+                    const notLastDesktopRow = index < totalProjects - (totalProjects % 2 === 0 ? 2 : 1);
                     return (
                       <div
                         key={project.slug}
@@ -904,7 +928,11 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                         }}
                         className={`group p-4 transition-colors duration-300 hover:bg-neutral-100/40 dark:hover:bg-neutral-900/30 relative ${
                           isComingSoon ? 'cursor-default' : 'cursor-pointer'
-                        }`}
+                        } ${
+                          notLastMobile
+                            ? 'border-b border-dashed border-neutral-300/80 dark:border-neutral-800'
+                            : ''
+                        } ${notLastDesktopRow ? '' : 'md:border-b-0'}`}
                       >
                         {/* Framed Preview Container */}
                         <div
@@ -922,10 +950,12 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                               <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold">
                                 Coming Soon
                               </span>
-                              <p className="mt-2.5 text-xs font-mono text-neutral-500 dark:text-neutral-400">
-                                {lang === 'id'
-                                  ? 'Sedang dalam tahap riset & eksplorasi data'
-                                  : 'In research & dataset exploration phase'}
+                              <p className="mt-2.5 text-xs font-mono text-neutral-500 dark:text-neutral-400 max-w-[260px] leading-relaxed">
+                                {project.comingSoonNote
+                                  ? pick(project.comingSoonNote, lang)
+                                  : lang === 'id'
+                                    ? 'Sedang dalam tahap pengembangan MVP'
+                                    : 'MVP currently in development'}
                               </p>
                             </div>
                           ) : (
@@ -1096,7 +1126,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                           {lang === 'id' ? 'Pendidikan Tinggi' : 'Higher Education'}
                         </h3>
                         <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                          Cumlaude
+                          Cum Laude
                         </span>
                       </div>
 
@@ -1235,7 +1265,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   lenisRef={lenisRef}
                 />
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  {lang === 'id' ? 'Tentang Diriku' : 'Beyond the Data'}
+                  {lang === 'id' ? 'Tentang Diriku' : 'About Me'}
                 </h2>
 
                 {/* 1. Movies Poster Grid (Top) */}
@@ -1413,7 +1443,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   onClick={() => navigateToView('anime')}
                   className="hover:text-neutral-900 dark:hover:text-white cursor-pointer"
                 >
-                  {lang === 'id' ? 'Tentang Diriku' : 'Beyond the Data'}
+                  {lang === 'id' ? 'Tentang Diriku' : 'About Me'}
                 </button>
                 <span>·</span>
                 <button
@@ -1501,7 +1531,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             },
             {
               key: 'movies',
-              label: lang === 'id' ? 'Tentang' : 'Beyond',
+              label: lang === 'id' ? 'Tentang' : 'About Me',
               icon: Tv,
               active:
                 (view === 'home' && !isAtTop && activeSection === 'movies') || view === 'anime',

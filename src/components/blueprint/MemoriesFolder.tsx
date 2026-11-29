@@ -190,7 +190,6 @@ export function MemoriesFolder({
             <div className="mem-f-front" />
           </div>
         </button>
-        <div className="mem-folder-label">memories.zip</div>
       </div>
 
       {mounted &&

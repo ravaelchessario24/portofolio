@@ -8,28 +8,59 @@ interface ProfileCatPetProps {
   lang: Lang;
 }
 
-type CatMode = 'home' | 'running' | 'sitting' | 'returning';
+type CatMode = 'home' | 'running' | 'sitting' | 'returning' | 'dizzy';
 
-const SPONTANEOUS_LINES: Record<Lang, string[]> = {
+// Spoken ONLY when Tommy is resting at his home nest on the profile divider
+const HOME_LINES: Record<Lang, string[]> = {
   id: [
     'Aku Tommy, kamu siapa?',
     'Belai aku...',
-    'Halo! Aku Tommy, kucingnya Ravael',
-    'Eh, kursornya mau ke mana?',
-    'Jangan lupa cek proyeknya ya 👀',
-    'Data mentahnya udah rapi belum?',
-    'Ikut jalan-jalan di sini boleh ya~',
-    'SQL-nya jangan lupa di-run di bawah!',
+    'Nyaman banget rebahan di sarangku~',
+    'Gerakin kursor kalau mau ditemenin!',
+    'Lagi ngintip portofolio Ravael ya? 👀',
+    'Hoam... hangatnya di sarangku~',
   ],
   en: [
     "I'm Tommy, what's your name?",
     'Pet me...',
-    "Hi! I'm Tommy, Ravael's cat",
-    "Hey, where's that cursor going?",
+    'So cozy resting in my nest~',
+    'Move your cursor if you want company!',
+    "Checking out Ravael's portfolio? 👀",
+    'Yawn... nice and warm in my spot~',
+  ],
+};
+
+// Spoken ONLY while the cursor is actively moving & Tommy is running along!
+const RUNNING_LINES: Record<Lang, string[]> = {
+  id: [
+    'Aku ikut jalan-jalan ya~',
+    'Eh, kamu mau ke mana?',
+    'Tungguin aku dong~',
+    'Asik jalan-jalan bareng kamu!',
+  ],
+  en: [
+    "I'll tag along with you~",
+    'Hey, where are you going?',
+    'Wait up for me~',
+    'Yay, going for a walk together!',
+  ],
+};
+
+// Spoken when Tommy is sitting calmly beside the stopped cursor
+const SITTING_LINES: Record<Lang, string[]> = {
+  id: [
+    'Aku Tommy, kamu siapa?',
+    'Belai aku...',
+    'Jangan lupa cek proyeknya ya 👀',
+    'SQL-nya jangan lupa di-run di bawah!',
+    'Aku duduk nemenin di sini ya~',
+  ],
+  en: [
+    "I'm Tommy, what's your name?",
+    'Pet me...',
     "Don't forget to check the projects 👀",
-    'Is that raw dataset cleaned yet?',
-    'Mind if I tag along here?~',
     "Don't forget to run the SQL query below!",
+    "I'll sit right here with you~",
   ],
 };
 
@@ -48,27 +79,46 @@ const PET_LINES: Record<Lang, string[]> = {
   ],
 };
 
+// First 1–2 cursor-spin pranks: cute dizzy "cukup..." lines
+const DIZZY_CUTE_LINES: Record<Lang, string[]> = {
+  id: [
+    'Uwaa pusing... cukup kak, cukup~ 😵‍💫',
+    'Aduh cukup... muter-muter terus nih @_@',
+  ],
+  en: [
+    'Whoa dizzy... enough, enough please~ 😵‍💫',
+    'Oof enough... everything is spinning @_@',
+  ],
+};
+
+// Repeated cursor-spin pranks (3+ times): cute pouting / angry lines!
+const DIZZY_ANGRY_CUTE_LINES: Record<Lang, string[]> = {
+  id: [
+    'Hmph! Jail banget sih! Aku ngambek nih! 😾💢',
+    'Cukup ih!! Nanti aku gigit kursornya lho! >_<💢',
+    'Meeoow!! Jangan diputer terus ih, pusing tau! 🐾💢',
+  ],
+  en: [
+    "Hmph! Stop teasing me! I'm pouting now! 😾💢",
+    "Enough!! Or I'll nibble your cursor! >_<💢",
+    'Meeoow!! Stop spinning me around, meanie! 🐾💢',
+  ],
+};
+
 const RETURN_LINE: Record<Lang, string> = {
-  id: 'Aku balik ke tempatku dulu ya~',
-  en: 'Heading back to my spot now~',
+  id: 'Aku balik ke sarangku dulu ya~',
+  en: 'Heading back to my nest now~',
 };
 
 const LOADER_GUARD_MS = 2450; // Stay still at home while BlueprintLoader aligns 1:1
 const LEAVE_HOME_DELAY_MS = 580; // Gentle delay before leaving home so visitors aren't startled
 const CHASE_DELAY_MS = 420; // Polite pause before chasing cursor again
 const SIT_RETURN_IDLE_MS = 10_000; // Return home after > 10 seconds of sitting
+const DIZZY_DURATION_MS = 3900; // Sprawled dizzy recovery duration
 const MOVE_DEADZONE_PX = 48; // Ignore tiny cursor micro-movements while sitting
 
 /* ============================================================================
    PIXEL ART SPRITES (Ginger & Cream Tabby "Tommy")
-   Palette:
-   - Outline / Pupils: #3a2a1f
-   - Ginger coat:      #f2a65a
-   - Tabby stripes:    #d98334
-   - Inner ear / Nose: #f4a6b8
-   - White fur / Paws: #fffaf2
-   - Soft cheeks:      #fbe1c7
-   - Golden iris:      #e9a23b
    ============================================================================ */
 
 function PeekingTommySvg({
@@ -187,7 +237,7 @@ function RunningTommySvg({
       {/* Ground Soft Shadow */}
       <rect x="5" y="17" width="14" height="1" fill="rgba(0,0,0,0.16)" />
 
-      {/* Animated Wagging Tail (Left side x=0..5) */}
+      {/* Animated Wagging Tail */}
       {stride === 0 || stride === 3 ? (
         <>
           <rect x="1" y="4" width="2" height="2" fill="#3a2a1f" />
@@ -207,7 +257,7 @@ function RunningTommySvg({
         </>
       )}
 
-      {/* Torso Outline & Ginger Coat (x=5..16, y=7..13) */}
+      {/* Torso Outline & Ginger Coat */}
       <rect x="6" y="7" width="9" height="1" fill="#3a2a1f" />
       <rect x="5" y="8" width="1" height="5" fill="#3a2a1f" />
       <rect x="6" y="8" width="9" height="4" fill="#f2a65a" />
@@ -218,24 +268,20 @@ function RunningTommySvg({
       <rect x="7" y="12" width="9" height="2" fill="#fffaf2" />
       <rect x="6" y="13" width="9" height="1" fill="#3a2a1f" />
 
-      {/* Head Facing Forward-Right (x=13..22, y=1..11) */}
-      {/* Ears */}
+      {/* Head Facing Forward-Right */}
       <rect x="14" y="1" width="2" height="2" fill="#3a2a1f" />
       <rect x="15" y="2" width="1" height="2" fill="#f4a6b8" />
       <rect x="19" y="1" width="2" height="2" fill="#3a2a1f" />
       <rect x="19" y="2" width="1" height="2" fill="#f4a6b8" />
 
-      {/* Head Top & Cheeks */}
       <rect x="14" y="3" width="7" height="1" fill="#3a2a1f" />
       <rect x="13" y="4" width="1" height="6" fill="#3a2a1f" />
       <rect x="14" y="4" width="7" height="6" fill="#f2a65a" />
       <rect x="21" y="4" width="1" height="6" fill="#3a2a1f" />
 
-      {/* Forehead Stripe + Cream Muzzle Blaze */}
       <rect x="16" y="4" width="2" height="2" fill="#d98334" />
       <rect x="18" y="5" width="2" height="5" fill="#fffaf2" />
 
-      {/* Golden Eye + Pupil + Pink Nose */}
       <rect x="16" y="6" width="2" height="2" fill="#e9a23b" />
       <rect x="17" y="6" width="1" height="2" fill="#3a2a1f" />
       <rect x="20" y="6" width="1" height="2" fill="#3a2a1f" />
@@ -243,10 +289,9 @@ function RunningTommySvg({
       <rect x="15" y="8" width="3" height="2" fill="#fbe1c7" />
       <rect x="14" y="10" width="7" height="1" fill="#3a2a1f" />
 
-      {/* 4-Frame Galloping Legs with White Socks (#fffaf2) */}
+      {/* 4-Frame Galloping Legs */}
       {stride === 0 && (
         <>
-          {/* Extended Leap: Hind legs stretched back, front legs stretched forward */}
           <rect x="3" y="12" width="3" height="2" fill="#f2a65a" />
           <rect x="2" y="13" width="2" height="2" fill="#fffaf2" />
           <rect x="2" y="15" width="3" height="1" fill="#3a2a1f" />
@@ -258,7 +303,6 @@ function RunningTommySvg({
       )}
       {stride === 1 && (
         <>
-          {/* Mid Gather: Legs tucked neatly underneath */}
           <rect x="7" y="13" width="2" height="2" fill="#f2a65a" />
           <rect x="7" y="15" width="2" height="1" fill="#fffaf2" />
           <rect x="7" y="16" width="2" height="1" fill="#3a2a1f" />
@@ -270,7 +314,6 @@ function RunningTommySvg({
       )}
       {stride === 2 && (
         <>
-          {/* Alternating Stride */}
           <rect x="5" y="13" width="2" height="2" fill="#f2a65a" />
           <rect x="5" y="15" width="2" height="1" fill="#fffaf2" />
           <rect x="5" y="16" width="2" height="1" fill="#3a2a1f" />
@@ -282,7 +325,6 @@ function RunningTommySvg({
       )}
       {stride === 3 && (
         <>
-          {/* Push-off Stride */}
           <rect x="4" y="13" width="2" height="2" fill="#f2a65a" />
           <rect x="3" y="14" width="2" height="2" fill="#fffaf2" />
           <rect x="3" y="16" width="2" height="1" fill="#3a2a1f" />
@@ -323,7 +365,7 @@ function SittingTommySvg({
       {/* Ground Soft Shadow */}
       <rect x="4" y="19" width="13" height="1" fill="rgba(0,0,0,0.16)" />
 
-      {/* Gently Swaying Tail on the Right (x=15..21) */}
+      {/* Gently Swaying Tail on the Right */}
       {tailUp ? (
         <>
           <rect x="16" y="14" width="3" height="2" fill="#f2a65a" />
@@ -389,7 +431,7 @@ function SittingTommySvg({
       <rect x="11" y="9" width="3" height="1" fill="#fbe1c7" />
       <rect x="3" y="10" width="13" height="1" fill="#3a2a1f" />
 
-      {/* Upright Plump Sitting Body (y=11..18) */}
+      {/* Upright Plump Sitting Body */}
       <rect x="4" y="11" width="1" height="7" fill="#3a2a1f" />
       <rect x="5" y="11" width="10" height="7" fill="#f2a65a" />
       <rect x="15" y="11" width="1" height="7" fill="#3a2a1f" />
@@ -412,6 +454,130 @@ function SittingTommySvg({
   );
 }
 
+// Sprawled / Flopped Dizzy Tommy ("pusing dan geletak sebentar" + cute angry vein if teased repeatedly!)
+function DizzyTommySvg({
+  spinTick,
+  isAngryCute,
+}: {
+  spinTick: boolean;
+  isAngryCute: boolean;
+}) {
+  return (
+    <svg
+      viewBox="0 0 26 19"
+      width="52"
+      height="38"
+      shapeRendering="crispEdges"
+      className="block overflow-visible"
+    >
+      {/* Wide Sprawled Ground Shadow */}
+      <rect x="3" y="17" width="20" height="1" fill="rgba(0,0,0,0.17)" />
+
+      {/* Orbiting Dizzy Golden Stars Above Tommy's Head */}
+      {spinTick ? (
+        <>
+          <rect x="15" y="1" width="2" height="2" fill="#facc15" />
+          <rect x="22" y="2" width="2" height="2" fill="#fde047" />
+          <rect x="19" y="0" width="1" height="1" fill="#f59e0b" />
+        </>
+      ) : (
+        <>
+          <rect x="18" y="1" width="2" height="2" fill="#facc15" />
+          <rect x="14" y="2" width="2" height="2" fill="#fde047" />
+          <rect x="23" y="0" width="1" height="1" fill="#f59e0b" />
+        </>
+      )}
+
+      {/* Cute Red Pixel Anger Vein when teased repeatedly (3+ times) */}
+      {isAngryCute && (
+        <>
+          <rect x="22" y="3" width="1" height="2" fill="#ef4444" />
+          <rect x="21" y="4" width="3" height="1" fill="#ef4444" />
+          <rect x="23" y="5" width="1" height="1" fill="#dc2626" />
+        </>
+      )}
+
+      {/* Limp Tail on Left (x=0..5, y=13..16) */}
+      <rect x="0" y="14" width="3" height="2" fill="#f2a65a" />
+      <rect x="2" y="13" width="2" height="2" fill="#d98334" />
+      <rect x="4" y="13" width="2" height="2" fill="#f2a65a" />
+      <rect x="0" y="16" width="5" height="1" fill="#3a2a1f" />
+
+      {/* Little White Paws Sticking Up/Out Limply ("geletak") */}
+      <rect x="6" y="7" width="2" height="2" fill="#fffaf2" />
+      <rect x="6" y="6" width="2" height="1" fill="#3a2a1f" />
+      <rect x="12" y="7" width="2" height="2" fill="#fffaf2" />
+      <rect x="12" y="6" width="2" height="1" fill="#3a2a1f" />
+
+      {/* Sprawled Sideways Belly & Striped Ginger Torso (x=5..15, y=9..16) */}
+      <rect x="5" y="9" width="10" height="1" fill="#3a2a1f" />
+      <rect x="4" y="10" width="1" height="6" fill="#3a2a1f" />
+      <rect x="5" y="10" width="10" height="6" fill="#f2a65a" />
+      {/* Exposed Soft White Belly */}
+      <rect x="6" y="10" width="8" height="3" fill="#fffaf2" />
+      {/* Tabby Stripes along Bottom Back */}
+      <rect x="7" y="14" width="2" height="2" fill="#d98334" />
+      <rect x="11" y="14" width="2" height="2" fill="#d98334" />
+      <rect x="5" y="16" width="10" height="1" fill="#3a2a1f" />
+
+      {/* Lower Sprawled Paws */}
+      <rect x="6" y="15" width="2" height="2" fill="#fffaf2" />
+      <rect x="12" y="15" width="2" height="2" fill="#fffaf2" />
+
+      {/* Tilted Flopped Head on Right (x=15..24, y=6..16) */}
+      {/* Floppy Ears */}
+      <rect x="16" y="5" width="3" height="2" fill="#3a2a1f" />
+      <rect x="17" y="6" width="2" height="1" fill="#f4a6b8" />
+      <rect x="22" y="6" width="3" height="2" fill="#3a2a1f" />
+      <rect x="22" y="7" width="2" height="1" fill="#f4a6b8" />
+
+      {/* Head Box */}
+      <rect x="15" y="7" width="9" height="1" fill="#3a2a1f" />
+      <rect x="14" y="8" width="1" height="7" fill="#3a2a1f" />
+      <rect x="15" y="8" width="9" height="7" fill="#f2a65a" />
+      <rect x="24" y="8" width="1" height="7" fill="#3a2a1f" />
+      <rect x="15" y="15" width="9" height="1" fill="#3a2a1f" />
+
+      {/* Cream Blaze + Rosy/Puffed Cheeks */}
+      <rect x="18" y="9" width="3" height="5" fill="#fffaf2" />
+      <rect x="15" y="12" width="3" height="2" fill={isAngryCute ? '#fda4af' : '#fbe1c7'} />
+      <rect x="21" y="12" width="3" height="2" fill={isAngryCute ? '#fda4af' : '#fbe1c7'} />
+
+      {/* Cute Pink Tongue Blep Sticking Out! */}
+      <rect x="19" y="13" width="2" height="3" fill="#f4a6b8" />
+
+      {/* Dizzy Swirl / X-Eyes (or Furrowed Cute Angry Brows on 3+ pranks!) */}
+      {isAngryCute ? (
+        <>
+          {/* Furrowed Cute Pouting Brows + Swirl Eyes */}
+          <rect x="16" y="9" width="2" height="1" fill="#3a2a1f" />
+          <rect x="17" y="10" width="1" height="2" fill="#3a2a1f" />
+          <rect x="21" y="9" width="2" height="1" fill="#3a2a1f" />
+          <rect x="21" y="10" width="1" height="2" fill="#3a2a1f" />
+        </>
+      ) : spinTick ? (
+        <>
+          <rect x="16" y="9" width="1" height="1" fill="#3a2a1f" />
+          <rect x="17" y="10" width="1" height="1" fill="#3a2a1f" />
+          <rect x="16" y="11" width="1" height="1" fill="#3a2a1f" />
+          <rect x="21" y="10" width="1" height="1" fill="#3a2a1f" />
+          <rect x="22" y="9" width="1" height="1" fill="#3a2a1f" />
+          <rect x="22" y="11" width="1" height="1" fill="#3a2a1f" />
+        </>
+      ) : (
+        <>
+          <rect x="17" y="9" width="1" height="1" fill="#3a2a1f" />
+          <rect x="16" y="10" width="1" height="1" fill="#3a2a1f" />
+          <rect x="17" y="11" width="1" height="1" fill="#3a2a1f" />
+          <rect x="22" y="10" width="1" height="1" fill="#3a2a1f" />
+          <rect x="21" y="9" width="1" height="1" fill="#3a2a1f" />
+          <rect x="21" y="11" width="1" height="1" fill="#3a2a1f" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const homeCatRef = useRef<HTMLButtonElement>(null);
@@ -422,10 +588,12 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const [facingLeft, setFacingLeft] = useState(false);
   const [runFrame, setRunFrame] = useState(0);
   const [tailUp, setTailUp] = useState(false);
+  const [spinTick, setSpinTick] = useState(false);
   const [blinking, setBlinking] = useState(false);
   const [eyeDir, setEyeDir] = useState<-1 | 0 | 1>(0);
   const [pouncing, setPouncing] = useState(false);
   const [hearted, setHearted] = useState(false);
+  const [dizzyCount, setDizzyCount] = useState(0);
 
   const [bubbleText, setBubbleText] = useState<string>(lang === 'id' ? 'Halo!' : 'Hi!');
   const [showBubble, setShowBubble] = useState<boolean>(true);
@@ -435,10 +603,16 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const langRef = useRef<Lang>(lang);
   langRef.current = lang;
 
-  const spontaneousIdxRef = useRef<number>(0);
+  const modeRef = useRef<CatMode>('home');
+  const homeIdxRef = useRef<number>(0);
+  const runIdxRef = useRef<number>(0);
+  const sitIdxRef = useRef<number>(0);
   const petIdxRef = useRef<number>(0);
+  const dizzyCountRef = useRef<number>(0);
+  const lastRunBubbleTimeRef = useRef<number>(-10000);
   const bubbleHideTimerRef = useRef<number>(0);
   const sitSinceRef = useRef<number>(0);
+  const dizzyUntilRef = useRef<number>(0);
 
   const triggerBubble = useCallback((text: string, durationMs = 4300) => {
     window.clearTimeout(bubbleHideTimerRef.current);
@@ -449,7 +623,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     }, durationMs);
   }, []);
 
-  // Update initial greeting when language switches if still showing initial Halo!/Hi!
   useEffect(() => {
     setBubbleText((prev) => {
       if (prev === 'Halo!' || prev === 'Hi!') {
@@ -466,27 +639,48 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     };
   }, []);
 
-  // Spontaneous unexpected chat bubbles (no click required!)
+  // Context-aware spontaneous chat bubbles:
+  // - At home ('home'): ONLY cozy nest lines ("Aku Tommy...", "Belai aku...", "Nyaman banget...")
+  // - Running ('running'): ONLY cursor-walking lines ("Aku ikut jalan-jalan ya~", "Eh, kamu mau ke mana?")
+  // - Sitting ('sitting'): Friendly companion lines
   useEffect(() => {
     let nextTimer = 0;
 
-    // Hide initial "Halo!" after 3.8s, then introduce Tommy!
     const introTimer = window.setTimeout(() => {
-      const lines = SPONTANEOUS_LINES[langRef.current];
-      const firstLine = lines[0]; // "Aku Tommy, kamu siapa?" / "I'm Tommy, what's your name?"
-      spontaneousIdxRef.current = 1;
-      triggerBubble(firstLine, 4600);
+      if (modeRef.current === 'dizzy') return;
+      if (modeRef.current === 'running') {
+        const lines = RUNNING_LINES[langRef.current];
+        triggerBubble(lines[runIdxRef.current % lines.length], 4200);
+        runIdxRef.current += 1;
+      } else {
+        const lines = HOME_LINES[langRef.current];
+        triggerBubble(lines[0], 4600); // "Aku Tommy, kamu siapa?"
+        homeIdxRef.current = 1;
+      }
     }, 4200);
 
     const scheduleNext = () => {
-      const delay = 8200 + Math.random() * 4200; // Every ~8.2–12.4s
+      const delay = 8200 + Math.random() * 4000;
       nextTimer = window.setTimeout(() => {
-        if (document.visibilityState === 'visible') {
-          const lines = SPONTANEOUS_LINES[langRef.current];
-          const idx = spontaneousIdxRef.current % lines.length;
-          // Ensure the first two signature lines ("Aku Tommy..." & "Belai aku...") appear early, then mix!
-          spontaneousIdxRef.current += 1;
-          triggerBubble(lines[idx], 4400);
+        if (document.visibilityState === 'visible' && modeRef.current !== 'dizzy') {
+          const m = modeRef.current;
+          if (m === 'home') {
+            const lines = HOME_LINES[langRef.current];
+            const line = lines[homeIdxRef.current % lines.length];
+            homeIdxRef.current += 1;
+            triggerBubble(line, 4400);
+          } else if (m === 'running') {
+            const lines = RUNNING_LINES[langRef.current];
+            const line = lines[runIdxRef.current % lines.length];
+            runIdxRef.current += 1;
+            lastRunBubbleTimeRef.current = performance.now();
+            triggerBubble(line, 4000);
+          } else if (m === 'sitting') {
+            const lines = SITTING_LINES[langRef.current];
+            const line = lines[sitIdxRef.current % lines.length];
+            sitIdxRef.current += 1;
+            triggerBubble(line, 4400);
+          }
         }
         scheduleNext();
       }, delay);
@@ -501,7 +695,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     };
   }, [triggerBubble]);
 
-  // Natural blinking & gentle tail sway
+  // Natural blinking, gentle tail sway & dizzy star orbit tick
   useEffect(() => {
     let blinkTimeout = 0;
     let closeTimeout = 0;
@@ -520,14 +714,19 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       setTailUp((prev) => !prev);
     }, 780);
 
+    const dizzyStarTimer = window.setInterval(() => {
+      setSpinTick((prev) => !prev);
+    }, 220);
+
     return () => {
       window.clearTimeout(blinkTimeout);
       window.clearTimeout(closeTimeout);
       window.clearInterval(tailTimer);
+      window.clearInterval(dizzyStarTimer);
     };
   }, []);
 
-  // Main 2D Roaming State Machine (Home -> Polite Delay -> Running -> Sitting -> >10s -> Returning -> Home)
+  // Main 2D Roaming + Cursor-Spin Dizzy Easter Egg State Machine
   useEffect(() => {
     const track = trackRef.current;
     const homeCat = homeCatRef.current;
@@ -541,8 +740,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     const mountTime = performance.now();
 
     const getHomeTrackOffsetX = () => {
-      const w = track.clientWidth || 400;
-      return Math.max(14, Math.min(w - 50, Math.round(w * 0.72)));
+      const w = track.clientWidth || 360;
+      return Math.max(14, Math.min(w - 50, Math.round(w * 0.66)));
     };
 
     const getHomeViewportPos = () => {
@@ -556,7 +755,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       };
     };
 
-    // Place home cat deterministically at 72% width
     homeCat.style.transform = `translate3d(${getHomeTrackOffsetX()}px, 0px, 0)`;
 
     if (prefersReduced) {
@@ -584,13 +782,15 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     let lastAlign: 'left' | 'center' | 'right' = 'center';
     let lastBelow = false;
 
+    // Rolling cursor trajectory samples for the spin/shake dizzy Easter egg
+    const spinSamples: { x: number; y: number; t: number }[] = [];
+
     const isOverlayBlocking = () =>
       Boolean(document.querySelector('[role="dialog"], .mem-overlay.is-open'));
 
     const computeTargetNearCursor = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      // Polite offset beside & slightly below cursor tip so Tommy never crowds hovered buttons/text
       const sideOffset = posX <= cursorX ? -56 : 34;
       const rawX = cursorX + sideOffset;
       const rawY = cursorY + 14;
@@ -603,8 +803,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     const syncBubbleEdgeSafety = (x: number, y: number) => {
       const vw = window.innerWidth;
       const nextAlign: 'left' | 'center' | 'right' =
-        x < 105 ? 'left' : x > vw - 150 ? 'right' : 'center';
-      const nextBelow = y < 44;
+        x < 120 ? 'left' : x > vw - 170 ? 'right' : 'center';
+      const nextBelow = y < 48;
       if (nextAlign !== lastAlign) {
         lastAlign = nextAlign;
         setBubbleAlign(nextAlign);
@@ -618,27 +818,77 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     const setModeSync = (next: CatMode) => {
       if (currentMode !== next) {
         currentMode = next;
+        modeRef.current = next;
         setMode(next);
       }
     };
 
+    const triggerDizzyEasterEgg = (now: number) => {
+      if (chaseScheduledTimer) {
+        window.clearTimeout(chaseScheduledTimer);
+        chaseScheduledTimer = 0;
+      }
+      spinSamples.length = 0;
+
+      if (currentMode === 'home') {
+        const home = getHomeViewportPos();
+        posX = Math.max(18, Math.min(window.innerWidth - 68, home.x));
+        posY = Math.max(24, Math.min(window.innerHeight - 56, home.y - 10));
+      }
+
+      velX = 0;
+      velY = 0;
+      dizzyUntilRef.current = now + DIZZY_DURATION_MS;
+
+      const nextCount = dizzyCountRef.current + 1;
+      dizzyCountRef.current = nextCount;
+      setDizzyCount(nextCount);
+
+      syncBubbleEdgeSafety(posX, posY);
+      setModeSync('dizzy');
+      triggerHapticAndSound('tap');
+
+      if (nextCount <= 2) {
+        const cutePool = DIZZY_CUTE_LINES[langRef.current];
+        triggerBubble(cutePool[(nextCount - 1) % cutePool.length], DIZZY_DURATION_MS + 400);
+      } else {
+        const angryPool = DIZZY_ANGRY_CUTE_LINES[langRef.current];
+        triggerBubble(angryPool[(nextCount - 3) % angryPool.length], DIZZY_DURATION_MS + 600);
+      }
+    };
+
     const startRunningFromCurrent = () => {
-      if (!pointerInsidePage || document.visibilityState !== 'visible' || isOverlayBlocking()) {
+      if (
+        !pointerInsidePage ||
+        document.visibilityState !== 'visible' ||
+        isOverlayBlocking() ||
+        currentMode === 'dizzy'
+      ) {
         return;
       }
+      const now = performance.now();
       if (currentMode === 'home') {
         const home = getHomeViewportPos();
         posX = Math.max(14, Math.min(window.innerWidth - 58, home.x));
         posY = Math.max(14, Math.min(window.innerHeight - 54, home.y - 12));
         velX = 0;
-        velY = -18; // Cute little hop up out of his home divider!
+        velY = -18;
       }
       syncBubbleEdgeSafety(posX, posY);
       setModeSync('running');
+
+      // Say "Aku ikut jalan-jalan ya~" / "Eh, kamu mau ke mana?" right while running after the moving cursor!
+      if (now - lastRunBubbleTimeRef.current > 6800) {
+        lastRunBubbleTimeRef.current = now;
+        const lines = RUNNING_LINES[langRef.current];
+        const line = lines[runIdxRef.current % lines.length];
+        runIdxRef.current += 1;
+        triggerBubble(line, 3800);
+      }
     };
 
     const scheduleChase = (delayMs: number) => {
-      if (chaseScheduledTimer) return;
+      if (chaseScheduledTimer || currentMode === 'dizzy') return;
       chaseScheduledTimer = window.setTimeout(() => {
         chaseScheduledTimer = 0;
         startRunningFromCurrent();
@@ -650,7 +900,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       cursorX = e.clientX;
       cursorY = e.clientY;
 
-      // Update eye glance direction
       const refX = currentMode === 'home' ? getHomeViewportPos().x + 18 : posX + 22;
       const dxEye = cursorX - refX;
       const nextEye: -1 | 0 | 1 = dxEye < -20 ? -1 : dxEye > 20 ? 1 : 0;
@@ -659,9 +908,49 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         setEyeDir(nextEye);
       }
 
-      // Wait until initial BlueprintLoader completes so initial wireframe aligns 1:1
-      const sinceMount = performance.now() - mountTime;
-      if (sinceMount < LOADER_GUARD_MS || isOverlayBlocking()) return;
+      const now = performance.now();
+      if (now - mountTime < LOADER_GUARD_MS || isOverlayBlocking()) return;
+      if (currentMode === 'dizzy') return;
+
+      // Record trajectory sample (spaced >= 16px) to detect rapid cursor spinning / shaking prank
+      const lastSample = spinSamples[spinSamples.length - 1];
+      if (!lastSample || Math.hypot(cursorX - lastSample.x, cursorY - lastSample.y) >= 16) {
+        spinSamples.push({ x: cursorX, y: cursorY, t: now });
+        const cutoff = now - 1550;
+        while (spinSamples.length > 0 && spinSamples[0].t < cutoff) {
+          spinSamples.shift();
+        }
+
+        if (spinSamples.length >= 9) {
+          let totalDist = 0;
+          let totalAbsTurn = 0;
+          let sharpReversals = 0;
+
+          for (let i = 1; i < spinSamples.length; i++) {
+            const dx1 = spinSamples[i].x - spinSamples[i - 1].x;
+            const dy1 = spinSamples[i].y - spinSamples[i - 1].y;
+            totalDist += Math.hypot(dx1, dy1);
+
+            if (i >= 2) {
+              const dx0 = spinSamples[i - 1].x - spinSamples[i - 2].x;
+              const dy0 = spinSamples[i - 1].y - spinSamples[i - 2].y;
+              const cross = dx0 * dy1 - dy0 * dx1;
+              const dot = dx0 * dx1 + dy0 * dy1;
+              const angle = Math.abs(Math.atan2(cross, dot));
+              totalAbsTurn += angle;
+              if (angle > 2.0) {
+                sharpReversals += 1;
+              }
+            }
+          }
+
+          // ~1.65 fast circles (3.3π rad) OR >= 5 rapid back-and-forth whips within 1.55s
+          if (totalDist > 640 && (totalAbsTurn >= Math.PI * 3.25 || sharpReversals >= 5)) {
+            triggerDizzyEasterEgg(now);
+            return;
+          }
+        }
+      }
 
       if (currentMode === 'home') {
         const home = getHomeViewportPos();
@@ -669,13 +958,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         if (distFromHome > 54) {
           scheduleChase(LEAVE_HOME_DELAY_MS);
         }
-      } else if (currentMode === 'sitting') {
-        const { tx, ty } = computeTargetNearCursor();
-        const dist = Math.hypot(tx - posX, ty - posY);
-        if (dist >= MOVE_DEADZONE_PX) {
-          scheduleChase(CHASE_DELAY_MS);
-        }
-      } else if (currentMode === 'returning') {
+      } else if (currentMode === 'sitting' || currentMode === 'returning') {
         const { tx, ty } = computeTargetNearCursor();
         const dist = Math.hypot(tx - posX, ty - posY);
         if (dist >= MOVE_DEADZONE_PX) {
@@ -687,11 +970,11 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     const onMouseLeavePage = (e: MouseEvent) => {
       if (!e.relatedTarget) {
         pointerInsidePage = false;
+        spinSamples.length = 0;
         if (chaseScheduledTimer) {
           window.clearTimeout(chaseScheduledTimer);
           chaseScheduledTimer = 0;
         }
-        // If Tommy was mid-run when cursor left the portfolio window, sit calmly where he is (10s timer will send him home)
         if (currentMode === 'running') {
           sitSinceRef.current = performance.now();
           setModeSync('sitting');
@@ -702,6 +985,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     const onVisibilityChange = () => {
       if (document.visibilityState !== 'visible') {
         pointerInsidePage = false;
+        spinSamples.length = 0;
         if (chaseScheduledTimer) {
           window.clearTimeout(chaseScheduledTimer);
           chaseScheduledTimer = 0;
@@ -728,6 +1012,12 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
       if (currentMode === 'home') {
         homeCat.style.transform = `translate3d(${getHomeTrackOffsetX()}px, 0px, 0)`;
+      } else if (currentMode === 'dizzy') {
+        // Stay sprawled out until dizzy timer finishes, then sit back up!
+        if (now >= dizzyUntilRef.current) {
+          sitSinceRef.current = now;
+          setModeSync('sitting');
+        }
       } else if (currentMode === 'running') {
         if (isOverlayBlocking()) {
           setModeSync('returning');
@@ -746,7 +1036,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
             syncBubbleEdgeSafety(posX, posY);
             setModeSync('sitting');
           } else {
-            // Smooth spring-damped velocity steering (~215 px/s max speed, soft arrival within 55px)
             const maxSpeed = 215;
             const desiredSpeed = dist < 55 ? Math.max(38, (dist / 55) * maxSpeed) : maxSpeed;
             const desiredVx = (dx / dist) * desiredSpeed;
@@ -774,14 +1063,12 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           }
         }
       } else if (currentMode === 'sitting') {
-        // After sitting undisturbed for > 10 seconds, run smoothly back home!
         if (now - sitSinceRef.current >= SIT_RETURN_IDLE_MS) {
           triggerBubble(RETURN_LINE[langRef.current], 3200);
           setModeSync('returning');
         }
       } else if (currentMode === 'returning') {
         const home = getHomeViewportPos();
-        // If home divider is scrolled far off-screen above/below, run to top/bottom edge along home X then tuck home
         const targetHomeX = Math.max(14, Math.min(window.innerWidth - 54, home.x));
         const targetHomeY = home.visible
           ? home.y - 14
@@ -802,6 +1089,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           setBubbleBelow(false);
           homeCat.style.transform = `translate3d(${home.offsetX}px, 0px, 0)`;
           setModeSync('home');
+          // Ensure no running walk-along bubble stays visible once Tommy is tucked in his nest
+          setShowBubble(false);
         } else {
           const maxSpeed = 225;
           const desiredSpeed = dist < 48 ? Math.max(45, (dist / 48) * maxSpeed) : maxSpeed;
@@ -851,7 +1140,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
   const handlePetTommy = () => {
     triggerHapticAndSound('tap');
-    sitSinceRef.current = performance.now(); // Reset 10s idle timer when petted!
+    sitSinceRef.current = performance.now();
+    // Petting Tommy also calms him down if he was pouting!
     const lines = PET_LINES[lang];
     const line = lines[petIdxRef.current % lines.length];
     petIdxRef.current += 1;
@@ -876,10 +1166,12 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         ? 'right-[14px]'
         : 'left-1/2 -translate-x-1/2';
 
+  const isAngryDizzy = mode === 'dizzy' && dizzyCount >= 3;
+
   return (
     <>
-      {/* Home Divider Rail inside Profile Header */}
-      <div ref={trackRef} className="relative w-full h-[26px] select-none">
+      {/* Home Divider Rail inside Profile Header (46px gives dedicated clearance for speech bubbles) */}
+      <div ref={trackRef} className="relative w-full h-[46px] select-none">
         <div className="absolute left-0 right-0 bottom-0 h-[1px]" style={dashedX} />
 
         {/* Home Peeking Tommy (also serves as BlueprintLoader PET anchor) */}
@@ -889,10 +1181,10 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           data-bp="cat"
           onClick={handlePetTommy}
           onMouseEnter={() => {
-            if (!showBubble) {
-              const lines = SPONTANEOUS_LINES[lang];
-              triggerBubble(lines[spontaneousIdxRef.current % lines.length], 4000);
-              spontaneousIdxRef.current += 1;
+            if (!showBubble && mode === 'home') {
+              const lines = HOME_LINES[lang];
+              triggerBubble(lines[homeIdxRef.current % lines.length], 4000);
+              homeIdxRef.current += 1;
             }
           }}
           aria-label={
@@ -929,23 +1221,30 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         </button>
       </div>
 
-      {/* Full-Body Roaming Tommy Overlay (Portal to document.body) */}
+      {/* Full-Body Roaming / Sitting / Dizzy Sprawled Tommy Overlay */}
       {mounted &&
         createPortal(
           <div
             ref={roamWrapRef}
             data-tommy-state={mode}
+            data-tommy-dizzy-count={dizzyCount}
             className={`fixed top-0 left-0 z-[45] select-none will-change-transform ${
               mode === 'home' ? 'opacity-0 pointer-events-none invisible' : 'opacity-100 visible'
-            } ${mode === 'sitting' ? 'pointer-events-auto' : 'pointer-events-none'}`}
-            style={{ width: 48, height: 40 }}
+            } ${
+              mode === 'sitting' || mode === 'dizzy' ? 'pointer-events-auto' : 'pointer-events-none'
+            }`}
+            style={{ width: 52, height: 40 }}
           >
-            {/* Spontaneous / Pet Speech Bubble */}
+            {/* Spontaneous / Pet / Dizzy / Cute-Angry Speech Bubble */}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute ${
                 bubbleBelow ? 'top-[42px]' : '-top-[29px]'
-              } ${bubbleAlignClass} whitespace-nowrap px-2.5 py-[3px] rounded-[8px] bg-white/96 dark:bg-neutral-900/96 backdrop-blur-xs border border-[#b8b2ac] dark:border-neutral-600 text-[10px] font-mono font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition-all duration-200 ${
+              } ${bubbleAlignClass} whitespace-nowrap px-2.5 py-[3px] rounded-[8px] backdrop-blur-xs border text-[10px] font-mono font-medium shadow-[0_3px_10px_rgba(0,0,0,0.12)] transition-all duration-200 ${
+                isAngryDizzy
+                  ? 'bg-rose-50/98 dark:bg-rose-950/95 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200'
+                  : 'bg-white/96 dark:bg-neutral-900/96 border-[#b8b2ac] dark:border-neutral-600 text-neutral-700 dark:text-neutral-200'
+              } ${
                 mode !== 'home' && showBubble
                   ? 'opacity-100 translate-y-0 scale-100'
                   : 'opacity-0 translate-y-1 scale-95'
@@ -954,7 +1253,11 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
               {bubbleText}
               {!bubbleBelow && (
                 <span
-                  className={`absolute -bottom-[4px] ${tailPosClass} w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b border-[#b8b2ac] dark:border-neutral-600 rotate-45`}
+                  className={`absolute -bottom-[4px] ${tailPosClass} w-[6px] h-[6px] border-r border-b rotate-45 ${
+                    isAngryDizzy
+                      ? 'bg-rose-50 dark:bg-rose-950 border-rose-300 dark:border-rose-700'
+                      : 'bg-white dark:bg-neutral-900 border-[#b8b2ac] dark:border-neutral-600'
+                  }`}
                 />
               )}
             </div>
@@ -969,7 +1272,16 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
               </span>
             )}
 
-            {mode === 'sitting' ? (
+            {mode === 'dizzy' ? (
+              <button
+                type="button"
+                onClick={handlePetTommy}
+                aria-label={lang === 'id' ? 'Tenangkan Tommy' : 'Comfort Tommy'}
+                className="p-0 border-0 bg-transparent cursor-pointer focus:outline-none"
+              >
+                <DizzyTommySvg spinTick={spinTick} isAngryCute={isAngryDizzy} />
+              </button>
+            ) : mode === 'sitting' ? (
               <button
                 type="button"
                 onClick={handlePetTommy}
