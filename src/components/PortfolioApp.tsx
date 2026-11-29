@@ -469,10 +469,10 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
         </div>
 
-        {/* Architectural Dotted-Grid Profile Bar (Photo | Tagline + Controls / Tommy Rail / Name | Location) */}
+        {/* Architectural Dotted-Grid Profile Bar (Photo | Controls + Tommy Rail / Name | Location) */}
         <div data-bp="profile" className="relative flex items-stretch">
           {/* Left Avatar Cell — Separated by Vertical Dotted Line */}
-          <div className="relative w-[96px] sm:w-[128px] shrink-0 p-1.5 sm:p-2 flex items-center justify-center">
+          <div className="relative w-[92px] sm:w-[114px] shrink-0 p-1.5 flex items-center justify-center">
             <button
               type="button"
               onClick={() =>
@@ -499,31 +499,17 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             />
           </div>
 
-          {/* Right Profile Cells: Top Action Row + Tommy Dotted Rail + Name & Location */}
+          {/* Right Profile Cells: Controls + Tommy Dotted Rail + Name & Location */}
           <div className="relative flex-1 flex flex-col justify-between min-w-0">
-            {/* Top Row: Bold Tagline + Controls */}
-            <div className="px-2.5 sm:px-4 pt-2 pb-1 flex flex-wrap sm:flex-nowrap justify-between items-center gap-x-2.5 gap-y-1.5">
-              <button
-                type="button"
-                onClick={() => navigateToView('home')}
-                data-bp="tagline"
-                className="order-2 sm:order-1 w-full sm:w-auto text-[10.5px] sm:text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100 hover:opacity-80 leading-snug cursor-pointer text-left min-w-0 sm:flex-1"
-              >
-                {lang === 'id'
-                  ? 'Seorang Data dan Tech Enthusiast yang suka vibe coding'
-                  : 'A Data and Tech Enthusiast who loves vibe coding'}
-              </button>
-
-              <div
-                data-bp="controls"
-                className="order-1 sm:order-2 ml-auto sm:ml-0 flex items-center gap-1.5 shrink-0"
-              >
+            {/* Top Controls Row (Right-Aligned) */}
+            <div className="px-2.5 sm:px-4 pt-2 flex items-center justify-end">
+              <div data-bp="controls" className="flex items-center gap-1.5 shrink-0">
                 {/* ID / EN Switcher */}
                 <button
                   type="button"
                   onClick={toggleLang}
                   aria-label="Switch Language ID / EN"
-                  className="inline-flex items-center gap-1 h-7 sm:h-7 px-2 text-[10.5px] sm:text-[11px] font-mono rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
+                  className="inline-flex items-center gap-1 h-7 px-2 text-[10.5px] sm:text-[11px] font-mono rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
                 >
                   <span
                     className={
@@ -668,11 +654,20 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
         {view === 'home' && (
           <>
-            {/* BIO, CTA BUTTONS & SOCIAL PILLS */}
-            <div className="pt-4 px-3.5 sm:px-5 pb-6">
+            {/* INTRO TAGLINE, BIO, CTA BUTTONS & SOCIAL PILLS */}
+            <div className="pt-3.5 px-3.5 sm:px-5 pb-6">
+              <p
+                data-bp="tagline"
+                className="text-[11px] sm:text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100 leading-relaxed"
+              >
+                {lang === 'id'
+                  ? 'Seorang Data dan Tech Enthusiast yang suka vibe coding'
+                  : 'A Data and Tech Enthusiast who loves vibe coding'}
+              </p>
+
               <p
                 data-bp="bio"
-                className="text-xs sm:text-[13.5px] md:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed"
+                className="mt-2 text-xs sm:text-[13.5px] md:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed"
               >
                 {lang === 'id'
                   ? 'Halo, aku Ravael. Aku terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu, magang, maupun proyek yang memungkinkan aku berkembang sebagai Data Analyst, Data Scientist, dan Tenaga IT.'

@@ -741,7 +741,10 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
     const getHomeTrackOffsetX = () => {
       const w = track.clientWidth || 360;
-      return Math.max(14, Math.min(w - 50, Math.round(w * 0.66)));
+      if (w < 340) {
+        return 16;
+      }
+      return Math.max(24, Math.min(w - 165, Math.round(w * 0.45)));
     };
 
     const getHomeViewportPos = () => {
@@ -1170,8 +1173,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
   return (
     <>
-      {/* Home Divider Rail inside Profile Header (46px gives dedicated clearance for speech bubbles) */}
-      <div ref={trackRef} className="relative w-full h-[46px] select-none">
+      {/* Home Divider Rail inside Profile Header */}
+      <div ref={trackRef} className="relative w-full h-[50px] sm:h-[30px] select-none">
         <div className="absolute left-0 right-0 bottom-0 h-[1px]" style={dashedX} />
 
         {/* Home Peeking Tommy (also serves as BlueprintLoader PET anchor) */}
@@ -1198,14 +1201,14 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           {/* Speech Bubble while at Home */}
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute -top-[27px] right-[-10px] sm:left-1/2 sm:right-auto sm:-translate-x-1/2 whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white dark:bg-neutral-900 border border-[#b8b2ac] dark:border-neutral-600 text-[9.5px] font-mono font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-all duration-200 z-30 ${
+            className={`pointer-events-none absolute -top-[27px] left-[-4px] sm:left-1/2 sm:-translate-x-1/2 whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white dark:bg-neutral-900 border border-[#b8b2ac] dark:border-neutral-600 text-[9.5px] font-mono font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-all duration-200 z-30 ${
               mode === 'home' && showBubble
                 ? 'opacity-100 translate-y-0 scale-100'
                 : 'opacity-0 translate-y-1 scale-95'
             }`}
           >
             {bubbleText}
-            <span className="hidden sm:block absolute -bottom-[4px] left-1/2 -translate-x-1/2 w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b border-[#b8b2ac] dark:border-neutral-600 rotate-45" />
+            <span className="absolute -bottom-[4px] left-[18px] sm:left-1/2 sm:-translate-x-1/2 w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b border-[#b8b2ac] dark:border-neutral-600 rotate-45" />
           </span>
 
           {hearted && mode === 'home' && (
