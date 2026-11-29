@@ -100,6 +100,7 @@ export interface BlueprintExperience {
   dates: { id: string; en: string };
   location: { id: string; en: string };
   src: string;
+  srcDark?: string;
   type: { id: string; en: string };
   imageFit?: 'contain' | 'cover';
   points: { id: string[]; en: string[] };
@@ -118,9 +119,10 @@ export const blueprintExperiences: BlueprintExperience[] = [
     },
     dates: { id: 'Mar 2025 – Mei 2025', en: 'Mar 2025 – May 2025' },
     location: { id: 'Tangerang, Indonesia', en: 'Tangerang, Indonesia' },
-    src: 'images/experience/paud-1.webp',
+    src: 'images/paud-flamboyan-logo.webp',
+    srcDark: 'images/paud-flamboyan-logo-dark.webp',
     type: { id: 'Magang · On-site', en: 'Internship · On-site' },
-    imageFit: 'cover',
+    imageFit: 'contain',
     points: {
       id: [
         'Website & CMS Terpusat: Saya merancang dan membangun website profil resmi PAUD beserta CMS-nya, sehingga informasi akademik, direktori pengajar, dan silabus kurikulum dapat dikelola secara dinamis dari satu tempat.',
@@ -692,8 +694,8 @@ export const albums = (
 export const blueprintProfileMeta = {
   shortName: 'Ravael',
   openFields: {
-    id: 'Data Analyst, Data Science, IT Helpdesk',
-    en: 'Data Analyst, Data Science, IT Helpdesk',
+    id: 'Data Analyst, Data Science, IT Staff',
+    en: 'Data Analyst, Data Science, IT Staff',
   },
   openTypes: {
     id: 'Full-Time, Internship',

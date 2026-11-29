@@ -470,15 +470,38 @@ export function ExperienceTimelineView({
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <img
-                  src={withBase(exp.src)}
-                  alt={exp.title}
-                  className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 ${
-                    exp.imageFit === 'contain'
-                      ? 'object-contain p-1 bg-neutral-100 dark:bg-neutral-900'
-                      : 'object-cover bg-white'
-                  }`}
-                />
+                {exp.srcDark ? (
+                  <>
+                    <img
+                      src={withBase(exp.src)}
+                      alt={exp.title}
+                      className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 block dark:hidden ${
+                        exp.imageFit === 'contain'
+                          ? 'object-contain p-1 bg-white'
+                          : 'object-cover bg-white'
+                      }`}
+                    />
+                    <img
+                      src={withBase(exp.srcDark)}
+                      alt={exp.title}
+                      className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 hidden dark:block ${
+                        exp.imageFit === 'contain'
+                          ? 'object-contain p-1 bg-neutral-900'
+                          : 'object-cover bg-neutral-900'
+                      }`}
+                    />
+                  </>
+                ) : (
+                  <img
+                    src={withBase(exp.src)}
+                    alt={exp.title}
+                    className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 ${
+                      exp.imageFit === 'contain'
+                        ? 'object-contain p-1 bg-white dark:bg-neutral-900'
+                        : 'object-cover bg-white'
+                    }`}
+                  />
+                )}
                 <div>
                   <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                     {exp.title}

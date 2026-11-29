@@ -80,12 +80,13 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const [isDark, setIsDark] = useState<boolean>(false);
   const [view, setView] = useState<BlueprintView>('home');
   const [activeProjectSlug, setActiveProjectSlug] = useState<string>('mobile-jkn');
-  const [openExpIndex, setOpenExpIndex] = useState<number | null>(0);
+  const [openExpIndex, setOpenExpIndex] = useState<number | null>(null);
   const [showAllMovies, setShowAllMovies] = useState(false);
   const [showAllMusicArtists, setShowAllMusicArtists] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('experience');
   const [isAtTop, setIsAtTop] = useState<boolean>(true);
+  const [isAtBottom, setIsAtBottom] = useState<boolean>(false);
   const [lightbox, setLightbox] = useState<{
     src: string;
     title: string;
@@ -214,6 +215,41 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScrollOrResize);
       window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, [view]);
+
+  // Hide progressive bottom blur when scrolled to the very bottom (all devices & subviews)
+  useEffect(() => {
+    let rafId = 0;
+
+    const checkBottom = () => {
+      const vh = window.visualViewport?.height || window.innerHeight;
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight,
+      );
+      setIsAtBottom(docHeight - (scrollY + vh) <= 28);
+    };
+
+    const onUpdate = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(checkBottom);
+    };
+
+    checkBottom();
+    window.addEventListener('scroll', onUpdate, { passive: true });
+    window.addEventListener('resize', onUpdate);
+    window.visualViewport?.addEventListener('resize', onUpdate);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onUpdate) : null;
+    ro?.observe(document.body);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onUpdate);
+      window.removeEventListener('resize', onUpdate);
+      window.visualViewport?.removeEventListener('resize', onUpdate);
+      ro?.disconnect();
     };
   }, [view]);
 
@@ -450,7 +486,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   )
                 }
                 data-bp="avatar"
-                className="relative w-[56px] h-[56px] sm:w-[62px] sm:h-[62px] rounded-[13px] overflow-hidden shrink-0 cursor-zoom-in border border-neutral-200/90 dark:border-neutral-700 bg-white shadow-2xs"
+                className="relative w-[84px] h-[84px] sm:w-[96px] sm:h-[96px] rounded-[15px] overflow-hidden shrink-0 cursor-zoom-in border border-neutral-200/90 dark:border-neutral-700 bg-white shadow-2xs"
               >
                 <img
                   src={withBase('images/ravael-profile.webp')}
@@ -705,15 +741,38 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                       >
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
                           <div className="flex gap-3">
-                            <img
-                              src={withBase(exp.src)}
-                              alt={exp.title}
-                              className={`w-11 h-11 rounded-md border border-neutral-300 dark:border-neutral-700 shrink-0 ${
-                                exp.imageFit === 'contain'
-                                  ? 'object-contain p-1 bg-neutral-100 dark:bg-neutral-900'
-                                  : 'object-cover bg-white'
-                              }`}
-                            />
+                            {exp.srcDark ? (
+                              <>
+                                <img
+                                  src={withBase(exp.src)}
+                                  alt={exp.title}
+                                  className={`w-11 h-11 rounded-md border border-neutral-300 dark:border-neutral-700 shrink-0 block dark:hidden ${
+                                    exp.imageFit === 'contain'
+                                      ? 'object-contain p-1 bg-white'
+                                      : 'object-cover bg-white'
+                                  }`}
+                                />
+                                <img
+                                  src={withBase(exp.srcDark)}
+                                  alt={exp.title}
+                                  className={`w-11 h-11 rounded-md border border-neutral-300 dark:border-neutral-700 shrink-0 hidden dark:block ${
+                                    exp.imageFit === 'contain'
+                                      ? 'object-contain p-1 bg-neutral-900'
+                                      : 'object-cover bg-neutral-900'
+                                  }`}
+                                />
+                              </>
+                            ) : (
+                              <img
+                                src={withBase(exp.src)}
+                                alt={exp.title}
+                                className={`w-11 h-11 rounded-md border border-neutral-300 dark:border-neutral-700 shrink-0 ${
+                                  exp.imageFit === 'contain'
+                                    ? 'object-contain p-1 bg-white dark:bg-neutral-900'
+                                    : 'object-cover bg-white'
+                                }`}
+                              />
+                            )}
                             <div>
                               <div className="flex flex-wrap items-center gap-2">
                                 <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
@@ -1374,8 +1433,12 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         </FooterBackground>
       </div>
 
-      {/* Progressive Bottom Blur (Fixed Viewport Bottom Edge, Pointer-Events-None) */}
-      <div aria-hidden="true" className="bp-bottom-blur">
+      {/* Progressive Bottom Blur (Fixed Viewport Bottom Edge, Pointer-Events-None, Hides at Page Bottom) */}
+      <div
+        aria-hidden="true"
+        data-hidden={isAtBottom ? 'true' : 'false'}
+        className="bp-bottom-blur"
+      >
         <div className="bp-bottom-blur-layer" data-step="1" />
         <div className="bp-bottom-blur-layer" data-step="2" />
         <div className="bp-bottom-blur-layer" data-step="3" />

@@ -1029,6 +1029,12 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 280ms ease-out;
+}
+
+.bp-bottom-blur[data-hidden="true"] .bp-bottom-blur-layer {
+  opacity: 0;
 }
 
 .bp-bottom-blur-layer[data-step="1"] {
@@ -1133,5 +1139,8 @@
   }
   .mem-now .mem-dot {
     animation: none !important;
+  }
+  .bp-bottom-blur-layer {
+    transition: none !important;
   }
 }
