@@ -471,7 +471,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 type="button"
                 onClick={() => navigateToView('home')}
                 data-bp="tagline"
-                className="order-2 sm:order-1 w-full sm:w-auto text-[10.5px] sm:text-xs font-mono text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 leading-snug cursor-pointer text-left min-w-0 sm:flex-1"
+                className="order-2 sm:order-1 w-full sm:w-auto text-[10.5px] sm:text-xs font-mono font-bold text-neutral-800 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white leading-snug cursor-pointer text-left min-w-0 sm:flex-1"
               >
                 {lang === 'id'
                   ? 'Seorang Data dan Tech Enthusiast yang suka vibe coding'

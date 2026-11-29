@@ -1,195 +1,182 @@
 [
   {
     "name": "Python",
-    "group": "Data & Analitik",
+    "group": "Bahasa",
     "tool": true,
     "usedIn": {
       "id": "Analisis Sentimen Mobile JKN & Bootcamp DSAREA",
       "en": "Mobile JKN Sentiment Analysis & DSAREA Bootcamp"
-    },
-    "logo": "images/tools/python.svg"
+    }
   },
   {
     "name": "SQL",
-    "group": "Data & Analitik",
+    "group": "Bahasa",
     "tool": true,
     "usedIn": {
       "id": "Data Analyst Bootcamp DSAREA & Basis Data",
       "en": "DSAREA Data Analyst Bootcamp & Database Systems"
-    },
-    "logo": "images/tools/sql.svg"
-  },
-  {
-    "name": "MySQL",
-    "group": "Data & Analitik",
-    "tool": true,
-    "usedIn": {
-      "id": "CMS PAUD KB Flamboyan & Basis Data",
-      "en": "PAUD KB Flamboyan CMS & Database Systems"
-    },
-    "logo": "images/tools/mysql.svg"
-  },
-  {
-    "name": "Excel",
-    "group": "Data & Analitik",
-    "tool": true,
-    "usedIn": {
-      "id": "Data Analyst Bootcamp DSAREA (Pivot Table & Fungsi Lanjutan)",
-      "en": "DSAREA Data Analyst Bootcamp (Pivot Tables & Advanced Functions)"
-    },
-    "logo": "images/tools/excel.svg"
-  },
-  {
-    "name": "Google Sheets",
-    "group": "Data & Analitik",
-    "tool": true,
-    "usedIn": {
-      "id": "Rekapitulasi & Kolaborasi Data",
-      "en": "Data Tabulation & Collaboration"
-    },
-    "logo": "images/tools/sheets.svg"
+    }
   },
   {
     "name": "Pandas",
-    "group": "Data & Analitik",
+    "group": "Bahasa",
     "tool": true,
     "usedIn": {
       "id": "Data Cleaning 63.766 Ulasan Mobile JKN",
       "en": "Data Cleaning on 63,766 Mobile JKN Reviews"
-    },
-    "logo": "images/tools/pandas.svg"
+    }
   },
   {
     "name": "NumPy",
-    "group": "Data & Analitik",
+    "group": "Bahasa",
     "tool": true,
     "usedIn": {
       "id": "Komputasi Matriks Fitur Analisis Sentimen Mobile JKN",
       "en": "Feature Matrix Computation in Mobile JKN Sentiment Analysis"
-    },
-    "logo": "images/tools/numpy.svg"
+    }
   },
   {
     "name": "Scikit-Learn",
-    "group": "Data & Analitik",
+    "group": "Bahasa",
     "tool": true,
     "usedIn": {
       "id": "TF-IDF Bigram & Multinomial Naive Bayes Mobile JKN",
       "en": "TF-IDF Bigram & Multinomial Naive Bayes on Mobile JKN"
-    },
-    "logo": "images/tools/sklearn.svg"
-  },
-  {
-    "name": "Data Analysis",
-    "group": "Metode",
-    "tool": false
-  },
-  {
-    "name": "Data Cleaning",
-    "group": "Metode",
-    "tool": false
-  },
-  {
-    "name": "Machine Learning",
-    "group": "Metode",
-    "tool": false
+    }
   },
   {
     "name": "Matplotlib",
-    "group": "Visualisasi & Dashboard",
+    "group": "Bahasa",
     "tool": true,
     "usedIn": {
       "id": "Visualisasi Tren Sentimen Mobile JKN & Bootcamp DSAREA",
       "en": "Mobile JKN Sentiment Trend Visualization & DSAREA Bootcamp"
-    },
-    "logo": "images/tools/matplotlib.svg"
+    }
   },
   {
     "name": "Seaborn",
-    "group": "Visualisasi & Dashboard",
+    "group": "Bahasa",
     "tool": true,
     "usedIn": {
       "id": "Visualisasi Evaluasi Model Mobile JKN",
       "en": "Mobile JKN Model Evaluation Visualization"
-    },
-    "logo": "images/tools/seaborn.svg"
+    }
   },
   {
-    "name": "Streamlit",
-    "group": "Visualisasi & Dashboard",
+    "name": "Visual Studio Code",
+    "group": "Tools",
     "tool": true,
     "usedIn": {
-      "id": "Dashboard Interaktif Analisis Sentimen Mobile JKN",
-      "en": "Mobile JKN Interactive Sentiment Analysis Dashboard"
-    },
-    "logo": "images/tools/streamlit.svg"
-  },
-  {
-    "name": "Jupyter Notebook",
-    "group": "Alat Kerja",
-    "tool": true,
-    "usedIn": {
-      "id": "Eksperimen Pipeline KDD Mobile JKN",
-      "en": "Mobile JKN KDD Pipeline Experiments"
-    },
-    "logo": "images/tools/jupyter.svg"
+      "id": "Pengembangan Skrip Analisis, Web & Otomasi",
+      "en": "Analytics Scripting, Web & Automation Development"
+    }
   },
   {
     "name": "Google Colab",
-    "group": "Alat Kerja",
+    "group": "Tools",
     "tool": true,
     "usedIn": {
       "id": "Pelatihan Model & Stemming Sastrawi 62.878 Ulasan",
       "en": "Model Training & Sastrawi Stemming on 62,878 Reviews"
-    },
-    "logo": "images/tools/colab.svg"
+    }
   },
   {
-    "name": {
-      "id": "Komunikasi",
-      "en": "Communication"
-    },
-    "group": "Kemampuan Personal",
-    "tool": false
+    "name": "MySQL",
+    "group": "Tools",
+    "tool": true,
+    "usedIn": {
+      "id": "CMS PAUD KB Flamboyan & Basis Data",
+      "en": "PAUD KB Flamboyan CMS & Database Systems"
+    }
   },
   {
-    "name": {
-      "id": "Kolaborasi Tim",
-      "en": "Team Collaboration"
-    },
-    "group": "Kemampuan Personal",
-    "tool": false
+    "name": "PostgreSQL",
+    "group": "Tools",
+    "tool": true,
+    "usedIn": {
+      "id": "Manajemen Basis Data Relasional & Query Analitik",
+      "en": "Relational Database Management & Analytical Queries"
+    }
   },
   {
-    "name": {
-      "id": "Troubleshooting",
-      "en": "Troubleshooting"
-    },
-    "group": "Kemampuan Personal",
-    "tool": false
+    "name": "GitHub",
+    "group": "Tools",
+    "tool": true,
+    "usedIn": {
+      "id": "Version Control, Kolaborasi Kode & CI/CD Deployment",
+      "en": "Version Control, Code Collaboration & CI/CD Deployment"
+    }
   },
   {
-    "name": {
-      "id": "Berpikir Analitis",
-      "en": "Analytical Thinking"
-    },
-    "group": "Kemampuan Personal",
-    "tool": false
+    "name": "Microsoft Office",
+    "group": "Tools",
+    "tool": true,
+    "usedIn": {
+      "id": "Dashboard Operasional Klinik Medinara & Pelaporan",
+      "en": "Klinik Medinara Operations Dashboard & Reporting"
+    }
   },
   {
-    "name": {
-      "id": "Teliti",
-      "en": "Attention to Detail"
-    },
-    "group": "Kemampuan Personal",
-    "tool": false
+    "name": "Google Workspace",
+    "group": "Tools",
+    "tool": true,
+    "usedIn": {
+      "id": "Kolaborasi Dokumen, Spreadsheet & Presentasi Tim",
+      "en": "Team Document, Spreadsheet & Presentation Collaboration"
+    }
   },
   {
-    "name": {
-      "id": "Cepat Belajar",
-      "en": "Fast Learner"
-    },
-    "group": "Kemampuan Personal",
-    "tool": false
+    "name": "Canva",
+    "group": "Tools",
+    "tool": true,
+    "usedIn": {
+      "id": "Desain Materi Edukasi Literasi Digital & Presentasi",
+      "en": "Digital Literacy Educational Material & Slide Design"
+    }
+  },
+  {
+    "name": "Troubleshooting",
+    "group": "Tenaga IT",
+    "tool": false,
+    "usedIn": {
+      "id": "Google IT Support Professional Certificate",
+      "en": "Google IT Support Professional Certificate"
+    }
+  },
+  {
+    "name": "System Administration",
+    "group": "Tenaga IT",
+    "tool": false,
+    "usedIn": {
+      "id": "Administrasi Sistem & Infrastruktur Layanan TI",
+      "en": "System Administration & IT Infrastructure Services"
+    }
+  },
+  {
+    "name": "IT Support",
+    "group": "Tenaga IT",
+    "tool": false,
+    "usedIn": {
+      "id": "Dukungan Teknis Pengguna, Jaringan & Perangkat",
+      "en": "End-User Technical, Network & Hardware Support"
+    }
+  },
+  {
+    "name": "Antigravity",
+    "group": "Workflow & AI",
+    "tool": true,
+    "usedIn": {
+      "id": "Agentic Coding & Pengembangan Portofolio",
+      "en": "Agentic Coding & Portfolio Engineering"
+    }
+  },
+  {
+    "name": "Claude",
+    "group": "Workflow & AI",
+    "tool": true,
+    "usedIn": {
+      "id": "Riset Teknis, Eksplorasi Kode & Otomasi Workflow",
+      "en": "Technical Research, Code Exploration & Workflow Automation"
+    }
   }
 ]

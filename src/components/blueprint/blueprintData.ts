@@ -5,22 +5,28 @@ import {
   BarChart3,
   LineChart,
   Sparkles,
-  BrainCircuit,
   Table2,
   Globe,
+  Wrench,
+  ServerCog,
+  Headset,
 } from 'lucide-react';
 import {
   SiPython,
   SiMysql,
+  SiPostgresql,
+  SiGithub,
+  SiGoogle,
   SiGooglesheets,
   SiPandas,
   SiNumpy,
   SiScikitlearn,
   SiStreamlit,
-  SiJupyter,
   SiGooglecolab,
   SiClaude,
 } from 'react-icons/si';
+import { VscVscode } from 'react-icons/vsc';
+import { TbBrandOffice } from 'react-icons/tb';
 import type { Lang } from '../../lib/content';
 import rawAnime from '../../content/anime.json';
 import rawMusic from '../../content/music.json';
@@ -43,7 +49,6 @@ export type TechKey =
   | 'matplotlib'
   | 'seaborn'
   | 'streamlit'
-  | 'jupyter'
   | 'colab'
   | 'nlp'
   | 'cms';
@@ -63,7 +68,6 @@ export const iconMap: Record<TechKey, TechIcon> = {
   matplotlib: BarChart3,
   seaborn: LineChart,
   streamlit: SiStreamlit,
-  jupyter: SiJupyter,
   colab: SiGooglecolab,
   nlp: Sparkles,
   cms: Globe,
@@ -84,7 +88,6 @@ export const techNames: Record<TechKey, string> = {
   matplotlib: 'Matplotlib',
   seaborn: 'Seaborn',
   streamlit: 'Streamlit',
-  jupyter: 'Jupyter Notebook',
   colab: 'Google Colab',
   nlp: 'TF-IDF & InSet Lexicon',
   cms: 'Web CMS',
@@ -465,33 +468,56 @@ export const blueprintCoursework: { id: string; en: string }[] = [
 
 export const blueprintSkillGroups = [
   {
-    group: { id: 'Data, Query & Pemrograman', en: 'Data, Querying & Programming' },
+    group: { id: 'Bahasa', en: 'Languages' },
     skills: [
       { name: 'Python', icon: SiPython },
       { name: 'SQL', icon: Database },
-      { name: 'MySQL', icon: SiMysql },
-      { name: 'Microsoft Excel', icon: FileSpreadsheet },
-      { name: 'Google Sheets', icon: SiGooglesheets },
       { name: 'Pandas', icon: SiPandas },
       { name: 'NumPy', icon: SiNumpy },
       { name: 'Scikit-Learn', icon: SiScikitlearn },
-    ],
-  },
-  {
-    group: { id: 'Analitik, Machine Learning & Visualisasi', en: 'Analytics, ML & Visualization' },
-    skills: [
-      { name: 'Data Cleaning & EDA', icon: Table2 },
-      { name: 'Machine Learning & NLP', icon: BrainCircuit },
-      { name: 'Streamlit', icon: SiStreamlit },
       { name: 'Matplotlib', icon: BarChart3 },
       { name: 'Seaborn', icon: LineChart },
     ],
   },
   {
-    group: { id: 'Lingkungan & Ekosistem Kerja', en: 'Tools & Environment' },
+    group: { id: 'Tools', en: 'Tools' },
     skills: [
-      { name: 'Jupyter Notebook', icon: SiJupyter },
+      { name: 'Visual Studio Code', icon: VscVscode },
       { name: 'Google Colab', icon: SiGooglecolab },
+      { name: 'MySQL', icon: SiMysql },
+      { name: 'PostgreSQL', icon: SiPostgresql },
+      { name: 'GitHub', icon: SiGithub },
+      { name: 'Microsoft Office', icon: TbBrandOffice },
+      { name: 'Google Workspace', icon: SiGoogle },
+      {
+        name: 'Canva',
+        icon: ({ className }: { className?: string }) =>
+          createElement(
+            'svg',
+            {
+              viewBox: '0 0 24 24',
+              fill: 'none',
+              stroke: 'currentColor',
+              strokeWidth: 2,
+              strokeLinecap: 'round',
+              strokeLinejoin: 'round',
+              className,
+              'aria-hidden': 'true',
+            },
+            createElement('circle', { cx: 12, cy: 12, r: 9.25 }),
+            createElement('path', {
+              d: 'M14.8 9.2a3.8 3.8 0 1 0 0 5.6',
+            }),
+          ),
+      },
+    ],
+  },
+  {
+    group: { id: 'Tenaga IT', en: 'IT Staff' },
+    skills: [
+      { name: 'Troubleshooting', icon: Wrench },
+      { name: 'System Administration', icon: ServerCog },
+      { name: 'IT Support', icon: Headset },
     ],
   },
   {
