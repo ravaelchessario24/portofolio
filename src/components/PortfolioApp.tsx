@@ -27,7 +27,6 @@ import {
   CurrentTime,
   FooterBackground,
   SoftPillButton,
-  FlipCoverButton,
   BlueprintLoader,
   PointText,
 } from './blueprint/BlueprintHelpers';
@@ -51,6 +50,7 @@ import {
 import { ClosingQuery } from './blueprint/ClosingQuery';
 import { Bookshelf3D } from './blueprint/Bookshelf3D';
 import { MemoriesFolder } from './blueprint/MemoriesFolder';
+import { ProfileCatPet } from './blueprint/ProfileCatPet';
 import {
   type BlueprintView,
   ProjectDetailView,
@@ -433,131 +433,118 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
         </div>
 
-        {/* Profile Bar — Dynamic height on mobile so it NEVER overlaps content below, 112px on sm+ */}
-        <div data-bp="profile" className="relative min-h-[96px] sm:h-[112px] flex items-stretch">
-          {/* Avatar Box — Full Color */}
-          <div className="relative w-[88px] sm:w-[112px] shrink-0 p-[3px] flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() =>
-                openLightbox(
-                  withBase('images/ravael-profile.webp'),
-                  'Muhammad Ravael Chessario Ramdoni',
-                  lang === 'id'
-                    ? 'S1 Teknologi Informasi — ITB Ahmad Dahlan Jakarta (IPK 3,77 / 4,00 · Cumlaude)'
-                    : 'B.Sc. in Information Technology — ITB Ahmad Dahlan Jakarta (GPA 3.77 / 4.00 · Cumlaude)',
-                )
-              }
-              data-bp="avatar"
-              className="relative w-full aspect-square sm:h-full rounded-[10px] overflow-hidden block cursor-zoom-in border border-neutral-300 dark:border-neutral-700 bg-white"
-            >
-              <img
-                src={withBase('images/ravael-profile.webp')}
-                alt="Muhammad Ravael Chessario Ramdoni"
-                className="w-full h-full object-cover transition-transform duration-500 ease-out hover:scale-105"
-              />
-            </button>
-            <div
-              className="absolute top-0 bottom-0 right-0 w-[1px] pointer-events-none"
-              style={dashedY}
-            />
-          </div>
-
-          {/* Right Header Controls + In-Flow Divider + Name & Location */}
-          <div className="relative flex-1 flex flex-col justify-between min-w-0">
-            {/* Top Action Row: Tagline + ID|EN + ⌘K + Theme Toggle */}
-            <div className="px-2.5 sm:px-4 py-1.5 sm:py-2 flex flex-wrap sm:flex-nowrap justify-between items-center gap-x-2 gap-y-1">
+        {/* Redesigned Profile Header + Cursor-Following Pixel Cat Divider */}
+        <div data-bp="profile" className="px-3.5 sm:px-5 pt-4 sm:pt-5">
+          {/* Top Row: Avatar + Name & Location + Controls */}
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2.5 pb-3.5">
+            <div className="order-2 sm:order-1 flex items-center gap-3 sm:gap-3.5 min-w-0 w-full sm:w-auto sm:flex-1">
               <button
                 type="button"
-                onClick={() => navigateToView('home')}
-                data-bp="tagline"
-                className="order-2 sm:order-1 w-full sm:w-auto text-[10.5px] sm:text-xs font-mono font-bold text-neutral-800 dark:text-neutral-200 hover:text-neutral-950 dark:hover:text-white leading-snug cursor-pointer text-left min-w-0 sm:flex-1"
+                onClick={() =>
+                  openLightbox(
+                    withBase('images/ravael-profile.webp'),
+                    'Muhammad Ravael Chessario Ramdoni',
+                    lang === 'id'
+                      ? 'S1 Teknologi Informasi — ITB Ahmad Dahlan Jakarta (IPK 3,77 / 4,00 · Cumlaude)'
+                      : 'B.Sc. in Information Technology — ITB Ahmad Dahlan Jakarta (GPA 3.77 / 4.00 · Cumlaude)',
+                  )
+                }
+                data-bp="avatar"
+                className="relative w-[56px] h-[56px] sm:w-[62px] sm:h-[62px] rounded-[13px] overflow-hidden shrink-0 cursor-zoom-in border border-neutral-200/90 dark:border-neutral-700 bg-white shadow-2xs"
               >
-                {lang === 'id'
-                  ? 'Seorang Data dan Tech Enthusiast yang suka vibe coding'
-                  : 'A Data and Tech Enthusiast who loves vibe coding'}
+                <img
+                  src={withBase('images/ravael-profile.webp')}
+                  alt="Muhammad Ravael Chessario Ramdoni"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-out hover:scale-105"
+                />
               </button>
 
-              <div data-bp="controls" className="order-1 sm:order-2 ml-auto sm:ml-0 flex items-center gap-1 sm:gap-1.5 shrink-0">
-                {/* ID | EN Switcher */}
-                <button
-                  type="button"
-                  onClick={toggleLang}
-                  aria-label="Switch Language ID / EN"
-                  className="inline-flex items-center gap-0.5 sm:gap-1 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-mono rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-500 transition cursor-pointer"
+              <div className="min-w-0 flex-1">
+                <h1
+                  onClick={() => navigateToView('home')}
+                  data-bp="title"
+                  className="text-[16px] sm:text-[17.5px] md:text-[18.5px] 2xl:text-[20px] font-bold tracking-tight text-neutral-950 dark:text-neutral-50 leading-snug cursor-pointer"
+                  style={{
+                    textShadow:
+                      '-0.4px 0 rgba(255,0,80,0.22), 0.4px 0 rgba(0,200,255,0.22)',
+                  }}
                 >
-                  <span
-                    className={
-                      lang === 'id' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'
-                    }
-                  >
-                    ID
-                  </span>
-                  <span className="opacity-40">/</span>
-                  <span
-                    className={
-                      lang === 'en' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'
-                    }
-                  >
-                    EN
-                  </span>
-                </button>
+                  Muhammad Ravael Chessario Ramdoni
+                </h1>
 
-                {/* ⌘K Command Menu Trigger */}
-                <button
-                  type="button"
-                  onClick={() => setCmdOpen(true)}
-                  aria-label="Open Command Menu"
-                  className="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-[11px] font-mono rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-500 transition cursor-pointer"
+                <p
+                  data-bp="loc"
+                  className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400"
                 >
-                  <span>⌘K</span>
-                </button>
-
-                {/* Dark / Light Theme Toggle */}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label="Toggle Theme"
-                  className="p-1 sm:p-1.5 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-500 transition cursor-pointer"
-                >
-                  {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                </button>
+                  Tangerang, Indonesia
+                </p>
               </div>
             </div>
 
-            {/* In-Flow Horizontal Dashed Divider between Tagline and Name */}
-            <div className="w-full h-[1px]" style={dashedX} />
-
-            {/* Bottom Name + Location Row */}
-            <div className="px-2.5 sm:px-4 py-1.5 sm:py-2 flex flex-col sm:flex-row sm:justify-between sm:items-end gap-x-2 gap-y-0.5 min-w-0">
-              <h1
-                onClick={() => navigateToView('home')}
-                data-bp="title"
-                className="text-[13.5px] sm:text-[17px] md:text-[18px] lg:text-[20px] xl:text-[22px] font-bold tracking-tight leading-snug cursor-pointer sm:whitespace-nowrap"
-                style={{
-                  textShadow:
-                    '-0.4px 0 rgba(255,0,80,0.22), 0.4px 0 rgba(0,200,255,0.22)',
-                }}
+            <div
+              data-bp="controls"
+              className="order-1 sm:order-2 ml-auto sm:ml-0 flex items-center gap-1.5 shrink-0 self-start sm:self-start"
+            >
+              {/* ID / EN Switcher */}
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label="Switch Language ID / EN"
+                className="inline-flex items-center gap-1 h-7 sm:h-8 px-2.5 text-[10.5px] sm:text-[11px] font-mono rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
               >
-                Muhammad Ravael Chessario Ramdoni
-              </h1>
+                <span
+                  className={
+                    lang === 'id' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-45'
+                  }
+                >
+                  ID
+                </span>
+                <span className="opacity-35">/</span>
+                <span
+                  className={
+                    lang === 'en' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-45'
+                  }
+                >
+                  EN
+                </span>
+              </button>
 
-              <span data-bp="loc" className="text-[10.5px] sm:text-xs text-neutral-500 font-medium tracking-wide shrink-0">
-                Tangerang, Indonesia
-              </span>
+              {/* Circular Search / Command Menu Trigger */}
+              <button
+                type="button"
+                onClick={() => setCmdOpen(true)}
+                aria-label="Open Command Menu"
+                title={lang === 'id' ? 'Cari / Menu Cepat (⌘K)' : 'Search / Command Menu (⌘K)'}
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-full inline-flex items-center justify-center bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5" />
+              </button>
+
+              {/* Dark / Light Theme Toggle */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle Theme"
+                className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg inline-flex items-center justify-center bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
+              >
+                {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              </button>
             </div>
           </div>
+
+          {/* Interactive Cursor-Following Pixel Cat on Horizontal Divider */}
+          <ProfileCatPet lang={lang} />
         </div>
 
-        {/* In-Flow Full-Bleed Horizontal Blueprint Line 2 (Below Profile Bar — Never Overlaps!) */}
-        <div className="relative w-full h-[1px] z-20">
-          <div
-            className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
-            style={dashedX}
-          />
-          <div className="hidden md:block absolute left-0 top-0 w-[3px] h-[3px] -translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
-          <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
-        </div>
+        {/* Subview Top Full-Bleed Divider */}
+        {view !== 'home' && (
+          <div className="relative w-full h-[1px] mt-4 z-20">
+            <div
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
+              style={dashedX}
+            />
+          </div>
+        )}
 
         {/* ====================================================================
            SUB-VIEWS OR MAIN HOME VIEW
@@ -617,155 +604,85 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
         {view === 'home' && (
           <>
-            {/* INTRO BIO & SOCIAL PILLS */}
-            <div className="pt-5 px-4 pb-6 text-xs md:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed space-y-3">
-              <p data-bp="bio">
-                {lang === 'id' ? (
-                  <>
-                    Halo, saya{' '}
-                    <strong className="text-neutral-900 dark:text-neutral-100">Ravael</strong>
-                    , lulusan{' '}
-                    <strong className="text-neutral-900 dark:text-neutral-100">
-                      S1 Teknologi Informasi ITB Ahmad Dahlan Jakarta
-                    </strong>{' '}
-                    (IPK{' '}
-                    <span className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">
-                      3,77 / 4,00
-                    </span>{' '}
-                    · <strong className="text-neutral-900 dark:text-neutral-100">Cumlaude</strong>
-                    ). Saya senang menjembatani data mentah yang berantakan dengan keputusan yang harus diambil, berbekal{' '}
-                    <span className="underline decoration-dotted">
-                      Data Analytics, SQL, Python, Machine Learning, dan Dukungan Sistem TI
-                    </span>
-                    . Ringkasnya: data dirapikan, temuan dibuat jelas, keputusan jadi lebih yakin.
-                  </>
-                ) : (
-                  <>
-                    Hi, I'm{' '}
-                    <strong className="text-neutral-900 dark:text-neutral-100">Ravael</strong>
-                    , a{' '}
-                    <strong className="text-neutral-900 dark:text-neutral-100">
-                      B.Sc. in Information Technology graduate from ITB Ahmad Dahlan Jakarta
-                    </strong>{' '}
-                    (GPA{' '}
-                    <span className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">
-                      3.77 / 4.00
-                    </span>{' '}
-                    · <strong className="text-neutral-900 dark:text-neutral-100">Cumlaude</strong>
-                    ). I like bridging messy raw data and the decisions that depend on it, armed with{' '}
-                    <span className="underline decoration-dotted">
-                      Data Analytics, SQL, Python, Machine Learning, and IT Systems Support
-                    </span>
-                    . In short: clean the data, make the findings obvious, and make the decision easier to trust.
-                  </>
-                )}
+            {/* INTRO TAGLINE, BIO, CTA BUTTONS & SOCIAL PILLS */}
+            <div className="pt-3.5 px-3 sm:px-5 pb-6">
+              <p
+                data-bp="tagline"
+                className="text-[11px] sm:text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100 leading-relaxed"
+              >
+                {lang === 'id'
+                  ? 'Seorang Data dan Tech Enthusiast yang suka vibe coding'
+                  : 'A Data and Tech Enthusiast who loves vibe coding'}
               </p>
 
-              <ul className="space-y-1.5 pl-4 list-disc">
-                <li data-bp="bullet">
-                  {lang === 'id' ? (
-                    <>
-                      Membedah{' '}
-                      <button
-                        type="button"
-                        onClick={() => openProjectDetail('mobile-jkn')}
-                        className="underline decoration-dotted font-medium text-neutral-900 dark:text-neutral-100 cursor-pointer"
-                      >
-                        63.766 ulasan aplikasi Mobile JKN
-                      </button>{' '}
-                      dari hulu ke hilir: pipeline NLP, model klasifikasi, sampai dashboard Streamlit interaktif. Dari 59.980 data berlabel seimbang, modelnya meraih akurasi uji{' '}
-                      <span className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">
-                        94,38%
-                      </span>{' '}
-                      (F1-Score <span className="font-mono">94,86%</span>, ROC AUC{' '}
-                      <span className="font-mono">0,965</span>) dan menunjukkan prioritas perbaikan yang jelas: login, OTP, dan verifikasi akun.
-                    </>
-                  ) : (
-                    <>
-                      Dissected{' '}
-                      <button
-                        type="button"
-                        onClick={() => openProjectDetail('mobile-jkn')}
-                        className="underline decoration-dotted font-medium text-neutral-900 dark:text-neutral-100 cursor-pointer"
-                      >
-                        63,766 Mobile JKN app reviews
-                      </button>{' '}
-                      end to end: an NLP pipeline, a classifier, and an interactive Streamlit dashboard. From 59,980 balanced labeled rows, the model reached{' '}
-                      <span className="font-mono font-semibold text-neutral-900 dark:text-neutral-100">
-                        94.38%
-                      </span>{' '}
-                      test accuracy (<span className="font-mono">94.86%</span> F1-Score,{' '}
-                      <span className="font-mono">0.965</span> ROC AUC) and pointed to a clear fix list: login, OTP, and account verification.
-                    </>
-                  )}
-                </li>
-                <li data-bp="bullet">
-                  {lang === 'id'
-                    ? 'Mengasah fondasi lewat Data Analyst Bootcamp DSAREA (Predikat A, skor 85–100) dan Google IT Support Professional Certificate di Coursera (5 kursus spesialisasi), supaya paham datanya sekaligus sistem tempat data itu hidup.'
-                    : 'Sharpened the fundamentals through the DSAREA Data Analyst Bootcamp (Grade A, score 85–100) and the 5-course Google IT Support Professional Certificate on Coursera, so I understand the data and the systems it lives in.'}
-                </li>
-                <li data-bp="bullet">
-                  {lang === 'id'
-                    ? 'Membangun website profil dan CMS berbasis MySQL untuk PAUD KB Flamboyan saat magang (administrasi sekolah hingga 50% lebih efisien), lalu menginisiasi program literasi digital untuk siswa SD pada KKN Digimapan.'
-                    : 'Built a MySQL-backed website and CMS for PAUD KB Flamboyan during my internship (up to 50% more efficient school administration), then started a digital literacy program for elementary students during KKN Digimapan.'}
-                </li>
-              </ul>
+              <p
+                data-bp="bio"
+                className="mt-2 text-xs sm:text-[13.5px] md:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed"
+              >
+                {lang === 'id'
+                  ? 'Halo, saya Ravael. Saya terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu, magang, maupun proyek yang memungkinkan saya berkembang sebagai Data Analyst, Data Scientist, dan Tenaga IT.'
+                  : "Hi, I'm Ravael. I'm open to contributing through full-time roles, internships, or projects that allow me to grow as a Data Analyst, Data Scientist, and IT Staff."}
+              </p>
 
-              {/* CTA Buttons: FlipCoverButton + SoftPillButton */}
-              <div data-bp="cta" className="pt-2 flex flex-wrap items-center gap-3">
-                <FlipCoverButton
-                  label={
-                    lang === 'id'
-                      ? 'Lihat Studi Kasus Mobile JKN'
-                      : 'Explore Mobile JKN Case Study'
-                  }
-                  coverLabel={
-                    lang === 'id'
-                      ? '5 Layar Dashboard + Metrik ↗'
-                      : '5 Dashboard Slides + Metrics ↗'
-                  }
-                  onClick={() => openProjectDetail('mobile-jkn')}
-                />
-                <SoftPillButton onClick={() => navigateToView('contact')}>
+              {/* CTA Buttons: Lihat Proyek + Hubungi Saya */}
+              <div data-bp="cta" className="mt-4 flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('projects')}
+                  className="px-4 py-2 rounded-[10px] text-xs sm:text-[13px] font-semibold bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:opacity-90 transition cursor-pointer"
+                >
+                  {lang === 'id' ? 'Lihat Proyek' : 'View Projects'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToView('contact')}
+                  className="px-4 py-2 rounded-[10px] text-xs sm:text-[13px] font-medium bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
+                >
                   {lang === 'id' ? 'Hubungi Saya' : 'Get in Touch'}
-                </SoftPillButton>
+                </button>
               </div>
 
               {/* Social & CV Pills */}
-              <div className="pt-1">
-                <div data-bp="pills" className="flex flex-wrap gap-2">
-                  <a
-                    href="https://www.linkedin.com/in/ravaelchessario/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 transition"
-                  >
-                    <FaLinkedin className="w-3.5 h-3.5" />
-                    LinkedIn
-                  </a>
+              <div data-bp="pills" className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href="https://www.linkedin.com/in/ravaelchessario/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
+                >
+                  <FaLinkedin className="w-3.5 h-3.5" />
+                  LinkedIn
+                </a>
 
-                  <a
-                    href="mailto:ravaelchessario@gmail.com"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 transition"
-                  >
-                    <Mail className="w-3.5 h-3.5" />
-                    ravaelchessario@gmail.com
-                  </a>
+                <a
+                  href="mailto:ravaelchessario@gmail.com"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  ravaelchessario@gmail.com
+                </a>
 
-                  <a
-                    href={withBase('files/CV_Muhammad_Ravael_Chessario_Ramdoni.pdf')}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:opacity-90 transition"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    {lang === 'id' ? 'Unduh CV (PDF)' : 'Résumé (PDF)'}
-                  </a>
-                </div>
+                <a
+                  href={withBase('files/CV_Muhammad_Ravael_Chessario_Ramdoni.pdf')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:opacity-90 transition"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  {lang === 'id' ? 'Unduh CV (PDF)' : 'Résumé (PDF)'}
+                </a>
               </div>
             </div>
 
-            <div className="w-full h-[1px] my-4" style={dashedX} />
+            {/* Full-Bleed Horizontal Blueprint Line 2 (Below Hero Profile Card) */}
+            <div className="relative w-full h-[1px] mb-4 z-20">
+              <div
+                className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
+                style={dashedX}
+              />
+              <div className="hidden md:block absolute left-0 top-0 w-[3px] h-[3px] -translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
+              <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
+            </div>
 
             {/* ================================================================
                1. EXPERIENCES SECTION
