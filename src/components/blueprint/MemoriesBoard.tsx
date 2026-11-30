@@ -71,7 +71,7 @@ interface RopeState {
 }
 
 const ROPE_SEGMENTS = 18;
-const CAPTION_STORAGE_KEY = 'ravael_memories_captions_v1';
+const CAPTION_STORAGE_KEY = 'ravael_memories_captions_v2';
 
 function stepSpring(
   val: number,
@@ -90,6 +90,7 @@ function stepSpring(
 function loadCustomCaptions(): Record<string, string> {
   if (typeof window === 'undefined') return {};
   try {
+    localStorage.removeItem('ravael_memories_captions_v1');
     const raw = localStorage.getItem(CAPTION_STORAGE_KEY);
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);

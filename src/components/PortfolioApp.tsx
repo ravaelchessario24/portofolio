@@ -954,15 +954,18 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                               </p>
                             </div>
                           ) : (
-                            <div className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-950">
+                            <div className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-950">
                               <img
-                                src={withBase(
-                                  index % 2 === 0 ? 'banner-dark.jpg' : 'banner-light.jpg',
-                                )}
+                                src={withBase('banner-light.jpg')}
                                 alt=""
-                                className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                                className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 block dark:hidden"
                               />
-                              <div className="absolute inset-0 bg-neutral-100 dark:bg-neutral-900 group-hover:bg-black/25 transition-colors duration-300" />
+                              <img
+                                src={withBase('banner-dark.jpg')}
+                                alt=""
+                                className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 hidden dark:block"
+                              />
+                              <div className="absolute inset-0 bg-neutral-100 dark:bg-neutral-900 group-hover:bg-black/15 dark:group-hover:bg-black/30 transition-colors duration-300" />
 
                               {/* Slide Count Pill */}
                               <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-black/75 text-white backdrop-blur-sm">
@@ -1106,11 +1109,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 <h2 className="text-xl md:text-2xl font-bold tracking-tight">
                   {lang === 'id' ? 'Pendidikan & Sertifikasi' : 'Education & Certifications'}
                 </h2>
-                <p className="mt-1 text-xs md:text-sm text-neutral-500">
-                  {lang === 'id'
-                    ? 'Fondasi akademik S1 Teknologi Informasi, ditambah sertifikasi pelatihan yang saya selesaikan di luar kelas.'
-                    : 'My academic foundation in Information Technology, plus the training certifications I completed outside the classroom.'}
-                </p>
 
                 <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Left Card: Education */}

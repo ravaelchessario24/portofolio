@@ -83,11 +83,11 @@ const PET_LINES: Record<Lang, string[]> = {
 const DIZZY_CUTE_LINES: Record<Lang, string[]> = {
   id: [
     'Uwaa pusing... cukup kak, cukup~ 😵‍💫',
-    'Aduh cukup... muter-muter terus nih @_@',
+    'Aduh cukup... muter-muter terus nih~',
   ],
   en: [
     'Whoa dizzy... enough, enough please~ 😵‍💫',
-    'Oof enough... everything is spinning @_@',
+    'Oof enough... everything is spinning~',
   ],
 };
 
@@ -95,12 +95,12 @@ const DIZZY_CUTE_LINES: Record<Lang, string[]> = {
 const DIZZY_ANGRY_CUTE_LINES: Record<Lang, string[]> = {
   id: [
     'Hmph! Jail banget sih! Aku ngambek nih! 😾💢',
-    'Cukup ih!! Nanti aku gigit kursornya lho! >_<💢',
+    'Cukup ih!! Nanti aku gigit kursornya lho! 😾💢',
     'Meeoow!! Jangan diputer terus ih, pusing tau! 🐾💢',
   ],
   en: [
     "Hmph! Stop teasing me! I'm pouting now! 😾💢",
-    "Enough!! Or I'll nibble your cursor! >_<💢",
+    "Enough!! Or I'll nibble your cursor! 😾💢",
     'Meeoow!! Stop spinning me around, meanie! 🐾💢',
   ],
 };
@@ -111,11 +111,12 @@ const RETURN_LINE: Record<Lang, string> = {
 };
 
 const LOADER_GUARD_MS = 2450; // Stay still at home while BlueprintLoader aligns 1:1
-const LEAVE_HOME_DELAY_MS = 580; // Gentle delay before leaving home so visitors aren't startled
-const CHASE_DELAY_MS = 420; // Polite pause before chasing cursor again
+const LEAVE_HOME_DELAY_MS = 650; // Gentle delay before leaving home
+const CHASE_DELAY_MS = 600; // Polite pause before following a far-away cursor
 const SIT_RETURN_IDLE_MS = 10_000; // Return home after > 10 seconds of sitting
-const DIZZY_DURATION_MS = 3900; // Sprawled dizzy recovery duration
-const MOVE_DEADZONE_PX = 48; // Ignore tiny cursor micro-movements while sitting
+const DIZZY_DURATION_MS = 3800; // Sprawled dizzy recovery duration
+const STOP_SIT_RADIUS_PX = 115; // Stop & sit once within 115px so Tommy never blocks content under cursor
+const FAR_CHASE_RADIUS_PX = 245; // Stay calmly seated while cursor is nearby; only follow when >= 245px away
 
 /* ============================================================================
    PIXEL ART SPRITES (Ginger & Cream Tabby "Tommy")
@@ -785,21 +786,35 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     let lastAlign: 'left' | 'center' | 'right' = 'center';
     let lastBelow = false;
 
-    // Rolling cursor trajectory samples for the spin/shake dizzy Easter egg
+    // Rolling cursor trajectory samples for the deliberate circular-spin Easter egg
     const spinSamples: { x: number; y: number; t: number }[] = [];
+    let nextDizzyAllowedAt = 0;
 
     const isOverlayBlocking = () =>
       Boolean(document.querySelector('[role="dialog"], .mem-overlay.is-open'));
 
+    const getCatCenter = () => {
+      if (currentMode === 'home') {
+        const home = getHomeViewportPos();
+        return { cx: home.x + 18, cy: home.y + 11 };
+      }
+      return { cx: posX + 22, cy: posY + 20 };
+    };
+
     const computeTargetNearCursor = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const sideOffset = posX <= cursorX ? -56 : 34;
-      const rawX = cursorX + sideOffset;
-      const rawY = cursorY + 14;
+      const { cx, cy } = getCatCenter();
+      const vx = cx - cursorX;
+      const vy = cy - cursorY;
+      const vLen = Math.hypot(vx, vy);
+      // Aim for the outer edge of the 108px polite comfort ring around the cursor
+      const ringR = STOP_SIT_RADIUS_PX - 7;
+      const rawCx = vLen > 1 ? cursorX + (vx / vLen) * ringR : cursorX - ringR;
+      const rawCy = vLen > 1 ? cursorY + (vy / vLen) * ringR : cursorY + 24;
       return {
-        tx: Math.max(14, Math.min(vw - 58, rawX)),
-        ty: Math.max(16, Math.min(vh - 54, rawY)),
+        tx: Math.max(16, Math.min(vw - 60, rawCx - 22)),
+        ty: Math.max(18, Math.min(vh - 56, rawCy - 20)),
       };
     };
 
@@ -842,6 +857,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       velX = 0;
       velY = 0;
       dizzyUntilRef.current = now + DIZZY_DURATION_MS;
+      nextDizzyAllowedAt = now + DIZZY_DURATION_MS + 4500;
 
       const nextCount = dizzyCountRef.current + 1;
       dizzyCountRef.current = nextCount;
@@ -869,6 +885,13 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       ) {
         return;
       }
+
+      // Re-verify cursor is still far away before standing up!
+      const { cx, cy } = getCatCenter();
+      if (Math.hypot(cursorX - cx, cursorY - cy) < FAR_CHASE_RADIUS_PX - 35) {
+        return;
+      }
+
       const now = performance.now();
       if (currentMode === 'home') {
         const home = getHomeViewportPos();
@@ -880,7 +903,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       syncBubbleEdgeSafety(posX, posY);
       setModeSync('running');
 
-      // Say "Aku ikut jalan-jalan ya~" / "Eh, kamu mau ke mana?" right while running after the moving cursor!
       if (now - lastRunBubbleTimeRef.current > 6800) {
         lastRunBubbleTimeRef.current = now;
         const lines = RUNNING_LINES[langRef.current];
@@ -903,8 +925,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       cursorX = e.clientX;
       cursorY = e.clientY;
 
-      const refX = currentMode === 'home' ? getHomeViewportPos().x + 18 : posX + 22;
-      const dxEye = cursorX - refX;
+      const { cx, cy } = getCatCenter();
+      const dxEye = cursorX - cx;
       const nextEye: -1 | 0 | 1 = dxEye < -20 ? -1 : dxEye > 20 ? 1 : 0;
       if (nextEye !== lastEyeDir) {
         lastEyeDir = nextEye;
@@ -915,57 +937,69 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       if (now - mountTime < LOADER_GUARD_MS || isOverlayBlocking()) return;
       if (currentMode === 'dizzy') return;
 
-      // Record trajectory sample (spaced >= 16px) to detect rapid cursor spinning / shaking prank
-      const lastSample = spinSamples[spinSamples.length - 1];
-      if (!lastSample || Math.hypot(cursorX - lastSample.x, cursorY - lastSample.y) >= 16) {
-        spinSamples.push({ x: cursorX, y: cursorY, t: now });
-        const cutoff = now - 1550;
-        while (spinSamples.length > 0 && spinSamples[0].t < cutoff) {
-          spinSamples.shift();
-        }
-
-        if (spinSamples.length >= 9) {
-          let totalDist = 0;
-          let totalAbsTurn = 0;
-          let sharpReversals = 0;
-
-          for (let i = 1; i < spinSamples.length; i++) {
-            const dx1 = spinSamples[i].x - spinSamples[i - 1].x;
-            const dy1 = spinSamples[i].y - spinSamples[i - 1].y;
-            totalDist += Math.hypot(dx1, dy1);
-
-            if (i >= 2) {
-              const dx0 = spinSamples[i - 1].x - spinSamples[i - 2].x;
-              const dy0 = spinSamples[i - 1].y - spinSamples[i - 2].y;
-              const cross = dx0 * dy1 - dy0 * dx1;
-              const dot = dx0 * dx1 + dy0 * dy1;
-              const angle = Math.abs(Math.atan2(cross, dot));
-              totalAbsTurn += angle;
-              if (angle > 2.0) {
-                sharpReversals += 1;
-              }
-            }
+      // Detect ONLY deliberate, sustained circular mouse spinning (>= 2.8 full continuous circles in < 2.6s)
+      if (now >= nextDizzyAllowedAt) {
+        const lastSample = spinSamples[spinSamples.length - 1];
+        if (!lastSample || Math.hypot(cursorX - lastSample.x, cursorY - lastSample.y) >= 20) {
+          spinSamples.push({ x: cursorX, y: cursorY, t: now });
+          const cutoff = now - 2600;
+          while (spinSamples.length > 0 && spinSamples[0].t < cutoff) {
+            spinSamples.shift();
           }
 
-          // ~1.65 fast circles (3.3π rad) OR >= 5 rapid back-and-forth whips within 1.55s
-          if (totalDist > 640 && (totalAbsTurn >= Math.PI * 3.25 || sharpReversals >= 5)) {
-            triggerDizzyEasterEgg(now);
-            return;
+          if (spinSamples.length >= 16) {
+            let totalDist = 0;
+            let netSignedTurn = 0;
+            let totalAbsTurn = 0;
+
+            for (let i = 1; i < spinSamples.length; i++) {
+              const dx1 = spinSamples[i].x - spinSamples[i - 1].x;
+              const dy1 = spinSamples[i].y - spinSamples[i - 1].y;
+              totalDist += Math.hypot(dx1, dy1);
+
+              if (i >= 2) {
+                const dx0 = spinSamples[i - 1].x - spinSamples[i - 2].x;
+                const dy0 = spinSamples[i - 1].y - spinSamples[i - 2].y;
+                const cross = dx0 * dy1 - dy0 * dx1;
+                const dot = dx0 * dx1 + dy0 * dy1;
+                const signedAngle = Math.atan2(cross, dot);
+                netSignedTurn += signedAngle;
+                totalAbsTurn += Math.abs(signedAngle);
+              }
+            }
+
+            const directionalConsistency =
+              totalAbsTurn > 0 ? Math.abs(netSignedTurn) / totalAbsTurn : 0;
+
+            // Must be >= 2.8 full same-direction circles (~5.6π rad), >=950px path, and smooth circular consistency
+            if (
+              totalDist >= 950 &&
+              directionalConsistency >= 0.72 &&
+              Math.abs(netSignedTurn) >= Math.PI * 5.6
+            ) {
+              triggerDizzyEasterEgg(now);
+              return;
+            }
           }
         }
       }
 
+      const distToCursor = Math.hypot(cursorX - cx, cursorY - cy);
+
       if (currentMode === 'home') {
-        const home = getHomeViewportPos();
-        const distFromHome = Math.hypot(cursorX - (home.x + 18), cursorY - (home.y + 11));
-        if (distFromHome > 54) {
+        if (distToCursor >= FAR_CHASE_RADIUS_PX) {
           scheduleChase(LEAVE_HOME_DELAY_MS);
+        } else if (chaseScheduledTimer) {
+          window.clearTimeout(chaseScheduledTimer);
+          chaseScheduledTimer = 0;
         }
       } else if (currentMode === 'sitting' || currentMode === 'returning') {
-        const { tx, ty } = computeTargetNearCursor();
-        const dist = Math.hypot(tx - posX, ty - posY);
-        if (dist >= MOVE_DEADZONE_PX) {
+        // Stay calmly seated when cursor is close; only follow when cursor moves far away (>= 245px)
+        if (distToCursor >= FAR_CHASE_RADIUS_PX) {
           scheduleChase(CHASE_DELAY_MS);
+        } else if (chaseScheduledTimer) {
+          window.clearTimeout(chaseScheduledTimer);
+          chaseScheduledTimer = 0;
         }
       }
     };
@@ -1016,7 +1050,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       if (currentMode === 'home') {
         homeCat.style.transform = `translate3d(${getHomeTrackOffsetX()}px, 0px, 0)`;
       } else if (currentMode === 'dizzy') {
-        // Stay sprawled out until dizzy timer finishes, then sit back up!
         if (now >= dizzyUntilRef.current) {
           sitSinceRef.current = now;
           setModeSync('sitting');
@@ -1025,25 +1058,28 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         if (isOverlayBlocking()) {
           setModeSync('returning');
         } else {
+          const catCx = posX + 22;
+          const catCy = posY + 20;
+          const distToCursor = Math.hypot(cursorX - catCx, cursorY - catCy);
           const { tx, ty } = computeTargetNearCursor();
           const dx = tx - posX;
           const dy = ty - posY;
-          const dist = Math.hypot(dx, dy);
+          const distToTarget = Math.hypot(dx, dy);
 
-          if (dist < 5) {
-            posX = tx;
-            posY = ty;
+          // Stop and sit immediately once within 115px of the cursor so Tommy never blocks content!
+          if (distToCursor <= STOP_SIT_RADIUS_PX || distToTarget < 5) {
             velX = 0;
             velY = 0;
             sitSinceRef.current = now;
             syncBubbleEdgeSafety(posX, posY);
             setModeSync('sitting');
           } else {
-            const maxSpeed = 215;
-            const desiredSpeed = dist < 55 ? Math.max(38, (dist / 55) * maxSpeed) : maxSpeed;
-            const desiredVx = (dx / dist) * desiredSpeed;
-            const desiredVy = (dy / dist) * desiredSpeed;
-            const steer = 1 - Math.exp(-9.5 * dt);
+            const maxSpeed = 205;
+            const desiredSpeed =
+              distToTarget < 60 ? Math.max(36, (distToTarget / 60) * maxSpeed) : maxSpeed;
+            const desiredVx = (dx / distToTarget) * desiredSpeed;
+            const desiredVy = (dy / distToTarget) * desiredSpeed;
+            const steer = 1 - Math.exp(-9.0 * dt);
             velX += (desiredVx - velX) * steer;
             velY += (desiredVy - velY) * steer;
             posX += velX * dt;

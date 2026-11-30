@@ -150,12 +150,12 @@ export const blueprintExperiences: BlueprintExperience[] = [
     imageFit: 'contain',
     points: {
       id: [
-        'Penerimaan & Ringkasan Teknis 100+ Klien: Menangani penerimaan dan menggali detail keluhan perangkat komputer maupun laptop dari 100+ klien untuk menyusun ringkasan teknis yang akurat sebagai acuan perbaikan tim teknisi.',
+        'Penerimaan & Ringkasan Teknis 20+ Klien: Menangani penerimaan dan menggali detail keluhan perangkat komputer maupun laptop dari 20+ klien untuk menyusun ringkasan teknis yang akurat sebagai acuan perbaikan tim teknisi.',
         'Jembatan Komunikasi Troubleshooting: Menjembatani komunikasi antara kebutuhan pengguna dan tim teknisi guna mempercepat proses troubleshooting serta meminimalkan miskomunikasi dalam penanganan masalah perangkat.',
         'Administrasi Servis & Pembaruan Proaktif: Mengelola pencatatan administrasi servis secara terstruktur dan memberikan pembaruan status pengerjaan secara proaktif kepada pelanggan hingga perangkat selesai diperbaiki.',
       ],
       en: [
-        'Device Intake & Technical Triage for 100+ Clients: Handled intake and gathered detailed computer and laptop issue symptoms from 100+ clients to produce accurate technical summaries guiding the repair technicians.',
+        'Device Intake & Technical Triage for 20+ Clients: Handled intake and gathered detailed computer and laptop issue symptoms from 20+ clients to produce accurate technical summaries guiding the repair technicians.',
         'Bridging Users & Technicians: Translated user-reported issues into clear technical context for the repair team to speed up troubleshooting and minimize miscommunication.',
         'Structured Service Administration: Managed structured service records and proactively updated customers on repair status until every device was resolved and returned.',
       ],
@@ -168,7 +168,7 @@ export const blueprintExperiences: BlueprintExperience[] = [
       { id: 'Dokumentasi Klien', en: 'Client Documentation' },
     ],
     metrics: [
-      { label: { id: 'Klien Ditangani', en: 'Clients Assisted' }, value: '100+' },
+      { label: { id: 'Klien Ditangani', en: 'Clients Assisted' }, value: '20+' },
       { label: { id: 'Peran', en: 'Role' }, value: 'IT Support' },
       { label: { id: 'Status', en: 'Status' }, value: 'Sekarang' },
       { label: { id: 'Mulai', en: 'Started' }, value: 'Jan 2026' },
