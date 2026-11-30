@@ -150,14 +150,14 @@ export const blueprintExperiences: BlueprintExperience[] = [
     imageFit: 'contain',
     points: {
       id: [
-        'Penerimaan & Ringkasan Teknis 20+ Klien: Menangani penerimaan dan menggali detail keluhan perangkat komputer maupun laptop dari 20+ klien untuk menyusun ringkasan teknis yang akurat sebagai acuan perbaikan tim teknisi.',
-        'Jembatan Komunikasi Troubleshooting: Menjembatani komunikasi antara kebutuhan pengguna dan tim teknisi guna mempercepat proses troubleshooting serta meminimalkan miskomunikasi dalam penanganan masalah perangkat.',
-        'Administrasi Servis & Pembaruan Proaktif: Mengelola pencatatan administrasi servis secara terstruktur dan memberikan pembaruan status pengerjaan secara proaktif kepada pelanggan hingga perangkat selesai diperbaiki.',
+        'Menangani penerimaan dan menggali detail keluhan perangkat komputer maupun laptop dari 20+ klien untuk menyusun ringkasan teknis yang akurat sebagai acuan perbaikan tim teknisi.',
+        'Menjembatani komunikasi antara kebutuhan pengguna dan tim teknisi guna mempercepat proses troubleshooting serta meminimalkan miskomunikasi dalam penanganan masalah perangkat.',
+        'Mengelola pencatatan administrasi servis secara terstruktur dan memberikan pembaruan status pengerjaan secara proaktif kepada pelanggan hingga perangkat selesai diperbaiki.',
       ],
       en: [
-        'Device Intake & Technical Triage for 20+ Clients: Handled intake and gathered detailed computer and laptop issue symptoms from 20+ clients to produce accurate technical summaries guiding the repair technicians.',
-        'Bridging Users & Technicians: Translated user-reported issues into clear technical context for the repair team to speed up troubleshooting and minimize miscommunication.',
-        'Structured Service Administration: Managed structured service records and proactively updated customers on repair status until every device was resolved and returned.',
+        'Handled intake and gathered detailed computer and laptop issue symptoms from 20+ clients to produce accurate technical summaries guiding the repair technicians.',
+        'Translated user-reported issues into clear technical context for the repair team to speed up troubleshooting and minimize miscommunication.',
+        'Managed structured service records and proactively updated customers on repair status until every device was resolved and returned.',
       ],
     },
     tech: [
@@ -190,14 +190,14 @@ export const blueprintExperiences: BlueprintExperience[] = [
     imageFit: 'contain',
     points: {
       id: [
-        'Website & CMS Terpusat: Saya merancang dan membangun website profil resmi PAUD beserta CMS-nya, sehingga informasi akademik, direktori pengajar, dan silabus kurikulum dapat dikelola secara dinamis dari satu tempat.',
-        'Basis Data Pengganti Catatan Manual: Saya menyusun skema database relasional MySQL untuk menggantikan pencatatan manual yang tersebar, dan waktu kerja administrasi sekolah berkurang hingga 50%.',
-        'Nyaman di Semua Layar: Saya membangun antarmuka yang mudah dibuka dari ponsel maupun desktop, supaya orang tua murid bisa melihat jadwal kelas, profil guru, dan informasi pendaftaran tanpa repot.',
+        'Saya merancang dan membangun website profil resmi PAUD beserta CMS-nya, sehingga informasi akademik, direktori pengajar, dan silabus kurikulum dapat dikelola secara dinamis dari satu tempat.',
+        'Saya menyusun skema database relasional MySQL untuk menggantikan pencatatan manual yang tersebar, dan waktu kerja administrasi sekolah berkurang hingga 50%.',
+        'Saya membangun antarmuka yang mudah dibuka dari ponsel maupun desktop, supaya orang tua murid bisa melihat jadwal kelas, profil guru, dan informasi pendaftaran tanpa repot.',
       ],
       en: [
-        "One Central Website & CMS: I designed and built the school's official website together with its CMS, so academic updates, the teacher directory, and class curricula can be managed dynamically from one place.",
-        'A Database Replacing Scattered Notes: I structured a relational MySQL schema to replace fragmented manual records, cutting administrative processing time by up to 50%.',
-        'Comfortable on Every Screen: I built an interface that opens smoothly on phones and desktops, so parents can check class schedules, teacher profiles, and enrollment details without hassle.',
+        "I designed and built the school's official website together with its CMS, so academic updates, the teacher directory, and class curricula can be managed dynamically from one place.",
+        'I structured a relational MySQL schema to replace fragmented manual records, cutting administrative processing time by up to 50%.',
+        'I built an interface that opens smoothly on phones and desktops, so parents can check class schedules, teacher profiles, and enrollment details without hassle.',
       ],
     },
     tech: ['MySQL', 'SQL', 'Web CMS', 'Relational Schema', 'HTML/CSS', 'Responsive UI'],
@@ -247,7 +247,7 @@ export const blueprintExperiences: BlueprintExperience[] = [
   },
   {
     id: 'kkn-digimapan',
-    title: 'KKN Digimapan — ITB Ahmad Dahlan Jakarta',
+    title: 'KKN Digimapan · ITB Ahmad Dahlan Jakarta',
     role: {
       id: 'Divisi Acara · Pengabdian Masyarakat',
       en: 'Events Division · Community Engagement',
@@ -262,14 +262,14 @@ export const blueprintExperiences: BlueprintExperience[] = [
     imageFit: 'contain',
     points: {
       id: [
-        'Literasi Digital untuk Siswa SD: Saya menggagas dan memfasilitasi pengenalan komputer dasar bagi siswa Sekolah Dasar, memakai Typingcore untuk melatih ketepatan mengetik dan Microsoft Paint untuk melatih koordinasi kursor.',
-        'Acara yang Berjalan Rapi: Saya menyusun rundown dan jadwal lintas divisi, serta berkoordinasi dengan pemangku kepentingan desa agar seluruh program KKN Digimapan tepat sasaran.',
-        'Praktik yang Merata: Dengan belajar kelompok kecil secara bergiliran, 100% siswa peserta mendapat pengalaman langsung mengoperasikan laptop.',
+        'Saya menggagas dan memfasilitasi pengenalan komputer dasar bagi siswa Sekolah Dasar, memakai Typingcore untuk melatih ketepatan mengetik dan Microsoft Paint untuk melatih koordinasi kursor.',
+        'Saya menyusun rundown dan jadwal lintas divisi, serta berkoordinasi dengan pemangku kepentingan desa agar seluruh program KKN Digimapan tepat sasaran.',
+        'Dengan belajar kelompok kecil secara bergiliran, 100% siswa peserta mendapat pengalaman langsung mengoperasikan laptop.',
       ],
       en: [
-        'Digital Literacy for Elementary Students: I initiated and facilitated foundational computer workshops for elementary students, using Typingcore to build typing accuracy and Microsoft Paint to build cursor coordination.',
-        'Events That Run Smoothly: I drafted the rundown and cross-division schedule and coordinated with village stakeholders so every KKN Digimapan program landed as planned.',
-        'Practice for Everyone: With rotating small-group sessions, 100% of participating students got hands-on time operating a laptop.',
+        'I initiated and facilitated foundational computer workshops for elementary students, using Typingcore to build typing accuracy and Microsoft Paint to build cursor coordination.',
+        'I drafted the rundown and cross-division schedule and coordinated with village stakeholders so every KKN Digimapan program landed as planned.',
+        'With rotating small-group sessions, 100% of participating students got hands-on time operating a laptop.',
       ],
     },
     tech: [
@@ -363,36 +363,36 @@ export const blueprintProjects: BlueprintProject[] = [
       {
         src: 'images/projects/mobile-jkn-dashboard.webp',
         caption: {
-          id: 'Ringkasan Eksekutif — Dashboard Analisis Sentimen Mobile JKN (59.980 Ulasan Berlabel · Akurasi Uji 94,38%)',
-          en: 'Executive Summary — Mobile JKN Sentiment Dashboard (59,980 Labeled Reviews · 94.38% Test Accuracy)',
+          id: 'Ringkasan Eksekutif: Dashboard Analisis Sentimen Mobile JKN (59.980 Ulasan Berlabel · Akurasi Uji 94,38%)',
+          en: 'Executive Summary: Mobile JKN Sentiment Dashboard (59,980 Labeled Reviews · 94.38% Test Accuracy)',
         },
       },
       {
         src: 'images/projects/mobile-jkn-2.webp',
         caption: {
-          id: 'Eksplorasi Dataset — Proporsi Sentimen Seimbang (31.470 Positif : 28.510 Negatif) & Distribusi Rating 1–5',
-          en: 'Dataset Exploration — Balanced Sentiment Split (31,470 Positive : 28,510 Negative) & 1–5 Star Distribution',
+          id: 'Eksplorasi Dataset: Proporsi Sentimen Seimbang (31.470 Positif : 28.510 Negatif) & Distribusi Rating 1–5',
+          en: 'Dataset Exploration: Balanced Sentiment Split (31,470 Positive : 28,510 Negative) & 1–5 Star Distribution',
         },
       },
       {
         src: 'images/projects/mobile-jkn-3.webp',
         caption: {
-          id: 'Ekstraksi Fitur TF-IDF — 20 Bigram Dominan Pemeta Kendala Login/Verifikasi & Word Cloud Sentimen',
-          en: 'TF-IDF Feature Extraction — Top 20 Bigrams Highlighting Login/Verification Pain Points & Word Clouds',
+          id: 'Ekstraksi Fitur TF-IDF: 20 Bigram Dominan Pemeta Kendala Login/Verifikasi & Word Cloud Sentimen',
+          en: 'TF-IDF Feature Extraction: Top 20 Bigrams Highlighting Login/Verification Pain Points & Word Clouds',
         },
       },
       {
         src: 'images/projects/mobile-jkn-4.webp',
         caption: {
-          id: 'Evaluasi Model — Confusion Matrix (80:20), Presisi 91,15%, Recall 98,89%, F1 94,86% & ROC AUC 0,965',
-          en: 'Model Evaluation — Confusion Matrix (80:20), 91.15% Precision, 98.89% Recall, 94.86% F1 & 0.965 ROC AUC',
+          id: 'Evaluasi Model: Confusion Matrix (80:20), Presisi 91,15%, Recall 98,89%, F1 94,86% & ROC AUC 0,965',
+          en: 'Model Evaluation: Confusion Matrix (80:20), 91.15% Precision, 98.89% Recall, 94.86% F1 & 0.965 ROC AUC',
         },
       },
       {
         src: 'images/projects/mobile-jkn-5.webp',
         caption: {
-          id: 'Inferensi Batch Otomatis — Modul Unggah File Excel (.xlsx) untuk Klasifikasi Sentimen Ulasan Baru',
-          en: 'Automated Batch Inference — Excel (.xlsx) Upload Module for Real-Time Sentiment Classification',
+          id: 'Inferensi Batch Otomatis: Modul Unggah File Excel (.xlsx) untuk Klasifikasi Sentimen Ulasan Baru',
+          en: 'Automated Batch Inference: Excel (.xlsx) Upload Module for Real-Time Sentiment Classification',
         },
       },
     ],
@@ -402,19 +402,18 @@ export const blueprintProjects: BlueprintProject[] = [
     },
     longDescription: {
       id: [
-        'Data Besar, Dibersihkan Sampai Siap Pakai: Saya mengumpulkan 63.766 ulasan mentah pengguna Mobile JKN dari Google Play Store (Januari 2025 – Januari 2026) dan mengolahnya dengan kerangka Knowledge Discovery in Databases (KDD). Lewat case folding, normalisasi kata tidak baku, penghapusan stopword, dan stemming selektif Sastrawi, tersisa 62.878 teks bersih yang siap dianalisis.',
-        'Pelabelan Hibrida, karena Bintang Saja Tidak Cukup: Saya menggabungkan skor rating bintang dengan kamus sentimen bahasa Indonesia InSet Lexicon, menghasilkan 59.980 data berlabel yang seimbang (31.470 positif : 28.510 negatif). Pendekatan ini membuka dua temuan penting: 89% ulasan bintang 3 ternyata berisi keluhan fungsional yang nyata, dan 41% ulasan bintang 4 justru bernada negatif.',
-        'Model yang Akurat, Temuan yang Bisa Ditindaklanjuti: Dari 15.000 fitur TF-IDF bigram, saya melatih Multinomial Naive Bayes dengan pembagian data 80:20 dan memperoleh akurasi uji 94,38%, presisi 91,15%, recall 98,89%, F1-Score 94,86%, serta ROC AUC 0,965. Hasilnya saya sajikan lewat dashboard Streamlit interaktif yang memetakan prioritas perbaikan aplikasi: kendala login, OTP, dan verifikasi akun.',
+        'Saya mengumpulkan 63.766 ulasan mentah pengguna Mobile JKN dari Google Play Store (Januari 2025 – Januari 2026) dan mengolahnya dengan kerangka Knowledge Discovery in Databases (KDD). Lewat case folding, normalisasi kata tidak baku, penghapusan stopword, dan stemming selektif Sastrawi, tersisa 62.878 teks bersih yang siap dianalisis.',
+        'Saya menggabungkan skor rating bintang dengan kamus sentimen bahasa Indonesia InSet Lexicon, menghasilkan 59.980 data berlabel yang seimbang (31.470 positif : 28.510 negatif). Pendekatan ini membuka dua temuan penting: 89% ulasan bintang 3 ternyata berisi keluhan fungsional yang nyata, dan 41% ulasan bintang 4 justru bernada negatif.',
+        'Dari 15.000 fitur TF-IDF bigram, saya melatih Multinomial Naive Bayes dengan pembagian data 80:20 dan memperoleh akurasi uji 94,38%, presisi 91,15%, recall 98,89%, F1-Score 94,86%, serta ROC AUC 0,965. Hasilnya saya sajikan lewat dashboard Streamlit interaktif yang memetakan prioritas perbaikan aplikasi: kendala login, OTP, dan verifikasi akun.',
       ],
       en: [
-        'Big Data, Cleaned Until It Is Ready: I collected 63,766 raw Mobile JKN user reviews from the Google Play Store (January 2025 – January 2026) and processed them within the Knowledge Discovery in Databases (KDD) framework. Through case folding, slang normalization, stopword removal, and selective Sastrawi stemming, 62,878 clean texts were left ready for analysis.',
-        'Hybrid Labeling, Because Stars Alone Are Not Enough: I combined star ratings with the Indonesian InSet Lexicon sentiment dictionary to build a balanced set of 59,980 labeled reviews (31,470 positive : 28,510 negative). This surfaced two key findings: 89% of 3-star reviews actually contain real functional complaints, and 41% of 4-star reviews are in fact negative in tone.',
-        "An Accurate Model, Findings You Can Act On: From 15,000 TF-IDF bigram features, I trained a Multinomial Naive Bayes classifier with an 80:20 split and reached 94.38% test accuracy, 91.15% precision, 98.89% recall, 94.86% F1-Score, and 0.965 ROC AUC. I presented the results in an interactive Streamlit dashboard that maps the app's fix priorities: login, OTP, and account verification issues.",
+        'I collected 63,766 raw Mobile JKN user reviews from the Google Play Store (January 2025 – January 2026) and processed them within the Knowledge Discovery in Databases (KDD) framework. Through case folding, slang normalization, stopword removal, and selective Sastrawi stemming, 62,878 clean texts were left ready for analysis.',
+        'I combined star ratings with the Indonesian InSet Lexicon sentiment dictionary to build a balanced set of 59,980 labeled reviews (31,470 positive : 28,510 negative). This surfaced two key findings: 89% of 3-star reviews actually contain real functional complaints, and 41% of 4-star reviews are in fact negative in tone.',
+        "From 15,000 TF-IDF bigram features, I trained a Multinomial Naive Bayes classifier with an 80:20 split and reached 94.38% test accuracy, 91.15% precision, 98.89% recall, 94.86% F1-Score, and 0.965 ROC AUC. I presented the results in an interactive Streamlit dashboard that maps the app's fix priorities: login, OTP, and account verification issues.",
       ],
     },
     tech: ['python', 'sklearn', 'pandas', 'numpy', 'streamlit', 'matplotlib', 'seaborn', 'nlp'],
     live: 'https://ravaelchessario24.github.io/mobile-jkn-landing-page/',
-    // Taruh file-nya di public/files/ (nama file boleh diganti, sesuaikan di sini).
     downloads: [
       {
         file: 'files/mobile-jkn-hybrid-labeling.xlsx',
@@ -445,43 +444,43 @@ export const blueprintProjects: BlueprintProject[] = [
       {
         src: 'images/projects/klinik-medinara-dashboard.webp',
         caption: {
-          id: 'Ringkasan Operasi — Pusat Kendali Interaktif Berbasis Slicer & PivotTable (5.000 Janji Temu · Realisasi Rp 736,44 Jt)',
-          en: 'Operations Overview — Interactive Slicer & PivotTable Control Center (5,000 Appointments · IDR 736.44M Realized Revenue)',
+          id: 'Ringkasan Operasi: Pusat Kendali Interaktif Berbasis Slicer & PivotTable (5.000 Janji Temu · Realisasi Rp 736,44 Jt)',
+          en: 'Operations Overview: Interactive Slicer & PivotTable Control Center (5,000 Appointments · IDR 736.44M Realized Revenue)',
         },
       },
       {
         src: 'images/projects/klinik-medinara-2.webp',
         caption: {
-          id: 'Beban Kerja & No-Show Dokter — Evaluasi Kapasitas 25 Dokter di 8 Poli (Poli Mata 70,7 & THT 65,7 Appt/Hari Jadwal)',
-          en: 'Doctor Workload & No-Show Rate — Capacity Analysis Across 25 Doctors & 8 Clinics (Ophthalmology 70.7 & ENT 65.7 Appt/Day)',
+          id: 'Beban Kerja & No-Show Dokter: Evaluasi Kapasitas 25 Dokter di 8 Poli (Poli Mata 70,7 & THT 65,7 Appt/Hari Jadwal)',
+          en: 'Doctor Workload & No-Show Rate: Capacity Analysis Across 25 Doctors & 8 Clinics (Ophthalmology 70.7 & ENT 65.7 Appt/Day)',
         },
       },
       {
         src: 'images/projects/klinik-medinara-3.webp',
         caption: {
-          id: 'Finansial & Asuransi — Kontribusi BPJS 61,1% (Rp 449,99 Jt), Poli Penyakit Dalam #1 & Kebocoran Batal/No-Show Rp 135,87 Jt',
-          en: 'Financial & Insurance Mix — 61.1% BPJS Share (IDR 449.99M), Internal Medicine #1 Revenue & IDR 135.87M Cancellation Leakage',
+          id: 'Finansial & Asuransi: Kontribusi BPJS 61,1% (Rp 449,99 Jt), Poli Penyakit Dalam #1 & Kebocoran Batal/No-Show Rp 135,87 Jt',
+          en: 'Financial & Insurance Mix: 61.1% BPJS Share (IDR 449.99M), Internal Medicine #1 Revenue & IDR 135.87M Cancellation Leakage',
         },
       },
       {
         src: 'images/projects/klinik-medinara-4.webp',
         caption: {
-          id: 'Keluhan Klinis & Retensi Pasien — Top Diagnosis ICD-10 & 70,5% Retensi Aktif (Pasien Repeat Menyumbang 87,4% Kunjungan)',
-          en: 'Clinical Complaints & Patient Retention — Top ICD-10 Diagnoses & 70.5% Active Retention (Repeat Patients Drive 87.4% Visits)',
+          id: 'Keluhan Klinis & Retensi Pasien: Top Diagnosis ICD-10 & 70,5% Retensi Aktif (Pasien Repeat Menyumbang 87,4% Kunjungan)',
+          en: 'Clinical Complaints & Patient Retention: Top ICD-10 Diagnoses & 70.5% Active Retention (Repeat Patients Drive 87.4% Visits)',
         },
       },
       {
         src: 'images/projects/klinik-medinara-5.webp',
         caption: {
-          id: 'Utilisasi Jam & Pola Musiman — Heatmap Jam × Hari, Blok Puncak 13:00–15:00 & Pertumbuhan Kunjungan +275,7% (2022–2024)',
-          en: 'Hourly Utilization & Seasonality — Hour × Day Heatmap, 13:00–15:00 Peak Block & +275.7% Full-Year Growth (2022–2024)',
+          id: 'Utilisasi Jam & Pola Musiman: Heatmap Jam × Hari, Blok Puncak 13:00–15:00 & Pertumbuhan Kunjungan +275,7% (2022–2024)',
+          en: 'Hourly Utilization & Seasonality: Hour × Day Heatmap, 13:00–15:00 Peak Block & +275.7% Full-Year Growth (2022–2024)',
         },
       },
       {
         src: 'images/projects/klinik-medinara-6.webp',
         caption: {
-          id: 'Audit Kualitas Data SIMRS — Standarisasi 100% 3 Format Tanggal (11.000 Baris) & Deteksi 12.753 Anomali Lintas 5 Tabel Medis',
-          en: 'SIMRS Medical Data Quality Audit — 100% 3-Format Date Standardization (11,000 Rows) & 12,753 Anomalies Across 5 Tables',
+          id: 'Audit Kualitas Data SIMRS: Standarisasi 100% 3 Format Tanggal (11.000 Baris) & Deteksi 12.753 Anomali Lintas 5 Tabel Medis',
+          en: 'SIMRS Medical Data Quality Audit: 100% 3-Format Date Standardization (11,000 Rows) & 12,753 Anomalies Across 5 Tables',
         },
       },
     ],
@@ -491,14 +490,14 @@ export const blueprintProjects: BlueprintProject[] = [
     },
     longDescription: {
       id: [
-        'Standarisasi Data Mentah & Relasi 5 Tabel Klinis: Saya mengintegrasikan 16.905 record dari 5 tabel operasional (25 dokter, 2.000 pasien, 5.000 janji temu, 3.880 diagnosis ICD-10, dan 6.000 resep obat) menggunakan XLOOKUP, VLOOKUP, SUMIFS, dan COUNTIFS. Sebanyak 60% tanggal mentah berformat campuran (YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY) pada 11.000 baris transaksi distandarisasi 100% ke format ISO murni lewat rumus dinamis IF, MID, DATE, dan VALUE.',
-        'Kapasitas Poli, Jam Puncak & Kebocoran Revenue: Dalam 2 tahun kalender penuh (2022–2024), volume kunjungan melonjak +275,7% (679 menjadi 2.551 kunjungan/tahun) dengan realisasi pendapatan Rp 736,44 Juta (80,0% dari potensi gross Rp 920,79 Juta) yang ditopang klaim BPJS (61,1%) dan Poli Penyakit Dalam (Rp 133,65 Juta). Analisis per hari praktik mengungkap ketimpangan kapasitas: poli paruh waktu 3 hari/minggu (Mata 70,7 dan THT 65,7 janji temu/hari jadwal) menanggung beban 2x lipat dibanding Poli Gigi (35,1), sementara pembatalan dan no-show (puncak pukul 14:00 sebesar 8,8%) menggerus potensi pendapatan Rp 135,87 Juta.',
-        'Medical Data Quality Audit untuk Perbaikan SIMRS: Di luar metrik bisnis, saya menyusun modul audit otomatis 10 kategori (DQ-01 s/d DQ-10) yang mendeteksi 12.753 temuan anomali input hulu, termasuk 906 risiko overdosis penulisan satuan 500mg pada obat dosis kecil, 1.502 ketidakcocokan sediaan/rute obat, 1.832 booking di luar hari praktik dokter (termasuk 783 hari Minggu), serta 698 diagnosis tanpa kode ICD-10 yang berisiko menahan pencairan klaim asuransi.',
+        'Saya mengintegrasikan 16.905 record dari 5 tabel operasional (25 dokter, 2.000 pasien, 5.000 janji temu, 3.880 diagnosis ICD-10, dan 6.000 resep obat) menggunakan XLOOKUP, VLOOKUP, SUMIFS, dan COUNTIFS. Sebanyak 60% tanggal mentah berformat campuran (YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY) pada 11.000 baris transaksi distandarisasi 100% ke format ISO murni lewat rumus dinamis IF, MID, DATE, dan VALUE.',
+        'Dalam 2 tahun kalender penuh (2022–2024), volume kunjungan melonjak +275,7% (679 menjadi 2.551 kunjungan/tahun) dengan realisasi pendapatan Rp 736,44 Juta (80,0% dari potensi gross Rp 920,79 Juta) yang ditopang klaim BPJS (61,1%) dan Poli Penyakit Dalam (Rp 133,65 Juta). Analisis per hari praktik mengungkap ketimpangan kapasitas: poli paruh waktu 3 hari/minggu (Mata 70,7 dan THT 65,7 janji temu/hari jadwal) menanggung beban 2x lipat dibanding Poli Gigi (35,1), sementara pembatalan dan no-show (puncak pukul 14:00 sebesar 8,8%) menggerus potensi pendapatan Rp 135,87 Juta.',
+        'Di luar metrik bisnis, saya menyusun modul audit otomatis 10 kategori (DQ-01 s/d DQ-10) yang mendeteksi 12.753 temuan anomali input hulu, termasuk 906 risiko overdosis penulisan satuan 500mg pada obat dosis kecil, 1.502 ketidakcocokan sediaan/rute obat, 1.832 booking di luar hari praktik dokter (termasuk 783 hari Minggu), serta 698 diagnosis tanpa kode ICD-10 yang berisiko menahan pencairan klaim asuransi.',
       ],
       en: [
-        'Raw Data Standardization & 5-Table Clinical Modeling: I integrated 16,905 records across 5 operational tables (25 doctors, 2,000 patients, 5,000 appointments, 3,880 ICD-10 diagnoses, and 6,000 prescriptions) using XLOOKUP, VLOOKUP, SUMIFS, and COUNTIFS. Across 11,000 transaction rows where 60% of dates were stored in mixed formats (YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY), a dynamic IF, MID, DATE, and VALUE formula pipeline achieved 100% ISO date standardization.',
-        'Clinic Capacity, Peak Hours & Revenue Leakage: Full-year appointment volume grew +275.7% between 2022 and 2024 (679 to 2,551 visits/year), generating IDR 736.44M in realized revenue (80.0% of IDR 920.79M gross scheduled potential), anchored by BPJS (61.1%) and Internal Medicine (IDR 133.65M). Normalizing by practice days exposed severe bottlenecks: part-time 3-day/week clinics (Ophthalmology at 70.7 and ENT at 65.7 appts/scheduled day) carried 2x the daily load of Dentistry (35.1), while cancellations and no-shows (peaking at 8.8% at 14:00) leaked IDR 135.87M.',
-        'Medical Data Quality Audit for SIMRS Hardening: Beyond operational KPIs, I built an automated 10-rule audit sheet (DQ-01 to DQ-10) surfacing 12,753 upstream input anomalies—including 906 overdose-risk 500mg unit entries on low-dose medications, 1,502 dosage-form/route mismatches, 1,832 off-schedule bookings (including 783 Sundays), and 698 diagnoses missing mandatory ICD-10 codes—paired with concrete validation rules for the clinic information system (SIMRS).',
+        'I integrated 16,905 records across 5 operational tables (25 doctors, 2,000 patients, 5,000 appointments, 3,880 ICD-10 diagnoses, and 6,000 prescriptions) using XLOOKUP, VLOOKUP, SUMIFS, and COUNTIFS. Across 11,000 transaction rows where 60% of dates were stored in mixed formats (YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY), a dynamic IF, MID, DATE, and VALUE formula pipeline achieved 100% ISO date standardization.',
+        'Full-year appointment volume grew +275.7% between 2022 and 2024 (679 to 2,551 visits/year), generating IDR 736.44M in realized revenue (80.0% of IDR 920.79M gross scheduled potential), anchored by BPJS (61.1%) and Internal Medicine (IDR 133.65M). Normalizing by practice days exposed severe bottlenecks: part-time 3-day/week clinics (Ophthalmology at 70.7 and ENT at 65.7 appts/scheduled day) carried 2x the daily load of Dentistry (35.1), while cancellations and no-shows (peaking at 8.8% at 14:00) leaked IDR 135.87M.',
+        'Beyond operational KPIs, I built an automated 10-rule audit sheet (DQ-01 to DQ-10) surfacing 12,753 upstream input anomalies, including 906 overdose-risk 500mg unit entries on low-dose medications, 1,502 dosage-form/route mismatches, 1,832 off-schedule bookings (including 783 Sundays), and 698 diagnoses missing mandatory ICD-10 codes, paired with concrete validation rules for the clinic information system (SIMRS).',
       ],
     },
     tech: ['excel', 'pivottable', 'xlookup', 'datacleaning', 'sheets'],
@@ -531,7 +530,7 @@ export const blueprintProjects: BlueprintProject[] = [
     gallery: [],
     description: {
       id: 'Aplikasi web berbasis peran (User & Admin) untuk melaporkan dan mengelola tiket kendala IT kantor/instansi dengan autentikasi password bcrypt, filter status/kategori/prioritas, serta dashboard statistik tren tiket harian dan rata-rata waktu penyelesaian di PostgreSQL (Supabase).',
-      en: 'Role-based web application (User & Admin) for reporting and managing office IT support tickets—featuring bcrypt password hashing, status/category/priority filters, and an admin analytics view for daily ticket trends and mean resolution time on PostgreSQL (Supabase).',
+      en: 'Role-based web application (User & Admin) for reporting and managing office IT support tickets, featuring bcrypt password hashing, status/category/priority filters, and an admin analytics view for daily ticket trends and mean resolution time on PostgreSQL (Supabase).',
     },
     longDescription: { id: [], en: [] },
     tech: ['python', 'streamlit', 'postgresql', 'sqlalchemy', 'bcrypt'],
@@ -673,7 +672,7 @@ export interface BlueprintCertification {
 export const blueprintCertifications: BlueprintCertification[] = [
   {
     id: 'cert-dsarea-grade-a',
-    title: 'Data Analyst Bootcamp — DSAREA',
+    title: 'Data Analyst Bootcamp · DSAREA',
     issuer: 'DSAREA',
     period: { id: 'Okt – Nov 2025', en: 'Oct – Nov 2025' },
     detail: {
@@ -711,8 +710,8 @@ export const blueprintHighlights: BlueprintHighlight[] = [
   {
     id: 'cert-dsarea-grade-a',
     title: {
-      id: 'Data Analyst Bootcamp — DSAREA (Okt–Nov 2025 · Predikat A / Grade A · Skor 85–100 · ID: 043/DSAREA/XI/2025)',
-      en: 'Data Analyst Bootcamp — DSAREA (Oct–Nov 2025 · Grade A · Score 85–100 · ID: 043/DSAREA/XI/2025)',
+      id: 'Data Analyst Bootcamp · DSAREA (Okt–Nov 2025 · Predikat A / Grade A · Skor 85–100 · ID: 043/DSAREA/XI/2025)',
+      en: 'Data Analyst Bootcamp · DSAREA (Oct–Nov 2025 · Grade A · Score 85–100 · ID: 043/DSAREA/XI/2025)',
     },
     badge: 'DSAREA · Grade A',
     image: 'images/certs/cert-dsarea.webp',
@@ -722,8 +721,8 @@ export const blueprintHighlights: BlueprintHighlight[] = [
   {
     id: 'cert-google-coursera',
     title: {
-      id: 'Google IT Support Professional Certificate — Coursera (Jan–Mar 2025 · 5 Kursus Spesialisasi Google)',
-      en: 'Google IT Support Professional Certificate — Coursera (Jan–Mar 2025 · 5-Course Google Specialization)',
+      id: 'Google IT Support Professional Certificate · Coursera (Jan–Mar 2025 · 5 Kursus Spesialisasi Google)',
+      en: 'Google IT Support Professional Certificate · Coursera (Jan–Mar 2025 · 5-Course Google Specialization)',
     },
     badge: 'Coursera · Google',
     image: 'images/certs/cert-coursera.webp',

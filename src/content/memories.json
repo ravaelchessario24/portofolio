@@ -1,5 +1,5 @@
 {
-  "_comment": "Untuk memakai lagu asli (.mp3), taruh file di public/memories/audio/<nama-file>.mp3, sesuaikan song.title & song.artist, lalu ubah synthOnly menjadi false.",
+  "_comment": "Daftar 11 kenangan interaktif beserta lagu MP3 asli di public/memories/audio/.",
   "memories": [
     {
       "id": "sidang-skom",
@@ -14,9 +14,9 @@
         "artist": "GENER8ION & Yung Lean"
       },
       "layout": {
-        "fx": 0.115,
-        "fy": 0.22,
-        "w": 118,
+        "fx": 0.105,
+        "fy": 0.24,
+        "w": 116,
         "hw": 1.22,
         "rot": -3
       },
@@ -29,7 +29,7 @@
           [62, 65, 69, 72]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
     },
     {
       "id": "wisuda",
@@ -44,9 +44,9 @@
         "artist": "Rex Orange County"
       },
       "layout": {
-        "fx": 0.24,
-        "fy": 0.145,
-        "w": 150,
+        "fx": 0.255,
+        "fy": 0.155,
+        "w": 146,
         "hw": 0.72,
         "rot": -2
       },
@@ -59,7 +59,7 @@
           [64, 67, 71, 74]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
     },
     {
       "id": "commute",
@@ -74,9 +74,9 @@
         "artist": "Justin Bieber"
       },
       "layout": {
-        "fx": 0.39,
+        "fx": 0.425,
         "fy": 0.155,
-        "w": 126,
+        "w": 122,
         "hw": 0.98,
         "rot": 3
       },
@@ -89,7 +89,7 @@
           [65, 69, 72, 75]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
     },
     {
       "id": "meditasi",
@@ -104,9 +104,9 @@
         "artist": "Raim Laode"
       },
       "layout": {
-        "fx": 0.555,
-        "fy": 0.17,
-        "w": 124,
+        "fx": 0.595,
+        "fy": 0.165,
+        "w": 120,
         "hw": 1.33,
         "rot": -3
       },
@@ -119,7 +119,7 @@
           [60, 64, 67, 71]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
     },
     {
       "id": "kkn-desa",
@@ -134,9 +134,9 @@
         "artist": "Rex Orange County"
       },
       "layout": {
-        "fx": 0.835,
-        "fy": 0.25,
-        "w": 174,
+        "fx": 0.815,
+        "fy": 0.215,
+        "w": 158,
         "hw": 1.24,
         "rot": -4
       },
@@ -149,7 +149,7 @@
           [62, 66, 69, 74]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
     },
     {
       "id": "keluarga",
@@ -164,9 +164,9 @@
         "artist": "Olivia Rodrigo"
       },
       "layout": {
-        "fx": 0.86,
-        "fy": 0.53,
-        "w": 198,
+        "fx": 0.865,
+        "fy": 0.505,
+        "w": 184,
         "hw": 0.74,
         "rot": 2
       },
@@ -179,7 +179,7 @@
           [60, 63, 67, 70]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
     },
     {
       "id": "court-day",
@@ -194,9 +194,9 @@
         "artist": "Bad Bunny"
       },
       "layout": {
-        "fx": 0.125,
-        "fy": 0.49,
-        "w": 154,
+        "fx": 0.115,
+        "fy": 0.52,
+        "w": 146,
         "hw": 1.25,
         "rot": -4
       },
@@ -209,7 +209,7 @@
           [65, 69, 72, 77]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
     },
     {
       "id": "langit-siang",
@@ -224,8 +224,8 @@
         "artist": "Steve Lacy"
       },
       "layout": {
-        "fx": 0.195,
-        "fy": 0.77,
+        "fx": 0.155,
+        "fy": 0.8,
         "w": 112,
         "hw": 1.3,
         "rot": 3
@@ -239,7 +239,7 @@
           [65, 69, 72, 76]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
     },
     {
       "id": "kawan-kampus",
@@ -248,17 +248,17 @@
         "en": "kuliah"
       },
       "image": "/memories/kawan-kampus.webp",
-      "audio": "/memories/audio/kawan-kampus.mp3",
+      "audio": "/memories/audio/kuliah.mp3",
       "song": {
         "title": "Earrings",
         "artist": "Malcolm Todd"
       },
       "layout": {
-        "fx": 0.385,
-        "fy": 0.78,
-        "w": 156,
+        "fx": 0.345,
+        "fy": 0.8,
+        "w": 146,
         "hw": 1.02,
-        "rot": -4
+        "rot": -3
       },
       "mood": {
         "bpm": 84,
@@ -269,7 +269,37 @@
           [62, 66, 69, 74]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
+    },
+    {
+      "id": "sepeda",
+      "caption": {
+        "id": "di jam 3 pagi",
+        "en": "at 3 a.m."
+      },
+      "image": "/memories/sepeda.webp",
+      "audio": "/memories/audio/sepeda.mp3",
+      "song": {
+        "title": "DtMF",
+        "artist": "Bad Bunny"
+      },
+      "layout": {
+        "fx": 0.555,
+        "fy": 0.8,
+        "w": 124,
+        "hw": 1.25,
+        "rot": 3
+      },
+      "mood": {
+        "bpm": 88,
+        "prog": [
+          [60, 63, 67, 70],
+          [58, 62, 65, 69],
+          [63, 67, 70, 74],
+          [62, 65, 69, 72]
+        ]
+      },
+      "synthOnly": false
     },
     {
       "id": "satu-angkatan",
@@ -284,11 +314,11 @@
         "artist": "Tulus"
       },
       "layout": {
-        "fx": 0.755,
-        "fy": 0.78,
-        "w": 190,
+        "fx": 0.785,
+        "fy": 0.795,
+        "w": 178,
         "hw": 0.78,
-        "rot": -8
+        "rot": -6
       },
       "mood": {
         "bpm": 72,
@@ -299,7 +329,7 @@
           [58, 63, 67, 70]
         ]
       },
-      "synthOnly": true
+      "synthOnly": false
     }
   ],
   "edges": [
@@ -312,17 +342,16 @@
     ["sidang-skom", "court-day"],
     ["court-day", "langit-siang"],
     ["langit-siang", "kawan-kampus"],
-    ["langit-siang", "kawan-kampus"],
-    ["kawan-kampus", "satu-angkatan"],
+    ["kawan-kampus", "sepeda"],
+    ["sepeda", "satu-angkatan"],
     ["satu-angkatan", "keluarga"],
-    ["court-day", "slot"],
     ["court-day", "slot"],
     ["commute", "slot"],
     ["meditasi", "slot"],
     ["slot", "keluarga"],
-    ["slot", "keluarga"],
     ["slot", "kkn-desa"],
     ["kawan-kampus", "slot"],
+    ["sepeda", "slot"],
     ["satu-angkatan", "slot"]
   ]
 }

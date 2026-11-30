@@ -339,6 +339,48 @@ export function Bookshelf3D({
   withBase: (p: string) => string;
 }) {
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
+  const [shelved, setShelved] = useState<boolean>(false);
+  const [shelveDone, setShelveDone] = useState<boolean>(false);
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const reduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      setShelved(true);
+      setShelveDone(true);
+      return;
+    }
+
+    const el = stageRef.current;
+    if (!el) return;
+
+    let doneTimer = 0;
+    const triggerShelve = () => {
+      setShelved(true);
+      doneTimer = window.setTimeout(
+        () => setShelveDone(true),
+        BOOKSHELF_ITEMS.length * 75 + 600,
+      );
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          triggerShelve();
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2, rootMargin: '0px 0px -32px 0px' },
+    );
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (doneTimer) window.clearTimeout(doneTimer);
+    };
+  }, []);
 
   const activeBook = BOOKSHELF_ITEMS.find((b) => b.id === activeBookId) || null;
 
@@ -355,20 +397,25 @@ export function Bookshelf3D({
         </h3>
         {activeBook && (
           <span className="text-[11px] font-mono text-neutral-400">
-            {`${activeBook.title} — ${activeBook.author}`}
+            {`${activeBook.title} · ${activeBook.author}`}
           </span>
         )}
       </div>
 
       {/* 3D Bookshelf Stage */}
-      <div className="relative rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-900/30 pt-8 pb-5 px-2 sm:px-4 overflow-x-auto">
+      <div
+        ref={stageRef}
+        data-shelved={shelved ? 'true' : 'false'}
+        className="relative rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-900/30 pt-8 pb-5 px-2 sm:px-4 overflow-x-auto"
+      >
         <div className="min-w-[540px] flex flex-col items-center">
           {/* Books Row */}
           <div className="flex items-end justify-center gap-[5px] sm:gap-[6px] px-2">
-            {BOOKSHELF_ITEMS.map((book) => {
+            {BOOKSHELF_ITEMS.map((book, index) => {
               const isOpen = activeBookId === book.id;
               const coverWidth = Math.round(book.height * 0.67);
               const openSlotWidth = coverWidth + 18;
+              const staggerDelayMs = shelveDone ? 0 : index * 75;
 
               return (
                 <button
@@ -376,7 +423,7 @@ export function Bookshelf3D({
                   type="button"
                   onClick={() => handleBookClick(book.id)}
                   aria-expanded={isOpen}
-                  aria-label={`${book.title} — ${book.author}`}
+                  aria-label={`${book.title} - ${book.author}`}
                   style={{
                     width: isOpen ? `${openSlotWidth}px` : `${book.spineWidth}px`,
                     height: `${book.height}px`,
@@ -388,75 +435,93 @@ export function Bookshelf3D({
                     isOpen ? 'z-20' : 'z-10 hover:-translate-y-2.5'
                   }`}
                 >
-                  {/* 3D Preserve-3D Book Object */}
+                  {/* Sequential Left-to-Right Book Shelving Entrance Wrapper */}
                   <div
                     style={{
                       width: '100%',
                       height: '100%',
-                      position: 'relative',
-                      transformStyle: 'preserve-3d',
-                      transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
-                      transform: isOpen
-                        ? 'translateX(12px) rotateY(-76deg)'
-                        : 'translateX(0px) rotateY(0deg)',
-                      transformOrigin: 'left center',
+                      opacity: shelved ? 1 : 0,
+                      transform: shelved
+                        ? 'translate3d(0px, 0px, 0px) rotateZ(0deg)'
+                        : 'translate3d(-16px, -38px, 0px) rotateZ(-9deg)',
+                      transformOrigin: 'bottom left',
+                      transitionProperty: 'opacity, transform',
+                      transitionDuration: '520ms',
+                      transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                      transitionDelay: `${staggerDelayMs}ms`,
+                      willChange: shelveDone ? 'auto' : 'transform, opacity',
                     }}
                   >
-                    {/* 1. SPINE FACE (Front at 0deg) */}
+                    {/* 3D Preserve-3D Book Object */}
                     <div
                       style={{
-                        width: `${book.spineWidth}px`,
-                        height: `${book.height}px`,
-                        backgroundColor: book.spineBg,
-                        color: book.spineText,
-                        border: book.spineBorder ? `1px solid ${book.spineBorder}` : undefined,
-                        backfaceVisibility: 'hidden',
-                      }}
-                      className="relative rounded-t-[2px] overflow-hidden shadow-md"
-                    >
-                      {book.renderSpine()}
-
-                      {/* Realistic Cylindrical Spine Lighting Overlay */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0"
-                        style={{
-                          background:
-                            'linear-gradient(90deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.06) 18%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.24) 100%)',
-                        }}
-                      />
-                    </div>
-
-                    {/* 2. FRONT COVER FACE (Attached to right edge of spine at 90deg) */}
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: `${book.spineWidth - 1}px`,
-                        width: `${coverWidth}px`,
-                        height: `${book.height}px`,
+                        width: '100%',
+                        height: '100%',
+                        position: 'relative',
+                        transformStyle: 'preserve-3d',
+                        transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
+                        transform: isOpen
+                          ? 'translateX(12px) rotateY(-76deg)'
+                          : 'translateX(0px) rotateY(0deg)',
                         transformOrigin: 'left center',
-                        transform: 'rotateY(92deg)',
-                        backfaceVisibility: 'hidden',
                       }}
-                      className="rounded-r-[3px] overflow-hidden shadow-2xl bg-neutral-900 border border-black/10 dark:border-white/10"
                     >
-                      <img
-                        src={withBase(book.cover)}
-                        alt={book.title}
-                        className="w-full h-full object-cover block select-none"
-                        draggable={false}
-                      />
-
-                      {/* Realistic Book Hinge Crease & Lighting */}
+                      {/* 1. SPINE FACE (Front at 0deg) */}
                       <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0"
                         style={{
-                          background:
-                            'linear-gradient(90deg, rgba(0,0,0,0.34) 0%, rgba(255,255,255,0.22) 3.5%, rgba(0,0,0,0.12) 6.5%, rgba(255,255,255,0.06) 9%, transparent 18%)',
+                          width: `${book.spineWidth}px`,
+                          height: `${book.height}px`,
+                          backgroundColor: book.spineBg,
+                          color: book.spineText,
+                          border: book.spineBorder ? `1px solid ${book.spineBorder}` : undefined,
+                          backfaceVisibility: 'hidden',
                         }}
-                      />
+                        className="relative rounded-t-[2px] overflow-hidden shadow-md"
+                      >
+                        {book.renderSpine()}
+
+                        {/* Realistic Cylindrical Spine Lighting Overlay */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.06) 18%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.24) 100%)',
+                          }}
+                        />
+                      </div>
+
+                      {/* 2. FRONT COVER FACE (Attached to right edge of spine at 90deg) */}
+                      <div
+                        style={{
+                          position: 'absolute',
+                          top: 0,
+                          left: `${book.spineWidth - 1}px`,
+                          width: `${coverWidth}px`,
+                          height: `${book.height}px`,
+                          transformOrigin: 'left center',
+                          transform: 'rotateY(92deg)',
+                          backfaceVisibility: 'hidden',
+                        }}
+                        className="rounded-r-[3px] overflow-hidden shadow-2xl bg-neutral-900 border border-black/10 dark:border-white/10"
+                      >
+                        <img
+                          src={withBase(book.cover)}
+                          alt={book.title}
+                          className="w-full h-full object-cover block select-none"
+                          draggable={false}
+                        />
+
+                        {/* Realistic Book Hinge Crease & Lighting */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            background:
+                              'linear-gradient(90deg, rgba(0,0,0,0.34) 0%, rgba(255,255,255,0.22) 3.5%, rgba(0,0,0,0.12) 6.5%, rgba(255,255,255,0.06) 9%, transparent 18%)',
+                          }}
+                        />
+                      </div>
                     </div>
                   </div>
                 </button>

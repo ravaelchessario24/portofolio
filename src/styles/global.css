@@ -751,14 +751,17 @@
   border-radius: 8px;
   pointer-events: none;
   background: #d9d9de;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translateZ(0);
   transition: border-radius 0.35s;
 }
 
 .mem-card .mem-cap {
   position: absolute;
   top: calc(100% + 5px);
-  left: 0;
-  right: 0;
+  left: -8px;
+  right: -8px;
   text-align: center;
   font-size: 11.5px;
   font-weight: 500;
@@ -768,6 +771,41 @@
   text-overflow: ellipsis;
   transition: opacity 0.25s;
   outline: none;
+}
+
+@media (max-width: 639px) {
+  .mem-board-head {
+    top: 14px;
+    left: 16px;
+  }
+  .mem-board-head h2 {
+    font-size: 13.5px;
+  }
+  .mem-board-head p {
+    margin-top: 2px;
+    font-size: 11.5px;
+  }
+  .mem-board-close {
+    top: 13px;
+    right: 14px;
+  }
+  .mem-slot {
+    padding: 8px;
+    font-size: 11px;
+    line-height: 1.4;
+    border-radius: 14px;
+  }
+  .mem-card .mem-frame {
+    padding: 3.5px;
+    border-radius: 9px;
+  }
+  .mem-card .mem-frame img {
+    border-radius: 6px;
+  }
+  .mem-card .mem-cap {
+    top: calc(100% + 3px);
+    font-size: 10px;
+  }
 }
 
 .mem-card .mem-cap[contenteditable="true"] {
@@ -800,7 +838,7 @@
   pointer-events: auto;
 }
 
-@media (hover: none), (pointer: coarse) {
+@media (min-width: 640px) and (hover: none), (min-width: 640px) and (pointer: coarse) {
   .mem-card .mem-tools {
     opacity: 1;
     transform: none;

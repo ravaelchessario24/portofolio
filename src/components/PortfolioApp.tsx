@@ -2,20 +2,14 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Lenis from 'lenis';
 import {
   ArrowUpRight,
-  Award,
-  Briefcase,
   ChevronDown,
   Download,
   ExternalLink,
   FileText,
-  FolderGit2,
-  Home,
-  Layers,
   Mail,
   Moon,
   Search,
   Sun,
-  Tv,
   X,
 } from 'lucide-react';
 import { FaLinkedin } from 'react-icons/fa6';
@@ -51,6 +45,7 @@ import { ClosingQuery } from './blueprint/ClosingQuery';
 import { Bookshelf3D } from './blueprint/Bookshelf3D';
 import { MemoriesFolder } from './blueprint/MemoriesFolder';
 import { ProfileCatPet } from './blueprint/ProfileCatPet';
+import { MobileNavDock } from './blueprint/MobileNavDock';
 import {
   type BlueprintView,
   ProjectDetailView,
@@ -304,6 +299,16 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const setThemeExplicit = useCallback((dark: boolean) => {
+    setIsDark(dark);
+    const nextTheme = dark ? 'dark' : 'light';
+    document.documentElement.classList.toggle('dark', dark);
+    document.documentElement.dataset.theme = nextTheme;
+    try {
+      localStorage.setItem('theme', nextTheme);
+    } catch {}
+  }, []);
+
   const toggleTheme = useCallback(() => {
     setIsDark((prev) => {
       const next = !prev;
@@ -315,6 +320,14 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
       } catch {}
       return next;
     });
+  }, []);
+
+  const setLangExplicit = useCallback((next: Lang) => {
+    setLang(next);
+    document.documentElement.lang = next;
+    try {
+      localStorage.setItem('lang', next);
+    } catch {}
   }, []);
 
   const toggleLang = useCallback(() => {
@@ -480,8 +493,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   withBase('images/ravael-profile.webp'),
                   'Muhammad Ravael Chessario Ramdoni',
                   lang === 'id'
-                    ? 'S1 Teknologi Informasi — ITB Ahmad Dahlan Jakarta (IPK 3,77 / 4,00 · Cum Laude)'
-                    : 'B.Sc. in Information Technology — ITB Ahmad Dahlan Jakarta (GPA 3.77 / 4.00 · Cum Laude)',
+                    ? 'S1 Teknologi Informasi, ITB Ahmad Dahlan Jakarta (IPK 3,77 / 4,00 · Cum Laude)'
+                    : 'B.Sc. in Information Technology, ITB Ahmad Dahlan Jakarta (GPA 3.77 / 4.00 · Cum Laude)',
                 )
               }
               data-bp="avatar"
@@ -846,7 +859,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                     onClick={() =>
                                       openLightbox(
                                         withBase(photo.src),
-                                        `${pick(exp.title, lang)} — ${pick(exp.role, lang)}`,
+                                        `${pick(exp.title, lang)} · ${pick(exp.role, lang)}`,
                                         pick(photo.caption, lang),
                                       )
                                     }
@@ -1135,7 +1148,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                           </p>
                           <p>
                             {lang === 'id'
-                              ? 'Sarjana Komputer (S.Kom) — S1 Teknologi Informasi'
+                              ? 'Sarjana Komputer (S.Kom), S1 Teknologi Informasi'
                               : 'Bachelor of Information Technology (B.Sc. IT)'}
                           </p>
                           <p className="text-neutral-500 font-mono">2022 – 2026</p>
@@ -1367,7 +1380,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                           height="152"
                           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                           loading="lazy"
-                          title={`${nowPlaying.title} — ${nowPlaying.artist}`}
+                          title={`${nowPlaying.title} · ${nowPlaying.artist}`}
                           className="block border-0"
                         />
                       </div>
@@ -1398,7 +1411,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
         {/* Interactive Dot-Matrix Footer */}
         <FooterBackground>
-          <footer className="w-full pt-10 pb-28 lg:pb-16 px-4 text-xs text-neutral-500">
+          <footer className="w-full pt-10 pb-32 lg:pb-16 px-4 text-xs text-neutral-500">
             <div className="flex flex-col items-center text-center space-y-2.5">
               <p className="text-neutral-700 dark:text-neutral-300 font-medium">
                 {lang === 'id'
@@ -1468,131 +1481,19 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         <div className="bp-bottom-blur-layer" data-step="4" />
       </div>
 
-      {/* Floating Bottom Navbar for Small & Medium Devices (< lg / < 1024px) */}
-      <div
-        className="fixed inset-x-0 bottom-3.5 z-40 flex justify-center px-2.5 pointer-events-none lg:hidden"
-        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-      >
-        <nav
-          data-bp="mobilenav"
-          aria-label={lang === 'id' ? 'Navigasi Cepat' : 'Quick Navigation'}
-          className="pointer-events-auto inline-flex items-center gap-0.5 sm:gap-1 p-1.5 rounded-full bg-white/82 dark:bg-neutral-900/84 backdrop-blur-xl backdrop-saturate-150 border border-neutral-300/80 dark:border-neutral-700/85 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.22)] dark:shadow-[0_12px_32px_-8px_rgba(0,0,0,0.65)]"
-        >
-          {[
-            {
-              key: 'top',
-              label: lang === 'id' ? 'Atas' : 'Top',
-              icon: Home,
-              active: view === 'home' && isAtTop,
-              onClick: () => navigateToView('home'),
-            },
-            {
-              key: 'experience',
-              label: lang === 'id' ? 'Pengalaman' : 'Experience',
-              icon: Briefcase,
-              active: (view === 'home' && !isAtTop && activeSection === 'experience') || view === 'experience',
-              onClick: () => scrollToSection('experience'),
-            },
-            {
-              key: 'projects',
-              label: lang === 'id' ? 'Proyek' : 'Projects',
-              icon: FolderGit2,
-              active:
-                (view === 'home' && !isAtTop && activeSection === 'projects') ||
-                view === 'projects' ||
-                view === 'project-detail',
-              onClick: () => scrollToSection('projects'),
-            },
-            {
-              key: 'skills',
-              label: lang === 'id' ? 'Keahlian' : 'Skills',
-              icon: Layers,
-              active:
-                view === 'home' &&
-                !isAtTop &&
-                (activeSection === 'skills' || activeSection === 'education'),
-              onClick: () => scrollToSection('skills'),
-            },
-            {
-              key: 'highlights',
-              label: 'Highlights',
-              icon: Award,
-              active:
-                (view === 'home' && !isAtTop && activeSection === 'highlights') ||
-                view === 'highlights',
-              onClick: () => scrollToSection('highlights'),
-            },
-            {
-              key: 'movies',
-              label: lang === 'id' ? 'Tentang' : 'About Me',
-              icon: Tv,
-              active:
-                (view === 'home' && !isAtTop && activeSection === 'movies') || view === 'anime',
-              onClick: () => scrollToSection('movies'),
-            },
-            {
-              key: 'contact',
-              label: lang === 'id' ? 'Kontak' : 'Contact',
-              icon: Mail,
-              active: view === 'contact',
-              onClick: () => navigateToView('contact'),
-            },
-          ].map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={item.onClick}
-                aria-label={item.label}
-                title={item.label}
-                aria-current={item.active ? 'location' : undefined}
-                className={`h-[33px] sm:h-9 rounded-full inline-flex items-center justify-center gap-1.5 transition-all duration-200 cursor-pointer ${
-                  item.active
-                    ? 'w-[33px] sm:w-auto sm:px-3 bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 shadow-xs'
-                    : 'w-[33px] sm:w-9 text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800/70'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                {item.active && (
-                  <span className="hidden sm:inline text-[11px] font-medium tracking-tight whitespace-nowrap">
-                    {item.label}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-
-          <span
-            aria-hidden="true"
-            className="w-[1px] h-4 mx-0.5 bg-neutral-300/80 dark:bg-neutral-700/80 shrink-0"
-          />
-
-          <button
-            type="button"
-            onClick={() => setCmdOpen(true)}
-            aria-label={lang === 'id' ? 'Menu Cepat & Pencarian' : 'Command Menu & Search'}
-            title={lang === 'id' ? 'Menu Cepat (⌘K)' : 'Command Menu (⌘K)'}
-            className="w-[33px] h-[33px] sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer"
-          >
-            <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={lang === 'id' ? 'Ganti Tema Terang / Gelap' : 'Toggle Theme'}
-            title={lang === 'id' ? 'Ganti Tema' : 'Toggle Theme'}
-            className="w-[33px] h-[33px] sm:w-9 sm:h-9 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800/70 transition-colors cursor-pointer"
-          >
-            {isDark ? (
-              <Sun className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            ) : (
-              <Moon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            )}
-          </button>
-        </nav>
-      </div>
+      {/* Mobile & Tablet 5-Tab Bottom Pill Navbar + "More" Bottom Sheet */}
+      <MobileNavDock
+        lang={lang}
+        isDark={isDark}
+        view={view}
+        isAtTop={isAtTop}
+        activeSection={activeSection}
+        onSetLang={setLangExplicit}
+        onSetTheme={setThemeExplicit}
+        onNavigateView={navigateToView}
+        onScrollToSection={scrollToSection}
+        onSelectProject={openProjectDetail}
+      />
 
       {/* Command Menu Modal (⌘K) */}
       <CommandMenuModal

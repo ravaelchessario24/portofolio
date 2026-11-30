@@ -541,7 +541,7 @@ export function ExperienceTimelineView({
                       onClick={() =>
                         onOpenLightbox(
                           withBase(photo.src),
-                          `${pick(exp.title, lang)} — ${pick(exp.role, lang)}`,
+                          `${pick(exp.title, lang)} · ${pick(exp.role, lang)}`,
                           pick(photo.caption, lang),
                         )
                       }
@@ -579,7 +579,7 @@ export function ExperienceTimelineView({
 }
 
 /* ============================================================================
-   4. ALL HIGHLIGHTS VIEW (/highlights — 2 Verified Training Certifications)
+   4. ALL HIGHLIGHTS VIEW (/highlights - 2 Verified Training Certifications)
    ============================================================================ */
 export function AllHighlightsView({
   lang,
@@ -605,8 +605,8 @@ export function AllHighlightsView({
         </button>
         <h1 className="mt-3 text-xl md:text-2xl font-bold tracking-tight">
           {lang === 'id'
-            ? 'Highlights — Sertifikasi Pelatihan Profesional'
-            : 'Highlights — Professional Training Certifications'}
+            ? 'Highlights: Sertifikasi Pelatihan Profesional'
+            : 'Highlights: Professional Training Certifications'}
         </h1>
       </div>
 
@@ -671,8 +671,8 @@ export function AllAnimeMusicView({
         </button>
         <h1 className="mt-3 text-xl md:text-2xl font-bold tracking-tight">
           {lang === 'id'
-            ? 'Tentang Diriku — Film, Buku & Musik'
-            : 'About Me — Films, Books & Music'}
+            ? 'Tentang Diriku: Film, Buku & Musik'
+            : 'About Me: Films, Books & Music'}
         </h1>
       </div>
 
@@ -744,7 +744,7 @@ export function AllAnimeMusicView({
 
       <div className="w-full h-[1px] my-4" style={dashedX} />
 
-      {/* Interactive 3D Bookshelf (Middle — Between Movies and Music) */}
+      {/* Interactive 3D Bookshelf (Middle: Between Movies and Music) */}
       <div className="px-4 md:px-6 py-2">
         <Bookshelf3D lang={lang} withBase={withBase} />
       </div>
@@ -787,7 +787,7 @@ export function AllAnimeMusicView({
             height="152"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
-            title={`${nowPlaying.title} — ${nowPlaying.artist}`}
+            title={`${nowPlaying.title} · ${nowPlaying.artist}`}
             className="block border-0"
           />
         </div>
@@ -798,14 +798,19 @@ export function AllAnimeMusicView({
             {lang === 'id' ? 'Album & Rilisan dalam Rotasi' : 'Albums & Releases on Rotation'}
           </h3>
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
-            {albums.map((alb) => (
-              <a
-                key={alb.id}
-                href={`https://open.spotify.com/album/${alb.id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block"
-              >
+            {albums.map((alb) => {
+              const isSpotifyId = /^[A-Za-z0-9]{22}$/.test(alb.id);
+              const albumHref = isSpotifyId
+                ? `https://open.spotify.com/album/${alb.id}`
+                : `https://open.spotify.com/search/${encodeURIComponent(`${alb.title} ${alb.artist}`)}`;
+              return (
+                <a
+                  key={alb.id}
+                  href={albumHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block"
+                >
                 <div className="aspect-square rounded-lg overflow-hidden border border-neutral-300 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900">
                   <img
                     src={withBase(alb.cover.replace(/^\//, ''))}
@@ -813,12 +818,13 @@ export function AllAnimeMusicView({
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <p className="mt-1.5 text-xs font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:underline">
-                  {alb.title}
-                </p>
-                <p className="text-[10px] text-neutral-500 truncate">{alb.artist}</p>
-              </a>
-            ))}
+                  <p className="mt-1.5 text-xs font-medium text-neutral-900 dark:text-neutral-100 truncate group-hover:underline">
+                    {alb.title}
+                  </p>
+                  <p className="text-[10px] text-neutral-500 truncate">{alb.artist}</p>
+                </a>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -1204,7 +1210,7 @@ export function CommandMenuModal({
     },
     {
       group: lang === 'id' ? 'Studi Kasus Proyek' : 'Project Case Studies',
-      label: 'Mobile JKN — Sentiment Analysis & Dashboard (5 Slides)',
+      label: 'Mobile JKN: Sentiment Analysis & Dashboard (5 Slides)',
       icon: <FolderGit2 className="w-4 h-4" />,
       action: () => {
         onSelectProject('mobile-jkn');
@@ -1213,7 +1219,7 @@ export function CommandMenuModal({
     },
     {
       group: lang === 'id' ? 'Studi Kasus Proyek' : 'Project Case Studies',
-      label: 'Klinik Medinara — Operations, Financial & Audit Dashboard (Excel)',
+      label: 'Klinik Medinara: Operations, Financial & Audit Dashboard (Excel)',
       icon: <FolderGit2 className="w-4 h-4" />,
       action: () => {
         onSelectProject('klinik-medinara');

@@ -15,7 +15,6 @@
       "scene": "Hip-Hop & R&B",
       "artists": [
         "Kendrick Lamar",
-        "SZA",
         "Travis Scott",
         "Frank Ocean",
         "Don Toliver",
@@ -27,6 +26,7 @@
     {
       "scene": "Pop",
       "artists": [
+        "Olivia Rodrigo",
         "Bad Bunny",
         "Bruno Mars",
         "LANY",
@@ -130,12 +130,12 @@
       "cover": "/music/kendrick-lamar-damn.webp"
     },
     {
-      "id": "sza-sos-deluxe-lana",
-      "artist": "SZA",
-      "year": 2024,
-      "scene": "Hip-Hop & R&B",
-      "title": "SOS Deluxe: LANA",
-      "cover": "/music/sza-lana.webp"
+      "id": "3WZZF72ihlKPZBS4zSsNHl",
+      "artist": "Olivia Rodrigo",
+      "year": 2026,
+      "scene": "Pop",
+      "title": "you seem pretty sad for a girl so in love",
+      "cover": "/music/olivia-rodrigo-girl-so-in-love.webp"
     }
   ]
 }

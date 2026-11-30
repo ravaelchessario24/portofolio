@@ -71,7 +71,7 @@ interface RopeState {
 }
 
 const ROPE_SEGMENTS = 18;
-const CAPTION_STORAGE_KEY = 'ravael_memories_captions_v2';
+const CAPTION_STORAGE_KEY = 'ravael_memories_captions_v3';
 
 function stepSpring(
   val: number,
@@ -91,6 +91,7 @@ function loadCustomCaptions(): Record<string, string> {
   if (typeof window === 'undefined') return {};
   try {
     localStorage.removeItem('ravael_memories_captions_v1');
+    localStorage.removeItem('ravael_memories_captions_v2');
     const raw = localStorage.getItem(CAPTION_STORAGE_KEY);
     if (!raw) return {};
     const parsed: unknown = JSON.parse(raw);
@@ -242,35 +243,67 @@ export function MemoriesBoard({
 
   const slotCenter = useCallback(() => {
     const { w, h } = dimsRef.current;
-    return { x: w / 2, y: h * 0.47 };
+    return { x: w / 2, y: w < 640 ? h * 0.45 : h * 0.475 };
   }, []);
 
   const computeHome = useCallback((st: CardPhysics) => {
     const { w: W, h: H, s: S } = dimsRef.current;
     const lay = st.m.layout;
 
+    // Small & normal phones (< 640px, e.g. 360x740, 390x844, 412x915)
     if (W < 640) {
       const mobileRing: Record<string, { fx: number; fy: number; w: number }> = {
-        'sidang-skom': { fx: 0.16, fy: 0.18, w: 68 },
-        wisuda: { fx: 0.5, fy: 0.15, w: 88 },
-        gallery: { fx: 0.83, fy: 0.18, w: 72 },
-        'court-day': { fx: 0.14, fy: 0.37, w: 70 },
-        'kkn-desa': { fx: 0.85, fy: 0.36, w: 74 },
-        commute: { fx: 0.14, fy: 0.6, w: 70 },
-        keluarga: { fx: 0.84, fy: 0.59, w: 88 },
-        'langit-siang': { fx: 0.16, fy: 0.8, w: 62 },
-        'kawan-kampus': { fx: 0.48, fy: 0.81, w: 78 },
-        'satu-angkatan': { fx: 0.82, fy: 0.8, w: 86 },
+        'sidang-skom': { fx: 0.165, fy: 0.155, w: 58 },
+        wisuda: { fx: 0.5, fy: 0.135, w: 76 },
+        commute: { fx: 0.835, fy: 0.15, w: 62 },
+        'court-day': { fx: 0.145, fy: 0.345, w: 60 },
+        meditasi: { fx: 0.855, fy: 0.34, w: 58 },
+        'langit-siang': { fx: 0.145, fy: 0.555, w: 56 },
+        'kkn-desa': { fx: 0.855, fy: 0.55, w: 62 },
+        'kawan-kampus': { fx: 0.35, fy: 0.68, w: 64 },
+        keluarga: { fx: 0.67, fy: 0.68, w: 74 },
+        sepeda: { fx: 0.25, fy: 0.845, w: 58 },
+        'satu-angkatan': { fx: 0.72, fy: 0.85, w: 76 },
       };
       const mr = mobileRing[st.m.id];
-      const mScale = Math.max(0.88, Math.min(1.15, W / 390));
+      const mScale = Math.max(0.9, Math.min(1.18, Math.min(W / 380, H / 760)));
       const cw = (mr ? mr.w : lay.w * 0.45) * mScale;
       const ch = cw * lay.hw;
       const rx = (mr ? mr.fx : lay.fx) * W;
       const ry = (mr ? mr.fy : lay.fy) * H;
       return {
         x: Math.max(cw / 2 + 8, Math.min(W - cw / 2 - 8, rx)),
-        y: Math.max(ch / 2 + 68, Math.min(H - ch / 2 - 54, ry)),
+        y: Math.max(ch / 2 + 64, Math.min(H - ch / 2 - 52, ry)),
+        w: cw,
+        h: ch,
+        rot: lay.rot,
+      };
+    }
+
+    // Portrait / compact tablets (640px..959px, e.g. 768x1024 iPad)
+    if (W < 960) {
+      const tabletRing: Record<string, { fx: number; fy: number; w: number }> = {
+        'sidang-skom': { fx: 0.13, fy: 0.2, w: 94 },
+        wisuda: { fx: 0.37, fy: 0.145, w: 118 },
+        commute: { fx: 0.62, fy: 0.15, w: 100 },
+        meditasi: { fx: 0.85, fy: 0.19, w: 96 },
+        'court-day': { fx: 0.13, fy: 0.43, w: 104 },
+        'kkn-desa': { fx: 0.86, fy: 0.42, w: 112 },
+        'langit-siang': { fx: 0.14, fy: 0.68, w: 92 },
+        keluarga: { fx: 0.85, fy: 0.67, w: 126 },
+        'kawan-kampus': { fx: 0.29, fy: 0.83, w: 108 },
+        sepeda: { fx: 0.53, fy: 0.83, w: 98 },
+        'satu-angkatan': { fx: 0.78, fy: 0.83, w: 126 },
+      };
+      const tr = tabletRing[st.m.id];
+      const tScale = Math.max(0.86, Math.min(1.12, Math.min(W / 768, H / 940)));
+      const cw = (tr ? tr.w : lay.w * 0.72) * tScale;
+      const ch = cw * lay.hw;
+      const rx = (tr ? tr.fx : lay.fx) * W;
+      const ry = (tr ? tr.fy : lay.fy) * H;
+      return {
+        x: Math.max(cw / 2 + 12, Math.min(W - cw / 2 - 12, rx)),
+        y: Math.max(ch / 2 + 64, Math.min(H - ch / 2 - 48, ry)),
         w: cw,
         h: ch,
         rot: lay.rot,
@@ -279,8 +312,8 @@ export function MemoriesBoard({
 
     const cw = lay.w * S;
     const ch = cw * lay.hw;
-    const x = Math.max(cw / 2 + 14, Math.min(W - cw / 2 - 14, lay.fx * W));
-    const y = Math.max(ch / 2 + 56, Math.min(H - ch / 2 - 30, lay.fy * H));
+    const x = Math.max(cw / 2 + 16, Math.min(W - cw / 2 - 16, lay.fx * W));
+    const y = Math.max(ch / 2 + 56, Math.min(H - ch / 2 - 40, lay.fy * H));
 
     return { x, y, w: cw, h: ch, rot: lay.rot };
   }, []);
@@ -323,15 +356,22 @@ export function MemoriesBoard({
     if (typeof window === 'undefined') return;
     const W = window.innerWidth;
     const H = window.innerHeight;
-    const S = Math.max(0.55, Math.min(W / 1440, H / 860, 1.35));
-    const SLOT = Math.round(Math.max(140, Math.min(210, 190 * S)));
+    const S = Math.max(0.55, Math.min(W / 1440, H / 860, 1.32));
+    const SLOT =
+      W < 400
+        ? 122
+        : W < 640
+          ? 134
+          : W < 960
+            ? 162
+            : Math.round(Math.max(156, Math.min(208, 190 * S)));
     dimsRef.current = { w: W, h: H, s: S, slot: SLOT };
 
     if (slotRef.current) {
       slotRef.current.style.width = `${SLOT}px`;
       slotRef.current.style.height = `${SLOT}px`;
       slotRef.current.style.left = `${W / 2}px`;
-      slotRef.current.style.top = `${H * 0.47}px`;
+      slotRef.current.style.top = `${W < 640 ? H * 0.45 : H * 0.475}px`;
       slotRef.current.style.transform = 'translate(-50%, -50%)';
     }
 
@@ -1129,7 +1169,7 @@ export function MemoriesBoard({
       <div className={`mem-now ${nowPlayingSong ? 'on' : ''}`} aria-live="polite">
         <span className="mem-dot" aria-hidden="true" />
         <span className="mem-now-text">
-          {nowPlayingSong ? `♪ ${nowPlayingSong.title} — ${nowPlayingSong.artist}` : ''}
+          {nowPlayingSong ? `${nowPlayingSong.title} · ${nowPlayingSong.artist}` : ''}
         </span>
       </div>
     </div>,

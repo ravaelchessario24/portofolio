@@ -9,105 +9,119 @@ interface ProfileCatPetProps {
 }
 
 type CatMode = 'home' | 'running' | 'sitting' | 'returning' | 'dizzy';
+type CatExpression =
+  | 'neutral'
+  | 'happy'
+  | 'love'
+  | 'curious'
+  | 'sleepy'
+  | 'excited'
+  | 'dizzy'
+  | 'angry';
 
-// Spoken ONLY when Tommy is resting at his home nest on the profile divider
-const HOME_LINES: Record<Lang, string[]> = {
+interface DialogueEntry {
+  text: string;
+  expr: CatExpression;
+}
+
+// Spoken ONLY when Tommy is resting at his home nest on the profile divider (zero emojis in text)
+const HOME_LINES: Record<Lang, DialogueEntry[]> = {
   id: [
-    'Aku Tommy, kamu siapa?',
-    'Belai aku...',
-    'Nyaman banget rebahan di sarangku~',
-    'Gerakin kursor kalau mau ditemenin!',
-    'Lagi ngintip portofolio Ravael ya? 👀',
-    'Hoam... hangatnya di sarangku~',
+    { text: 'Aku Tommy, kamu siapa?', expr: 'happy' },
+    { text: 'Belai aku...', expr: 'curious' },
+    { text: 'Nyaman banget rebahan di sarangku', expr: 'sleepy' },
+    { text: 'Gerakin kursor kalau mau ditemenin!', expr: 'excited' },
+    { text: 'Lagi ngintip portofolio Ravael ya?', expr: 'curious' },
+    { text: 'Hoam... hangatnya di sarangku', expr: 'sleepy' },
   ],
   en: [
-    "I'm Tommy, what's your name?",
-    'Pet me...',
-    'So cozy resting in my nest~',
-    'Move your cursor if you want company!',
-    "Checking out Ravael's portfolio? 👀",
-    'Yawn... nice and warm in my spot~',
+    { text: "I'm Tommy, what's your name?", expr: 'happy' },
+    { text: 'Pet me...', expr: 'curious' },
+    { text: 'So cozy resting in my nest', expr: 'sleepy' },
+    { text: 'Move your cursor if you want company!', expr: 'excited' },
+    { text: "Checking out Ravael's portfolio?", expr: 'curious' },
+    { text: 'Yawn... nice and warm in my spot', expr: 'sleepy' },
   ],
 };
 
-// Spoken ONLY while the cursor is actively moving & Tommy is running along!
-const RUNNING_LINES: Record<Lang, string[]> = {
+// Spoken ONLY while the cursor is actively moving & Tommy is running along
+const RUNNING_LINES: Record<Lang, DialogueEntry[]> = {
   id: [
-    'Aku ikut jalan-jalan ya~',
-    'Eh, kamu mau ke mana?',
-    'Tungguin aku dong~',
-    'Asik jalan-jalan bareng kamu!',
+    { text: 'Aku ikut jalan-jalan ya', expr: 'excited' },
+    { text: 'Eh, kamu mau ke mana?', expr: 'curious' },
+    { text: 'Tungguin aku dong', expr: 'excited' },
+    { text: 'Asik jalan-jalan bareng kamu!', expr: 'happy' },
   ],
   en: [
-    "I'll tag along with you~",
-    'Hey, where are you going?',
-    'Wait up for me~',
-    'Yay, going for a walk together!',
+    { text: "I'll tag along with you", expr: 'excited' },
+    { text: 'Hey, where are you going?', expr: 'curious' },
+    { text: 'Wait up for me', expr: 'excited' },
+    { text: 'Yay, going for a walk together!', expr: 'happy' },
   ],
 };
 
 // Spoken when Tommy is sitting calmly beside the stopped cursor
-const SITTING_LINES: Record<Lang, string[]> = {
+const SITTING_LINES: Record<Lang, DialogueEntry[]> = {
   id: [
-    'Aku Tommy, kamu siapa?',
-    'Belai aku...',
-    'Jangan lupa cek proyeknya ya 👀',
-    'SQL-nya jangan lupa di-run di bawah!',
-    'Aku duduk nemenin di sini ya~',
+    { text: 'Aku Tommy, kamu siapa?', expr: 'happy' },
+    { text: 'Belai aku...', expr: 'curious' },
+    { text: 'Jangan lupa cek proyeknya ya', expr: 'curious' },
+    { text: 'SQL-nya jangan lupa di-run di bawah!', expr: 'excited' },
+    { text: 'Aku duduk nemenin di sini ya', expr: 'happy' },
   ],
   en: [
-    "I'm Tommy, what's your name?",
-    'Pet me...',
-    "Don't forget to check the projects 👀",
-    "Don't forget to run the SQL query below!",
-    "I'll sit right here with you~",
+    { text: "I'm Tommy, what's your name?", expr: 'happy' },
+    { text: 'Pet me...', expr: 'curious' },
+    { text: "Don't forget to check the projects", expr: 'curious' },
+    { text: "Don't forget to run the SQL query below!", expr: 'excited' },
+    { text: "I'll sit right here with you", expr: 'happy' },
   ],
 };
 
-const PET_LINES: Record<Lang, string[]> = {
+const PET_LINES: Record<Lang, DialogueEntry[]> = {
   id: [
-    'Purrr... makasih udah dibelai! ♥',
-    'Meow~ nyaman banget ♥',
-    'Hehe geli... belai lagi dong!',
-    'Senangnya ada tamu baik ♥',
+    { text: 'Purrr... makasih udah dibelai!', expr: 'love' },
+    { text: 'Meow, nyaman banget', expr: 'love' },
+    { text: 'Hehe geli... belai lagi dong!', expr: 'happy' },
+    { text: 'Senangnya ada tamu baik', expr: 'love' },
   ],
   en: [
-    'Purrr... thanks for the pets! ♥',
-    'Meow~ that feels so cozy ♥',
-    'Hehe that tickles... more pets!',
-    'Yay, my favorite visitor ♥',
+    { text: 'Purrr... thanks for the pets!', expr: 'love' },
+    { text: 'Meow, that feels so cozy', expr: 'love' },
+    { text: 'Hehe that tickles... more pets!', expr: 'happy' },
+    { text: 'Yay, my favorite visitor', expr: 'love' },
   ],
 };
 
-// First 1–2 cursor-spin pranks: cute dizzy "cukup..." lines
-const DIZZY_CUTE_LINES: Record<Lang, string[]> = {
+// First 1-2 cursor-spin pranks: cute dizzy "cukup..." lines (no emojis, expression rendered on sprite)
+const DIZZY_CUTE_LINES: Record<Lang, DialogueEntry[]> = {
   id: [
-    'Uwaa pusing... cukup kak, cukup~ 😵‍💫',
-    'Aduh cukup... muter-muter terus nih~',
+    { text: 'Uwaa pusing... cukup kak, cukup', expr: 'dizzy' },
+    { text: 'Aduh cukup... muter-muter terus nih', expr: 'dizzy' },
   ],
   en: [
-    'Whoa dizzy... enough, enough please~ 😵‍💫',
-    'Oof enough... everything is spinning~',
+    { text: 'Whoa dizzy... enough, enough please', expr: 'dizzy' },
+    { text: 'Oof enough... everything is spinning', expr: 'dizzy' },
   ],
 };
 
-// Repeated cursor-spin pranks (3+ times): cute pouting / angry lines!
-const DIZZY_ANGRY_CUTE_LINES: Record<Lang, string[]> = {
+// Repeated cursor-spin pranks (3+ times): cute pouting / angry lines (expression animated on sprite)
+const DIZZY_ANGRY_CUTE_LINES: Record<Lang, DialogueEntry[]> = {
   id: [
-    'Hmph! Jail banget sih! Aku ngambek nih! 😾💢',
-    'Cukup ih!! Nanti aku gigit kursornya lho! 😾💢',
-    'Meeoow!! Jangan diputer terus ih, pusing tau! 🐾💢',
+    { text: 'Hmph! Jail banget sih! Aku ngambek nih!', expr: 'angry' },
+    { text: 'Cukup ih!! Nanti aku gigit kursornya lho!', expr: 'angry' },
+    { text: 'Meeoow!! Jangan diputer terus ih, pusing tau!', expr: 'angry' },
   ],
   en: [
-    "Hmph! Stop teasing me! I'm pouting now! 😾💢",
-    "Enough!! Or I'll nibble your cursor! 😾💢",
-    'Meeoow!! Stop spinning me around, meanie! 🐾💢',
+    { text: "Hmph! Stop teasing me! I'm pouting now!", expr: 'angry' },
+    { text: "Enough!! Or I'll nibble your cursor!", expr: 'angry' },
+    { text: 'Meeoow!! Stop spinning me around, meanie!', expr: 'angry' },
   ],
 };
 
-const RETURN_LINE: Record<Lang, string> = {
-  id: 'Aku balik ke sarangku dulu ya~',
-  en: 'Heading back to my nest now~',
+const RETURN_LINE: Record<Lang, DialogueEntry> = {
+  id: { text: 'Aku balik ke sarangku dulu ya', expr: 'sleepy' },
+  en: { text: 'Heading back to my nest now', expr: 'sleepy' },
 };
 
 const LOADER_GUARD_MS = 2450; // Stay still at home while BlueprintLoader aligns 1:1
@@ -119,6 +133,127 @@ const STOP_SIT_RADIUS_PX = 115; // Stop & sit once within 115px so Tommy never b
 const FAR_CHASE_RADIUS_PX = 245; // Stay calmly seated while cursor is nearby; only follow when >= 245px away
 
 /* ============================================================================
+   ANIMATED PIXEL-ART EXPRESSION EMOTES (Replaces Chat Bubble Emojis!)
+   ============================================================================ */
+function PixelEmoteOverlay({
+  expression,
+  emoteAlt,
+  compact = false,
+}: {
+  expression: CatExpression;
+  emoteAlt: boolean;
+  compact?: boolean;
+}) {
+  if (expression === 'neutral' || expression === 'dizzy' || expression === 'angry') {
+    return null;
+  }
+
+  const liftY = emoteAlt ? -2 : 0;
+
+  return (
+    <svg
+      viewBox="0 0 12 10"
+      width={compact ? 20 : 22}
+      height={compact ? 16 : 18}
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+      className={`pointer-events-none absolute overflow-visible transition-transform duration-150 z-20 ${
+        compact ? '-right-[18px] -top-[2px]' : '-right-[14px] top-[1px]'
+      }`}
+      style={{ transform: `translateY(${liftY}px)` }}
+    >
+      {/* LOVE: Crisp Pixel Pink/Rose Heart */}
+      {expression === 'love' && (
+        <>
+          <rect x="2" y="2" width="2" height="1" fill="#fb7185" />
+          <rect x="6" y="2" width="2" height="1" fill="#fb7185" />
+          <rect x="1" y="3" width="4" height="2" fill="#f43f5e" />
+          <rect x="5" y="3" width="4" height="2" fill="#f43f5e" />
+          <rect x="2" y="3" width="1" height="1" fill="#fda4af" />
+          <rect x="2" y="5" width="6" height="1" fill="#e11d48" />
+          <rect x="3" y="6" width="4" height="1" fill="#e11d48" />
+          <rect x="4" y="7" width="2" height="1" fill="#be123c" />
+        </>
+      )}
+
+      {/* HAPPY: Twinkling Golden Pixel Sparkles */}
+      {expression === 'happy' &&
+        (emoteAlt ? (
+          <>
+            <rect x="5" y="1" width="1" height="5" fill="#f59e0b" />
+            <rect x="3" y="3" width="5" height="1" fill="#f59e0b" />
+            <rect x="5" y="3" width="1" height="1" fill="#fef08a" />
+            <rect x="9" y="6" width="1" height="3" fill="#fbbf24" />
+            <rect x="8" y="7" width="3" height="1" fill="#fbbf24" />
+          </>
+        ) : (
+          <>
+            <rect x="5" y="2" width="1" height="3" fill="#fbbf24" />
+            <rect x="4" y="3" width="3" height="1" fill="#fbbf24" />
+            <rect x="9" y="5" width="1" height="5" fill="#f59e0b" />
+            <rect x="7" y="7" width="5" height="1" fill="#f59e0b" />
+            <rect x="9" y="7" width="1" height="1" fill="#fef08a" />
+          </>
+        ))}
+
+      {/* CURIOUS: Perky Pixel Question Mark */}
+      {expression === 'curious' && (
+        <>
+          <rect x="3" y="1" width="4" height="1" fill="#d97706" />
+          <rect x="2" y="2" width="2" height="1" fill="#f59e0b" />
+          <rect x="6" y="2" width="2" height="2" fill="#f59e0b" />
+          <rect x="4" y="4" width="2" height="2" fill="#d97706" />
+          <rect x="4" y="7" width="2" height="2" fill="#d97706" />
+        </>
+      )}
+
+      {/* EXCITED: Pixel Exclamation / Bouncy Music Note */}
+      {expression === 'excited' &&
+        (emoteAlt ? (
+          <>
+            <rect x="5" y="1" width="5" height="1" fill="#ea580c" />
+            <rect x="5" y="2" width="1" height="5" fill="#f97316" />
+            <rect x="9" y="2" width="1" height="4" fill="#f97316" />
+            <rect x="3" y="6" width="3" height="2" fill="#ea580c" />
+            <rect x="7" y="5" width="3" height="2" fill="#ea580c" />
+          </>
+        ) : (
+          <>
+            <rect x="3" y="1" width="2" height="5" fill="#f97316" />
+            <rect x="3" y="7" width="2" height="2" fill="#ea580c" />
+            <rect x="7" y="2" width="2" height="4" fill="#fbbf24" />
+            <rect x="7" y="7" width="2" height="2" fill="#d97706" />
+          </>
+        ))}
+
+      {/* SLEEPY: Cozy Floating Pixel Zzz */}
+      {expression === 'sleepy' &&
+        (emoteAlt ? (
+          <>
+            <rect x="2" y="5" width="3" height="1" fill="#60a5fa" />
+            <rect x="3" y="6" width="1" height="1" fill="#60a5fa" />
+            <rect x="2" y="7" width="3" height="1" fill="#60a5fa" />
+            <rect x="6" y="1" width="4" height="1" fill="#3b82f6" />
+            <rect x="8" y="2" width="1" height="1" fill="#3b82f6" />
+            <rect x="7" y="3" width="1" height="1" fill="#3b82f6" />
+            <rect x="6" y="4" width="4" height="1" fill="#3b82f6" />
+          </>
+        ) : (
+          <>
+            <rect x="2" y="6" width="3" height="1" fill="#93c5fd" />
+            <rect x="3" y="7" width="1" height="1" fill="#93c5fd" />
+            <rect x="2" y="8" width="3" height="1" fill="#93c5fd" />
+            <rect x="6" y="2" width="4" height="1" fill="#60a5fa" />
+            <rect x="8" y="3" width="1" height="1" fill="#60a5fa" />
+            <rect x="7" y="4" width="1" height="1" fill="#60a5fa" />
+            <rect x="6" y="5" width="4" height="1" fill="#60a5fa" />
+          </>
+        ))}
+    </svg>
+  );
+}
+
+/* ============================================================================
    PIXEL ART SPRITES (Ginger & Cream Tabby "Tommy")
    ============================================================================ */
 
@@ -126,13 +261,21 @@ function PeekingTommySvg({
   blinking,
   eyeDir,
   pouncing,
+  expression,
+  emoteAlt,
 }: {
   blinking: boolean;
   eyeDir: -1 | 0 | 1;
   pouncing: boolean;
+  expression: CatExpression;
+  emoteAlt: boolean;
 }) {
   const leftPupilX = 5 + eyeDir;
   const rightPupilX = 12 + eyeDir;
+  const isHappySquint = expression === 'love' || expression === 'happy';
+  const isSleepy = expression === 'sleepy';
+  const isCurious = expression === 'curious';
+  const earTwitchY = isCurious && emoteAlt ? -1 : 0;
 
   return (
     <svg
@@ -144,9 +287,9 @@ function PeekingTommySvg({
         pouncing ? '-translate-y-1' : 'group-hover:-translate-y-[1px]'
       }`}
     >
-      {/* Ear Tips */}
+      {/* Ear Tips (Right ear perks up slightly when curious!) */}
       <rect x="1" y="0" width="3" height="2" fill="#3a2a1f" />
-      <rect x="14" y="0" width="3" height="2" fill="#3a2a1f" />
+      <rect x="14" y={earTwitchY} width="3" height="2" fill="#3a2a1f" />
 
       {/* Pink Inner Ears */}
       <rect x="1" y="2" width="1" height="2" fill="#3a2a1f" />
@@ -175,14 +318,27 @@ function PeekingTommySvg({
       <rect x="12" y="5" width="4" height="2" fill="#f2a65a" />
       <rect x="16" y="5" width="1" height="2" fill="#3a2a1f" />
 
-      {/* Golden Eyes */}
+      {/* Eye Band */}
       <rect x="1" y="7" width="1" height="2" fill="#3a2a1f" />
       <rect x="2" y="7" width="2" height="2" fill="#f2a65a" />
       <rect x="7" y="7" width="4" height="2" fill="#fffaf2" />
       <rect x="14" y="7" width="2" height="2" fill="#f2a65a" />
       <rect x="16" y="7" width="1" height="2" fill="#3a2a1f" />
 
-      {blinking ? (
+      {isHappySquint ? (
+        <>
+          {/* Cute Curved ^ ^ Happy Pixel Eyes */}
+          <rect x="4" y="7" width="3" height="2" fill="#f2a65a" />
+          <rect x="5" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="4" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="6" y="8" width="1" height="1" fill="#3a2a1f" />
+
+          <rect x="11" y="7" width="3" height="2" fill="#f2a65a" />
+          <rect x="12" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="11" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="13" y="8" width="1" height="1" fill="#3a2a1f" />
+        </>
+      ) : blinking || isSleepy ? (
         <>
           <rect x="4" y="7" width="3" height="1" fill="#f2a65a" />
           <rect x="4" y="8" width="3" height="1" fill="#3a2a1f" />
@@ -195,18 +351,37 @@ function PeekingTommySvg({
           <rect x={leftPupilX} y="7" width="1" height="2" fill="#3a2a1f" />
           <rect x="11" y="7" width="3" height="2" fill="#e9a23b" />
           <rect x={rightPupilX} y="7" width="1" height="2" fill="#3a2a1f" />
+          {/* Sparkling White Eye Glint when Curious / Excited */}
+          {(isCurious || expression === 'excited') && (
+            <>
+              <rect x="4" y="7" width="1" height="1" fill="#ffffff" />
+              <rect x="11" y="7" width="1" height="1" fill="#ffffff" />
+            </>
+          )}
         </>
       )}
 
-      {/* Cheeks + Pink Nose + Little White Paws on the Line */}
+      {/* Cheeks (Rosy Blush when Happy/Loved!) + Pink Nose + Little White Paws */}
       <rect x="1" y="9" width="1" height="2" fill="#3a2a1f" />
       <rect x="2" y="9" width="2" height="1" fill="#f2a65a" />
       <rect x="2" y="10" width="2" height="1" fill="#fffaf2" />
-      <rect x="4" y="9" width="3" height="2" fill="#fbe1c7" />
+      <rect
+        x="4"
+        y="9"
+        width="3"
+        height="2"
+        fill={isHappySquint ? '#fda4af' : '#fbe1c7'}
+      />
       <rect x="7" y="9" width="1" height="2" fill="#fffaf2" />
       <rect x="8" y="9" width="2" height="2" fill="#f4a6b8" />
       <rect x="10" y="9" width="1" height="2" fill="#fffaf2" />
-      <rect x="11" y="9" width="3" height="2" fill="#fbe1c7" />
+      <rect
+        x="11"
+        y="9"
+        width="3"
+        height="2"
+        fill={isHappySquint ? '#fda4af' : '#fbe1c7'}
+      />
       <rect x="14" y="9" width="2" height="1" fill="#f2a65a" />
       <rect x="14" y="10" width="2" height="1" fill="#fffaf2" />
       <rect x="16" y="9" width="1" height="2" fill="#3a2a1f" />
@@ -217,12 +392,15 @@ function PeekingTommySvg({
 function RunningTommySvg({
   frame,
   facingLeft,
+  expression,
 }: {
   frame: number;
   facingLeft: boolean;
+  expression: CatExpression;
 }) {
   const stride = frame % 4;
   const bounceY = stride === 0 || stride === 2 ? -1.5 : 0;
+  const happyRun = expression === 'happy' || expression === 'love';
 
   return (
     <svg
@@ -237,6 +415,14 @@ function RunningTommySvg({
     >
       {/* Ground Soft Shadow */}
       <rect x="5" y="17" width="14" height="1" fill="rgba(0,0,0,0.16)" />
+
+      {/* Little Pixel Motion Dust Puff Behind Paws */}
+      {(stride === 0 || stride === 2) && (
+        <>
+          <rect x="0" y="14" width="2" height="1" fill="rgba(160,160,160,0.45)" />
+          <rect x="1" y="15" width="1" height="1" fill="rgba(160,160,160,0.3)" />
+        </>
+      )}
 
       {/* Animated Wagging Tail */}
       {stride === 0 || stride === 3 ? (
@@ -283,11 +469,20 @@ function RunningTommySvg({
       <rect x="16" y="4" width="2" height="2" fill="#d98334" />
       <rect x="18" y="5" width="2" height="5" fill="#fffaf2" />
 
-      <rect x="16" y="6" width="2" height="2" fill="#e9a23b" />
-      <rect x="17" y="6" width="1" height="2" fill="#3a2a1f" />
-      <rect x="20" y="6" width="1" height="2" fill="#3a2a1f" />
+      {happyRun ? (
+        <>
+          <rect x="16" y="6" width="2" height="1" fill="#3a2a1f" />
+          <rect x="20" y="6" width="1" height="1" fill="#3a2a1f" />
+        </>
+      ) : (
+        <>
+          <rect x="16" y="6" width="2" height="2" fill="#e9a23b" />
+          <rect x="17" y="6" width="1" height="2" fill="#3a2a1f" />
+          <rect x="20" y="6" width="1" height="2" fill="#3a2a1f" />
+        </>
+      )}
       <rect x="21" y="7" width="1" height="2" fill="#f4a6b8" />
-      <rect x="15" y="8" width="3" height="2" fill="#fbe1c7" />
+      <rect x="15" y="8" width="3" height="2" fill={happyRun ? '#fda4af' : '#fbe1c7'} />
       <rect x="14" y="10" width="7" height="1" fill="#3a2a1f" />
 
       {/* 4-Frame Galloping Legs */}
@@ -344,14 +539,22 @@ function SittingTommySvg({
   eyeDir,
   tailUp,
   pouncing,
+  expression,
+  emoteAlt,
 }: {
   blinking: boolean;
   eyeDir: -1 | 0 | 1;
   tailUp: boolean;
   pouncing: boolean;
+  expression: CatExpression;
+  emoteAlt: boolean;
 }) {
   const leftPupilX = 5 + eyeDir;
   const rightPupilX = 12 + eyeDir;
+  const isHappySquint = expression === 'love' || expression === 'happy';
+  const isSleepy = expression === 'sleepy';
+  const isCurious = expression === 'curious';
+  const earTwitchY = isCurious && emoteAlt ? -1 : 0;
 
   return (
     <svg
@@ -387,7 +590,7 @@ function SittingTommySvg({
 
       {/* Ear Tips */}
       <rect x="2" y="0" width="3" height="2" fill="#3a2a1f" />
-      <rect x="14" y="0" width="3" height="2" fill="#3a2a1f" />
+      <rect x="14" y={earTwitchY} width="3" height="2" fill="#3a2a1f" />
 
       {/* Pink Inner Ears */}
       <rect x="2" y="2" width="1" height="2" fill="#3a2a1f" />
@@ -409,8 +612,20 @@ function SittingTommySvg({
       <rect x="7" y="5" width="5" height="5" fill="#fffaf2" />
       <rect x="12" y="5" width="1" height="2" fill="#d98334" />
 
-      {/* Eyes */}
-      {blinking ? (
+      {/* Expressive Eyes */}
+      {isHappySquint ? (
+        <>
+          <rect x="4" y="7" width="3" height="2" fill="#f2a65a" />
+          <rect x="5" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="4" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="6" y="8" width="1" height="1" fill="#3a2a1f" />
+
+          <rect x="11" y="7" width="3" height="2" fill="#f2a65a" />
+          <rect x="12" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="11" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="13" y="8" width="1" height="1" fill="#3a2a1f" />
+        </>
+      ) : blinking || isSleepy ? (
         <>
           <rect x="4" y="7" width="3" height="1" fill="#f2a65a" />
           <rect x="4" y="8" width="3" height="1" fill="#3a2a1f" />
@@ -423,13 +638,19 @@ function SittingTommySvg({
           <rect x={leftPupilX} y="7" width="1" height="2" fill="#3a2a1f" />
           <rect x="11" y="7" width="3" height="2" fill="#e9a23b" />
           <rect x={rightPupilX} y="7" width="1" height="2" fill="#3a2a1f" />
+          {(isCurious || expression === 'excited') && (
+            <>
+              <rect x="4" y="7" width="1" height="1" fill="#ffffff" />
+              <rect x="11" y="7" width="1" height="1" fill="#ffffff" />
+            </>
+          )}
         </>
       )}
 
       {/* Cheeks + Pink Nose */}
-      <rect x="4" y="9" width="3" height="1" fill="#fbe1c7" />
+      <rect x="4" y="9" width="3" height="1" fill={isHappySquint ? '#fda4af' : '#fbe1c7'} />
       <rect x="8" y="9" width="3" height="1" fill="#f4a6b8" />
-      <rect x="11" y="9" width="3" height="1" fill="#fbe1c7" />
+      <rect x="11" y="9" width="3" height="1" fill={isHappySquint ? '#fda4af' : '#fbe1c7'} />
       <rect x="3" y="10" width="13" height="1" fill="#3a2a1f" />
 
       {/* Upright Plump Sitting Body */}
@@ -455,7 +676,7 @@ function SittingTommySvg({
   );
 }
 
-// Sprawled / Flopped Dizzy Tommy ("pusing dan geletak sebentar" + cute angry vein if teased repeatedly!)
+// Sprawled / Flopped Dizzy Tommy ("pusing dan geletak sebentar" + animated pixel anger vein & steam puffs if teased 3+ times!)
 function DizzyTommySvg({
   spinTick,
   isAngryCute,
@@ -474,8 +695,40 @@ function DizzyTommySvg({
       {/* Wide Sprawled Ground Shadow */}
       <rect x="3" y="17" width="20" height="1" fill="rgba(0,0,0,0.17)" />
 
-      {/* Orbiting Dizzy Golden Stars Above Tommy's Head */}
-      {spinTick ? (
+      {/* Orbiting Dizzy Golden Stars OR Cute Pulsing Anger Vein + Steam Puffs */}
+      {isAngryCute ? (
+        spinTick ? (
+          <>
+            {/* Pulsing Red Pixel Anger Cross-Vein (Frame A) */}
+            <rect x="21" y="1" width="1" height="2" fill="#ef4444" />
+            <rect x="24" y="1" width="1" height="2" fill="#ef4444" />
+            <rect x="20" y="2" width="2" height="1" fill="#ef4444" />
+            <rect x="24" y="2" width="2" height="1" fill="#ef4444" />
+            <rect x="20" y="4" width="2" height="1" fill="#dc2626" />
+            <rect x="24" y="4" width="2" height="1" fill="#dc2626" />
+            <rect x="21" y="4" width="1" height="2" fill="#dc2626" />
+            <rect x="24" y="4" width="1" height="2" fill="#dc2626" />
+            {/* Cute White Steam Puff */}
+            <rect x="14" y="2" width="2" height="2" fill="#f8fafc" />
+            <rect x="13" y="3" width="2" height="1" fill="#cbd5e1" />
+          </>
+        ) : (
+          <>
+            {/* Pulsing Red Pixel Anger Cross-Vein (Frame B — expanded!) */}
+            <rect x="21" y="0" width="1" height="2" fill="#ef4444" />
+            <rect x="24" y="0" width="1" height="2" fill="#ef4444" />
+            <rect x="19" y="2" width="2" height="1" fill="#ef4444" />
+            <rect x="25" y="2" width="2" height="1" fill="#ef4444" />
+            <rect x="19" y="4" width="2" height="1" fill="#dc2626" />
+            <rect x="25" y="4" width="2" height="1" fill="#dc2626" />
+            <rect x="21" y="5" width="1" height="2" fill="#dc2626" />
+            <rect x="24" y="5" width="1" height="2" fill="#dc2626" />
+            {/* Cute White Steam Puff Rising */}
+            <rect x="13" y="0" width="2" height="2" fill="#f8fafc" />
+            <rect x="15" y="1" width="1" height="1" fill="#cbd5e1" />
+          </>
+        )
+      ) : spinTick ? (
         <>
           <rect x="15" y="1" width="2" height="2" fill="#facc15" />
           <rect x="22" y="2" width="2" height="2" fill="#fde047" />
@@ -489,16 +742,7 @@ function DizzyTommySvg({
         </>
       )}
 
-      {/* Cute Red Pixel Anger Vein when teased repeatedly (3+ times) */}
-      {isAngryCute && (
-        <>
-          <rect x="22" y="3" width="1" height="2" fill="#ef4444" />
-          <rect x="21" y="4" width="3" height="1" fill="#ef4444" />
-          <rect x="23" y="5" width="1" height="1" fill="#dc2626" />
-        </>
-      )}
-
-      {/* Limp Tail on Left (x=0..5, y=13..16) */}
+      {/* Limp Tail on Left */}
       <rect x="0" y="14" width="3" height="2" fill="#f2a65a" />
       <rect x="2" y="13" width="2" height="2" fill="#d98334" />
       <rect x="4" y="13" width="2" height="2" fill="#f2a65a" />
@@ -510,7 +754,7 @@ function DizzyTommySvg({
       <rect x="12" y="7" width="2" height="2" fill="#fffaf2" />
       <rect x="12" y="6" width="2" height="1" fill="#3a2a1f" />
 
-      {/* Sprawled Sideways Belly & Striped Ginger Torso (x=5..15, y=9..16) */}
+      {/* Sprawled Sideways Belly & Striped Ginger Torso */}
       <rect x="5" y="9" width="10" height="1" fill="#3a2a1f" />
       <rect x="4" y="10" width="1" height="6" fill="#3a2a1f" />
       <rect x="5" y="10" width="10" height="6" fill="#f2a65a" />
@@ -525,8 +769,7 @@ function DizzyTommySvg({
       <rect x="6" y="15" width="2" height="2" fill="#fffaf2" />
       <rect x="12" y="15" width="2" height="2" fill="#fffaf2" />
 
-      {/* Tilted Flopped Head on Right (x=15..24, y=6..16) */}
-      {/* Floppy Ears */}
+      {/* Tilted Flopped Head on Right */}
       <rect x="16" y="5" width="3" height="2" fill="#3a2a1f" />
       <rect x="17" y="6" width="2" height="1" fill="#f4a6b8" />
       <rect x="22" y="6" width="3" height="2" fill="#3a2a1f" />
@@ -541,16 +784,21 @@ function DizzyTommySvg({
 
       {/* Cream Blaze + Rosy/Puffed Cheeks */}
       <rect x="18" y="9" width="3" height="5" fill="#fffaf2" />
-      <rect x="15" y="12" width="3" height="2" fill={isAngryCute ? '#fda4af' : '#fbe1c7'} />
-      <rect x="21" y="12" width="3" height="2" fill={isAngryCute ? '#fda4af' : '#fbe1c7'} />
+      <rect x="15" y="12" width="3" height="2" fill={isAngryCute ? '#fb7185' : '#fbe1c7'} />
+      <rect x="21" y="12" width="3" height="2" fill={isAngryCute ? '#fb7185' : '#fbe1c7'} />
 
-      {/* Cute Pink Tongue Blep Sticking Out! */}
-      <rect x="19" y="13" width="2" height="3" fill="#f4a6b8" />
+      {/* Cute Pink Tongue Blep (or Pouting Mouth when Angry-Cute) */}
+      <rect
+        x="19"
+        y="13"
+        width="2"
+        height={isAngryCute ? 2 : 3}
+        fill={isAngryCute ? '#e11d48' : '#f4a6b8'}
+      />
 
-      {/* Dizzy Swirl / X-Eyes (or Furrowed Cute Angry Brows on 3+ pranks!) */}
+      {/* Dizzy Swirl Eyes or Furrowed Cute Angry Brows */}
       {isAngryCute ? (
         <>
-          {/* Furrowed Cute Pouting Brows + Swirl Eyes */}
           <rect x="16" y="9" width="2" height="1" fill="#3a2a1f" />
           <rect x="17" y="10" width="1" height="2" fill="#3a2a1f" />
           <rect x="21" y="9" width="2" height="1" fill="#3a2a1f" />
@@ -586,14 +834,15 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
   const [mounted, setMounted] = useState(false);
   const [mode, setMode] = useState<CatMode>('home');
+  const [expression, setExpression] = useState<CatExpression>('happy');
   const [facingLeft, setFacingLeft] = useState(false);
   const [runFrame, setRunFrame] = useState(0);
   const [tailUp, setTailUp] = useState(false);
   const [spinTick, setSpinTick] = useState(false);
+  const [emoteAlt, setEmoteAlt] = useState(false);
   const [blinking, setBlinking] = useState(false);
   const [eyeDir, setEyeDir] = useState<-1 | 0 | 1>(0);
   const [pouncing, setPouncing] = useState(false);
-  const [hearted, setHearted] = useState(false);
   const [dizzyCount, setDizzyCount] = useState(0);
 
   const [bubbleText, setBubbleText] = useState<string>(lang === 'id' ? 'Halo!' : 'Hi!');
@@ -612,15 +861,23 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const dizzyCountRef = useRef<number>(0);
   const lastRunBubbleTimeRef = useRef<number>(-10000);
   const bubbleHideTimerRef = useRef<number>(0);
+  const exprResetTimerRef = useRef<number>(0);
   const sitSinceRef = useRef<number>(0);
   const dizzyUntilRef = useRef<number>(0);
 
-  const triggerBubble = useCallback((text: string, durationMs = 4300) => {
+  const triggerDialogue = useCallback((entry: DialogueEntry, durationMs = 4300) => {
     window.clearTimeout(bubbleHideTimerRef.current);
-    setBubbleText(text);
+    window.clearTimeout(exprResetTimerRef.current);
+    setBubbleText(entry.text);
+    setExpression(entry.expr);
     setShowBubble(true);
     bubbleHideTimerRef.current = window.setTimeout(() => {
       setShowBubble(false);
+    }, durationMs);
+    exprResetTimerRef.current = window.setTimeout(() => {
+      if (modeRef.current !== 'dizzy') {
+        setExpression('neutral');
+      }
     }, durationMs);
   }, []);
 
@@ -635,15 +892,17 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
   useEffect(() => {
     setMounted(true);
+    const initCalmTimer = window.setTimeout(() => {
+      if (modeRef.current !== 'dizzy') setExpression('neutral');
+    }, 3400);
     return () => {
+      window.clearTimeout(initCalmTimer);
       window.clearTimeout(bubbleHideTimerRef.current);
+      window.clearTimeout(exprResetTimerRef.current);
     };
   }, []);
 
-  // Context-aware spontaneous chat bubbles:
-  // - At home ('home'): ONLY cozy nest lines ("Aku Tommy...", "Belai aku...", "Nyaman banget...")
-  // - Running ('running'): ONLY cursor-walking lines ("Aku ikut jalan-jalan ya~", "Eh, kamu mau ke mana?")
-  // - Sitting ('sitting'): Friendly companion lines
+  // Context-aware spontaneous chat bubbles + matching animated sprite expressions
   useEffect(() => {
     let nextTimer = 0;
 
@@ -651,11 +910,11 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       if (modeRef.current === 'dizzy') return;
       if (modeRef.current === 'running') {
         const lines = RUNNING_LINES[langRef.current];
-        triggerBubble(lines[runIdxRef.current % lines.length], 4200);
+        triggerDialogue(lines[runIdxRef.current % lines.length], 4200);
         runIdxRef.current += 1;
       } else {
         const lines = HOME_LINES[langRef.current];
-        triggerBubble(lines[0], 4600); // "Aku Tommy, kamu siapa?"
+        triggerDialogue(lines[0], 4600);
         homeIdxRef.current = 1;
       }
     }, 4200);
@@ -667,20 +926,20 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           const m = modeRef.current;
           if (m === 'home') {
             const lines = HOME_LINES[langRef.current];
-            const line = lines[homeIdxRef.current % lines.length];
+            const entry = lines[homeIdxRef.current % lines.length];
             homeIdxRef.current += 1;
-            triggerBubble(line, 4400);
+            triggerDialogue(entry, 4400);
           } else if (m === 'running') {
             const lines = RUNNING_LINES[langRef.current];
-            const line = lines[runIdxRef.current % lines.length];
+            const entry = lines[runIdxRef.current % lines.length];
             runIdxRef.current += 1;
             lastRunBubbleTimeRef.current = performance.now();
-            triggerBubble(line, 4000);
+            triggerDialogue(entry, 4000);
           } else if (m === 'sitting') {
             const lines = SITTING_LINES[langRef.current];
-            const line = lines[sitIdxRef.current % lines.length];
+            const entry = lines[sitIdxRef.current % lines.length];
             sitIdxRef.current += 1;
-            triggerBubble(line, 4400);
+            triggerDialogue(entry, 4400);
           }
         }
         scheduleNext();
@@ -694,9 +953,9 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       window.clearTimeout(startLoopTimer);
       window.clearTimeout(nextTimer);
     };
-  }, [triggerBubble]);
+  }, [triggerDialogue]);
 
-  // Natural blinking, gentle tail sway & dizzy star orbit tick
+  // Natural blinking, gentle tail sway, pixel emote 2-frame bounce & dizzy star orbit tick
   useEffect(() => {
     let blinkTimeout = 0;
     let closeTimeout = 0;
@@ -719,11 +978,16 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       setSpinTick((prev) => !prev);
     }, 220);
 
+    const emoteTimer = window.setInterval(() => {
+      setEmoteAlt((prev) => !prev);
+    }, 340);
+
     return () => {
       window.clearTimeout(blinkTimeout);
       window.clearTimeout(closeTimeout);
       window.clearInterval(tailTimer);
       window.clearInterval(dizzyStarTimer);
+      window.clearInterval(emoteTimer);
     };
   }, []);
 
@@ -786,7 +1050,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     let lastAlign: 'left' | 'center' | 'right' = 'center';
     let lastBelow = false;
 
-    // Rolling cursor trajectory samples for the deliberate circular-spin Easter egg
     const spinSamples: { x: number; y: number; t: number }[] = [];
     let nextDizzyAllowedAt = 0;
 
@@ -808,7 +1071,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       const vx = cx - cursorX;
       const vy = cy - cursorY;
       const vLen = Math.hypot(vx, vy);
-      // Aim for the outer edge of the 108px polite comfort ring around the cursor
       const ringR = STOP_SIT_RADIUS_PX - 7;
       const rawCx = vLen > 1 ? cursorX + (vx / vLen) * ringR : cursorX - ringR;
       const rawCy = vLen > 1 ? cursorY + (vy / vLen) * ringR : cursorY + 24;
@@ -869,10 +1131,10 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
       if (nextCount <= 2) {
         const cutePool = DIZZY_CUTE_LINES[langRef.current];
-        triggerBubble(cutePool[(nextCount - 1) % cutePool.length], DIZZY_DURATION_MS + 400);
+        triggerDialogue(cutePool[(nextCount - 1) % cutePool.length], DIZZY_DURATION_MS + 400);
       } else {
         const angryPool = DIZZY_ANGRY_CUTE_LINES[langRef.current];
-        triggerBubble(angryPool[(nextCount - 3) % angryPool.length], DIZZY_DURATION_MS + 600);
+        triggerDialogue(angryPool[(nextCount - 3) % angryPool.length], DIZZY_DURATION_MS + 600);
       }
     };
 
@@ -886,7 +1148,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         return;
       }
 
-      // Re-verify cursor is still far away before standing up!
       const { cx, cy } = getCatCenter();
       if (Math.hypot(cursorX - cx, cursorY - cy) < FAR_CHASE_RADIUS_PX - 35) {
         return;
@@ -906,9 +1167,9 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       if (now - lastRunBubbleTimeRef.current > 6800) {
         lastRunBubbleTimeRef.current = now;
         const lines = RUNNING_LINES[langRef.current];
-        const line = lines[runIdxRef.current % lines.length];
+        const entry = lines[runIdxRef.current % lines.length];
         runIdxRef.current += 1;
-        triggerBubble(line, 3800);
+        triggerDialogue(entry, 3800);
       }
     };
 
@@ -971,7 +1232,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
             const directionalConsistency =
               totalAbsTurn > 0 ? Math.abs(netSignedTurn) / totalAbsTurn : 0;
 
-            // Must be >= 2.8 full same-direction circles (~5.6π rad), >=950px path, and smooth circular consistency
             if (
               totalDist >= 950 &&
               directionalConsistency >= 0.72 &&
@@ -994,7 +1254,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           chaseScheduledTimer = 0;
         }
       } else if (currentMode === 'sitting' || currentMode === 'returning') {
-        // Stay calmly seated when cursor is close; only follow when cursor moves far away (>= 245px)
         if (distToCursor >= FAR_CHASE_RADIUS_PX) {
           scheduleChase(CHASE_DELAY_MS);
         } else if (chaseScheduledTimer) {
@@ -1052,6 +1311,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       } else if (currentMode === 'dizzy') {
         if (now >= dizzyUntilRef.current) {
           sitSinceRef.current = now;
+          setExpression('neutral');
           setModeSync('sitting');
         }
       } else if (currentMode === 'running') {
@@ -1066,7 +1326,6 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           const dy = ty - posY;
           const distToTarget = Math.hypot(dx, dy);
 
-          // Stop and sit immediately once within 115px of the cursor so Tommy never blocks content!
           if (distToCursor <= STOP_SIT_RADIUS_PX || distToTarget < 5) {
             velX = 0;
             velY = 0;
@@ -1103,7 +1362,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         }
       } else if (currentMode === 'sitting') {
         if (now - sitSinceRef.current >= SIT_RETURN_IDLE_MS) {
-          triggerBubble(RETURN_LINE[langRef.current], 3200);
+          triggerDialogue(RETURN_LINE[langRef.current], 3200);
           setModeSync('returning');
         }
       } else if (currentMode === 'returning') {
@@ -1128,8 +1387,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           setBubbleBelow(false);
           homeCat.style.transform = `translate3d(${home.offsetX}px, 0px, 0)`;
           setModeSync('home');
-          // Ensure no running walk-along bubble stays visible once Tommy is tucked in his nest
           setShowBubble(false);
+          setExpression('neutral');
         } else {
           const maxSpeed = 225;
           const desiredSpeed = dist < 48 ? Math.max(45, (dist / 48) * maxSpeed) : maxSpeed;
@@ -1175,20 +1434,17 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', onResize);
     };
-  }, [triggerBubble]);
+  }, [triggerDialogue]);
 
   const handlePetTommy = () => {
     triggerHapticAndSound('tap');
     sitSinceRef.current = performance.now();
-    // Petting Tommy also calms him down if he was pouting!
     const lines = PET_LINES[lang];
-    const line = lines[petIdxRef.current % lines.length];
+    const entry = lines[petIdxRef.current % lines.length];
     petIdxRef.current += 1;
-    triggerBubble(line, 4200);
+    triggerDialogue(entry, 4200);
     setPouncing(true);
-    setHearted(true);
     window.setTimeout(() => setPouncing(false), 280);
-    window.setTimeout(() => setHearted(false), 900);
   };
 
   const bubbleAlignClass =
@@ -1222,19 +1478,19 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           onMouseEnter={() => {
             if (!showBubble && mode === 'home') {
               const lines = HOME_LINES[lang];
-              triggerBubble(lines[homeIdxRef.current % lines.length], 4000);
+              triggerDialogue(lines[homeIdxRef.current % lines.length], 4000);
               homeIdxRef.current += 1;
             }
           }}
           aria-label={
-            lang === 'id' ? 'Tommy — kucing peliharaan interaktif' : 'Tommy — interactive cat pet'
+            lang === 'id' ? 'Tommy, kucing peliharaan interaktif' : 'Tommy, interactive cat pet'
           }
           className={`group absolute bottom-[1px] left-0 p-0 border-0 bg-transparent focus:outline-none will-change-transform transition-opacity duration-150 ${
             mode === 'home' ? 'opacity-100 cursor-pointer' : 'opacity-0 pointer-events-none'
           }`}
           style={{ width: 36, height: 22 }}
         >
-          {/* Speech Bubble while at Home */}
+          {/* Speech Bubble while at Home (Pure Text, Zero Emojis) */}
           <span
             aria-hidden="true"
             className={`pointer-events-none absolute -top-[27px] left-[-4px] sm:left-1/2 sm:-translate-x-1/2 whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white dark:bg-neutral-900 border border-[#b8b2ac] dark:border-neutral-600 text-[9.5px] font-mono font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-all duration-200 z-30 ${
@@ -1247,16 +1503,17 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
             <span className="absolute -bottom-[4px] left-[18px] sm:left-1/2 sm:-translate-x-1/2 w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b border-[#b8b2ac] dark:border-neutral-600 rotate-45" />
           </span>
 
-          {hearted && mode === 'home' && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 text-[10px] text-rose-500 animate-bounce"
-            >
-              ♥
-            </span>
+          {mode === 'home' && (
+            <PixelEmoteOverlay expression={expression} emoteAlt={emoteAlt} compact />
           )}
 
-          <PeekingTommySvg blinking={blinking} eyeDir={eyeDir} pouncing={pouncing} />
+          <PeekingTommySvg
+            blinking={blinking}
+            eyeDir={eyeDir}
+            pouncing={pouncing}
+            expression={expression}
+            emoteAlt={emoteAlt}
+          />
         </button>
       </div>
 
@@ -1266,6 +1523,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           <div
             ref={roamWrapRef}
             data-tommy-state={mode}
+            data-tommy-expression={expression}
             data-tommy-dizzy-count={dizzyCount}
             className={`fixed top-0 left-0 z-[45] select-none will-change-transform ${
               mode === 'home' ? 'opacity-0 pointer-events-none invisible' : 'opacity-100 visible'
@@ -1274,7 +1532,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
             }`}
             style={{ width: 52, height: 40 }}
           >
-            {/* Spontaneous / Pet / Dizzy / Cute-Angry Speech Bubble */}
+            {/* Spontaneous / Pet / Dizzy / Cute-Angry Speech Bubble (Pure Text, Zero Emojis) */}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute ${
@@ -1301,15 +1559,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
               )}
             </div>
 
-            {/* Floating Heart on Pet */}
-            {hearted && mode !== 'home' && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-3.5 left-1/2 -translate-x-1/2 text-[11px] text-rose-500 animate-bounce"
-              >
-                ♥
-              </span>
-            )}
+            {mode !== 'home' && <PixelEmoteOverlay expression={expression} emoteAlt={emoteAlt} />}
 
             {mode === 'dizzy' ? (
               <button
@@ -1333,11 +1583,17 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
                   eyeDir={eyeDir}
                   tailUp={tailUp}
                   pouncing={pouncing}
+                  expression={expression}
+                  emoteAlt={emoteAlt}
                 />
               </button>
             ) : (
               <div aria-hidden="true" className="pointer-events-none">
-                <RunningTommySvg frame={runFrame} facingLeft={facingLeft} />
+                <RunningTommySvg
+                  frame={runFrame}
+                  facingLeft={facingLeft}
+                  expression={expression}
+                />
               </div>
             )}
           </div>,

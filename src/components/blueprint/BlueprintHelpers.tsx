@@ -492,16 +492,7 @@ function BpTag({
 }
 
 export function PointText({ text }: { text: string }) {
-  const idx = text.indexOf(': ');
-  if (idx <= 0 || idx > 64) return <>{text}</>;
-  return (
-    <>
-      <strong className="font-semibold text-neutral-900 dark:text-neutral-100">
-        {text.slice(0, idx)}
-      </strong>
-      {text.slice(idx)}
-    </>
-  );
+  return <>{text}</>;
 }
 
 /* ==========================================================================
