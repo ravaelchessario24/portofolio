@@ -7,11 +7,11 @@
         "id": "S.Kom",
         "en": "S.Kom"
       },
-      "image": "/memories/sidang-skom.webp",
+      "image": "/memories/sidang-s.kom.webp",
       "audio": "/memories/audio/sidang-skom.mp3",
       "song": {
-        "title": "Hati-Hati di Jalan",
-        "artist": "Tulus"
+        "title": "STORM II",
+        "artist": "GENER8ION & Yung Lean"
       },
       "layout": {
         "fx": 0.115,
@@ -40,8 +40,8 @@
       "image": "/memories/wisuda.webp",
       "audio": "/memories/audio/wisuda.mp3",
       "song": {
-        "title": "Diri",
-        "artist": "Tulus"
+        "title": "Best Friend",
+        "artist": "Rex Orange County"
       },
       "layout": {
         "fx": 0.24,
@@ -64,14 +64,14 @@
     {
       "id": "commute",
       "caption": {
-        "id": "haha",
-        "en": "haha"
+        "id": "bandara",
+        "en": "airport"
       },
       "image": "/memories/commute.webp",
       "audio": "/memories/audio/commute.mp3",
       "song": {
-        "title": "33x",
-        "artist": "Perunggu"
+        "title": "DAISIES",
+        "artist": "Justin Bieber"
       },
       "layout": {
         "fx": 0.39,
@@ -100,8 +100,8 @@
       "image": "/memories/meditasi.webp",
       "audio": "/memories/audio/meditasi.mp3",
       "song": {
-        "title": "Rehat",
-        "artist": "Kunto Aji"
+        "title": "iqro'",
+        "artist": "Raim Laode"
       },
       "layout": {
         "fx": 0.555,
@@ -130,8 +130,8 @@
       "image": "/memories/kkn-desa.webp",
       "audio": "/memories/audio/kkn-desa.mp3",
       "song": {
-        "title": "Secukupnya",
-        "artist": "Hindia"
+        "title": "Hannah Montana",
+        "artist": "Rex Orange County"
       },
       "layout": {
         "fx": 0.835,
@@ -160,8 +160,8 @@
       "image": "/memories/keluarga.webp",
       "audio": "/memories/audio/keluarga.mp3",
       "song": {
-        "title": "Komang",
-        "artist": "Raim Laode"
+        "title": "honeybee",
+        "artist": "Olivia Rodrigo"
       },
       "layout": {
         "fx": 0.86,
@@ -190,7 +190,7 @@
       "image": "/memories/court-day.webp",
       "audio": "/memories/audio/court-day.mp3",
       "song": {
-        "title": "DtMF",
+        "title": "NUEVAYoL",
         "artist": "Bad Bunny"
       },
       "layout": {
@@ -220,8 +220,8 @@
       "image": "/memories/langit-siang.webp",
       "audio": "/memories/audio/langit-siang.mp3",
       "song": {
-        "title": "Best Friend",
-        "artist": "Rex Orange County"
+        "title": "oh yeah?",
+        "artist": "Steve Lacy"
       },
       "layout": {
         "fx": 0.195,
@@ -250,8 +250,8 @@
       "image": "/memories/kawan-kampus.webp",
       "audio": "/memories/audio/kawan-kampus.mp3",
       "song": {
-        "title": "Nina",
-        "artist": ".Feast"
+        "title": "Earrings",
+        "artist": "Malcolm Todd"
       },
       "layout": {
         "fx": 0.385,
@@ -280,8 +280,8 @@
       "image": "/memories/satu-angkatan.webp",
       "audio": "/memories/audio/satu-angkatan.mp3",
       "song": {
-        "title": "Masih Disana",
-        "artist": "Hindia"
+        "title": "Tujuh Belas",
+        "artist": "Tulus"
       },
       "layout": {
         "fx": 0.755,
