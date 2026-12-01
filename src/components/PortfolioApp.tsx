@@ -1326,11 +1326,11 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 {/* 2. Interactive 3D Bookshelf (Middle — Between Movies and Music) */}
                 <Bookshelf3D lang={lang} withBase={withBase} />
 
-                {/* 3. Favorite Music + Playable Spotify Embed (Bottom) */}
+                {/* 3. Music + Playable Spotify Embed (Bottom) */}
                 <div className="mt-7">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                      {lang === 'id' ? 'Musik Favorit' : 'Favorite Music'}
+                      {lang === 'id' ? 'Musik' : 'Music'}
                     </h3>
                   </div>
 

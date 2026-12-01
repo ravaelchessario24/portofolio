@@ -4,25 +4,28 @@ interface WebkitWindow extends Window {
   webkitAudioContext?: typeof AudioContext;
 }
 
-interface MediaTrackEntry {
-  el: HTMLAudioElement;
-  source: MediaElementAudioSourceNode;
-  gain: GainNode;
-  failed: boolean;
-}
+// 1-sample silent PCM WAV used once inside a user gesture to unlock mobile <audio> playback
+const SILENT_WAV_URI =
+  'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+const TARGET_VOLUME = 0.78;
+const ATTACK_RAMP_MS = 75;
 
 export class MemoriesAudioEngine {
+  // Single dedicated native HTMLAudioElement (prevents mobile WebAudio ring-buffer residue & overlap)
+  private player: HTMLAudioElement | null = null;
+  private unlocked = false;
+  private activeMemory: MemoryItem | null = null;
+  private playGen = 0;
+  private rampRaf = 0;
+  private warmedUrls = new Set<string>();
+  private failedIds = new Set<string>();
+
+  // Optional WebAudio context used strictly for procedural lo-fi synth fallback
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private analyser: AnalyserNode | null = null;
   private freqData: Uint8Array<ArrayBuffer> | null = null;
-
-  // HTMLAudioElement pipeline (per memory ID)
-  private tracks = new Map<string, MediaTrackEntry>();
-  private activeMedia: MediaTrackEntry | null = null;
-  private activeFadeTimer: number | null = null;
-
-  // Procedural lo-fi synth fallback state
   private synthBus: GainNode | null = null;
   private synthTimer: number | null = null;
   private synthMood: MemoryMood | null = null;
@@ -37,7 +40,143 @@ export class MemoriesAudioEngine {
     this.withBase = withBase;
   }
 
+  private resolveAudioUrl(audioPath: string): string {
+    return this.withBase(audioPath.replace(/^\//, ''));
+  }
+
+  private ensurePlayer(): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    if (this.player) return this.player;
+
+    const el = new Audio();
+    el.loop = true;
+    el.preload = 'auto';
+    el.muted = true;
+    el.volume = 0;
+    el.setAttribute('playsinline', '');
+    el.setAttribute('webkit-playsinline', '');
+
+    el.addEventListener('playing', () => {
+      if (!this.activeMemory || this.paused) {
+        el.muted = true;
+        el.pause();
+        return;
+      }
+      el.muted = false;
+      this.rampVolumeToTarget();
+    });
+
+    el.addEventListener('error', () => {
+      // Ignore synthetic error fired when clearing src via removeAttribute('src')
+      if (!this.activeMemory || !el.getAttribute('src')) return;
+      const failedMem = this.activeMemory;
+      this.failedIds.add(failedMem.id);
+      this.hardResetPlayer();
+      this.initSynthContext();
+      this.startSynth(failedMem.mood);
+    });
+
+    this.player = el;
+    return el;
+  }
+
+  private cancelRamp(): void {
+    if (this.rampRaf) {
+      window.cancelAnimationFrame(this.rampRaf);
+      this.rampRaf = 0;
+    }
+  }
+
+  private rampVolumeToTarget(): void {
+    const el = this.player;
+    if (!el) return;
+    this.cancelRamp();
+    const start = performance.now();
+    const startVol = 0.22;
+    try {
+      el.volume = startVol;
+    } catch {}
+
+    const step = (now: number) => {
+      if (!this.player || this.paused || !this.activeMemory) {
+        this.rampRaf = 0;
+        return;
+      }
+      const t = Math.min(1, (now - start) / ATTACK_RAMP_MS);
+      try {
+        this.player.volume = startVol + (TARGET_VOLUME - startVol) * t;
+      } catch {}
+      if (t < 1) {
+        this.rampRaf = window.requestAnimationFrame(step);
+      } else {
+        this.rampRaf = 0;
+      }
+    };
+    this.rampRaf = window.requestAnimationFrame(step);
+  }
+
+  // Completely halts playback and optionally flushes src so mobile decoder buffer keeps zero leftover tail
+  private hardResetPlayer(clearSrc = true): void {
+    this.cancelRamp();
+    const el = this.player;
+    if (!el) return;
+    el.muted = true;
+    try {
+      el.volume = 0;
+    } catch {}
+    el.pause();
+    try {
+      el.currentTime = 0;
+    } catch {}
+    if (clearSrc && el.hasAttribute('src')) {
+      el.removeAttribute('src');
+      el.load();
+    }
+  }
+
+  // Call synchronously inside a user tap/click (e.g., opening Memories folder) to bless mobile <audio>
   public init(): void {
+    if (typeof window === 'undefined') return;
+    const el = this.ensurePlayer();
+    if (!el || this.unlocked) return;
+
+    this.unlocked = true;
+    // Only prime with silent WAV if nothing is currently playing
+    if (!this.activeMemory) {
+      el.muted = true;
+      el.src = SILENT_WAV_URI;
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          if (!this.activeMemory) {
+            el.pause();
+            el.removeAttribute('src');
+            el.load();
+          }
+        }).catch(() => {
+          this.unlocked = false;
+        });
+      }
+    }
+  }
+
+  // Speculatively pre-warms a card's MP3 in browser HTTP cache on hover/pointerdown before drop
+  public warmHint(memory: MemoryItem): void {
+    if (typeof document === 'undefined' || !memory.audio || memory.synthOnly) return;
+    const url = this.resolveAudioUrl(memory.audio);
+    if (this.warmedUrls.has(url)) return;
+    this.warmedUrls.add(url);
+
+    try {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'audio';
+      link.href = url;
+      document.head.appendChild(link);
+    } catch {}
+  }
+
+  private initSynthContext(): void {
     if (typeof window === 'undefined') return;
     if (this.ctx) {
       if (this.ctx.state === 'suspended') {
@@ -62,7 +201,6 @@ export class MemoriesAudioEngine {
     comp.connect(analyser);
     analyser.connect(ctx.destination);
 
-    // Pre-build 50ms white noise buffer for brushed lo-fi hi-hat
     const bufLen = Math.max(1, Math.floor(ctx.sampleRate * 0.05));
     const nBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
     const ch = nBuf.getChannelData(0);
@@ -189,11 +327,11 @@ export class MemoriesAudioEngine {
     if (!this.ctx || !this.master) return;
     this.synthMood = mood;
     this.synthStep = 0;
-    this.synthNextTime = this.ctx.currentTime + 0.08;
+    this.synthNextTime = this.ctx.currentTime + 0.04;
 
     const bus = this.ctx.createGain();
     bus.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    bus.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 0.8);
+    bus.gain.linearRampToValueAtTime(1, this.ctx.currentTime + 0.18);
     bus.connect(this.master);
     this.synthBus = bus;
 
@@ -219,122 +357,102 @@ export class MemoriesAudioEngine {
         try {
           oldBus.disconnect();
         } catch {}
-      }, Math.ceil((fadeSec + 0.15) * 1000));
+      }, Math.ceil((fadeSec + 0.08) * 1000));
     }
-  }
-
-  private fadeOutActiveMedia(fadeSec: number): void {
-    if (this.activeFadeTimer !== null) {
-      window.clearTimeout(this.activeFadeTimer);
-      this.activeFadeTimer = null;
-    }
-    if (!this.activeMedia || !this.ctx) return;
-
-    const prev = this.activeMedia;
-    this.activeMedia = null;
-    const now = this.ctx.currentTime;
-    prev.gain.gain.cancelScheduledValues(now);
-    prev.gain.gain.setValueAtTime(Math.max(0.0001, prev.gain.gain.value), now);
-    prev.gain.gain.linearRampToValueAtTime(0.0001, now + fadeSec);
-    this.activeFadeTimer = window.setTimeout(() => {
-      prev.el.pause();
-      prev.el.currentTime = 0;
-    }, Math.ceil((fadeSec + 0.05) * 1000));
   }
 
   public play(memory: MemoryItem): void {
-    this.init();
-    if (!this.ctx || !this.master) return;
-    if (this.ctx.state === 'suspended') {
-      void this.ctx.resume();
-    }
-
-    // Fade out any currently playing audio over 0.5s
-    this.fadeOutSynth(0.5);
-    this.fadeOutActiveMedia(0.5);
+    const gen = ++this.playGen;
     this.paused = false;
+    this.fadeOutSynth(0.12);
+    this.hardResetPlayer(false);
+    this.activeMemory = memory;
 
-    // Use local MP3 via HTMLAudioElement + MediaElementAudioSourceNode if configured,
-    // with automatic procedural lo-fi synth fallback if missing/unavailable.
-    if (memory.audio && !memory.synthOnly) {
-      let entry = this.tracks.get(memory.id);
-      if (!entry) {
-        const el = new Audio();
-        el.src = this.withBase(memory.audio.replace(/^\//, ''));
-        el.loop = true;
-        el.preload = 'auto';
-        const source = this.ctx.createMediaElementSource(el);
-        const gain = this.ctx.createGain();
-        gain.gain.value = 0.0001;
-        source.connect(gain);
-        gain.connect(this.master);
-        entry = { el, source, gain, failed: false };
-        el.addEventListener('error', () => {
-          if (entry) entry.failed = true;
-          if (this.activeMedia === entry) {
-            this.activeMedia = null;
-            this.startSynth(memory.mood);
-          }
-        });
-        this.tracks.set(memory.id, entry);
-      }
+    if (memory.audio && !memory.synthOnly && !this.failedIds.has(memory.id)) {
+      const el = this.ensurePlayer();
+      if (el) {
+        const url = this.resolveAudioUrl(memory.audio);
+        el.muted = true;
+        try {
+          el.volume = 0;
+        } catch {}
+        el.src = url;
+        el.load();
 
-      if (!entry.failed) {
-        const now = this.ctx.currentTime;
-        entry.gain.gain.cancelScheduledValues(now);
-        entry.gain.gain.setValueAtTime(0.0001, now);
-        entry.gain.gain.linearRampToValueAtTime(1, now + 0.8);
-        entry.el.currentTime = 0;
-        this.activeMedia = entry;
-        entry.el.play().catch(() => {
-          if (entry) entry.failed = true;
-          if (this.activeMedia === entry) {
-            this.activeMedia = null;
-            this.startSynth(memory.mood);
-          }
-        });
+        const playPromise = el.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              // Stale play resolved after user already switched cards or closed the board
+              if (gen !== this.playGen || this.paused) {
+                if (gen !== this.playGen) return;
+                el.muted = true;
+                el.pause();
+                return;
+              }
+              this.unlocked = true;
+              el.muted = false;
+              this.rampVolumeToTarget();
+            })
+            .catch(() => {
+              if (gen !== this.playGen) return;
+              // AbortError happens naturally when switching tracks fast; only fallback on real load failure
+              if (el.error) {
+                this.failedIds.add(memory.id);
+                this.hardResetPlayer();
+                this.initSynthContext();
+                this.startSynth(memory.mood);
+              }
+            });
+        }
         return;
       }
     }
 
+    this.initSynthContext();
     this.startSynth(memory.mood);
   }
 
   public stop(quick = false): void {
-    const dur = quick ? 0.35 : 0.5;
-    this.fadeOutSynth(dur);
-    this.fadeOutActiveMedia(dur);
+    this.playGen += 1;
+    this.activeMemory = null;
     this.paused = false;
+    this.fadeOutSynth(quick ? 0.1 : 0.2);
+    this.hardResetPlayer();
   }
 
   public toggle(): boolean {
-    if (!this.ctx) return false;
-    if (!this.synthBus && !this.activeMedia) return false;
-
+    if (!this.activeMemory && !this.synthBus) return false;
     this.paused = !this.paused;
-    const now = this.ctx.currentTime;
 
-    if (this.synthBus) {
+    if (this.synthBus && this.ctx) {
+      const now = this.ctx.currentTime;
       this.synthBus.gain.cancelScheduledValues(now);
       this.synthBus.gain.setValueAtTime(this.synthBus.gain.value, now);
-      this.synthBus.gain.linearRampToValueAtTime(this.paused ? 0.0001 : 1, now + 0.3);
+      this.synthBus.gain.linearRampToValueAtTime(this.paused ? 0.0001 : 1, now + 0.16);
       if (!this.paused) {
-        this.synthNextTime = now + 0.05;
+        this.synthNextTime = now + 0.04;
       }
     }
 
-    if (this.activeMedia) {
-      const m = this.activeMedia;
-      m.gain.gain.cancelScheduledValues(now);
-      m.gain.gain.setValueAtTime(m.gain.gain.value, now);
+    const el = this.player;
+    if (el && this.activeMemory && el.getAttribute('src')) {
       if (this.paused) {
-        m.gain.gain.linearRampToValueAtTime(0.0001, now + 0.25);
-        window.setTimeout(() => {
-          if (this.paused && this.activeMedia === m) m.el.pause();
-        }, 260);
+        this.cancelRamp();
+        el.muted = true;
+        el.pause();
       } else {
-        void m.el.play().catch(() => {});
-        m.gain.gain.linearRampToValueAtTime(1, now + 0.3);
+        const gen = this.playGen;
+        el.muted = false;
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (gen === this.playGen && !this.paused) {
+              el.muted = false;
+              this.rampVolumeToTarget();
+            }
+          }).catch(() => {});
+        }
       }
     }
 
@@ -345,9 +463,32 @@ export class MemoriesAudioEngine {
     return this.paused;
   }
 
+  private mediaBeatSample(): { level: number; bins: [number, number, number, number] } | null {
+    const el = this.player;
+    if (!el || !this.activeMemory || this.paused || el.paused || el.ended) return null;
+
+    const t = el.currentTime || performance.now() / 1000;
+    const bpm = this.activeMemory.mood?.bpm || 82;
+    const beat = (t * bpm) / 60;
+    const phase = beat % 1;
+    const kickEnv = Math.pow(1 - phase, 2.4);
+    const groove = 0.5 + 0.5 * Math.sin(beat * Math.PI * 2);
+
+    const b0 = Math.min(1, 0.26 + kickEnv * 0.68);
+    const b1 = Math.min(1, 0.22 + (0.5 + 0.5 * Math.sin(beat * 4.1 + 0.7)) * 0.58 + kickEnv * 0.18);
+    const b2 = Math.min(1, 0.18 + (0.5 + 0.5 * Math.sin(beat * 6.3 + 1.9)) * 0.56 + groove * 0.14);
+    const b3 = Math.min(1, 0.14 + (0.5 + 0.5 * Math.sin(beat * 8.7 + 3.1)) * 0.52);
+    const level = Math.min(1, 0.24 + kickEnv * 0.44 + groove * 0.12);
+
+    return { level, bins: [b0, b1, b2, b3] };
+  }
+
   public level(): number {
-    if (!this.analyser || !this.freqData || this.paused) return 0;
-    if (!this.synthBus && !this.activeMedia) return 0;
+    if (this.paused) return 0;
+    const media = this.mediaBeatSample();
+    if (media) return media.level;
+
+    if (!this.analyser || !this.freqData || !this.synthBus) return 0;
     this.analyser.getByteFrequencyData(this.freqData);
     let sum = 0;
     for (let i = 1; i < 12; i++) {
@@ -357,8 +498,11 @@ export class MemoriesAudioEngine {
   }
 
   public bins(): [number, number, number, number] {
-    if (!this.analyser || !this.freqData || this.paused) return [0, 0, 0, 0];
-    if (!this.synthBus && !this.activeMedia) return [0, 0, 0, 0];
+    if (this.paused) return [0, 0, 0, 0];
+    const media = this.mediaBeatSample();
+    if (media) return media.bins;
+
+    if (!this.analyser || !this.freqData || !this.synthBus) return [0, 0, 0, 0];
     return [
       this.freqData[3] / 255,
       this.freqData[8] / 255,
@@ -369,19 +513,8 @@ export class MemoriesAudioEngine {
 
   public destroy(): void {
     this.stop(true);
-    if (this.activeFadeTimer !== null) {
-      window.clearTimeout(this.activeFadeTimer);
-      this.activeFadeTimer = null;
-    }
-    this.tracks.forEach((t) => {
-      t.el.pause();
-      t.el.removeAttribute('src');
-      try {
-        t.source.disconnect();
-        t.gain.disconnect();
-      } catch {}
-    });
-    this.tracks.clear();
+    this.player = null;
+    this.unlocked = false;
     if (this.ctx) {
       void this.ctx.close().catch(() => {});
       this.ctx = null;

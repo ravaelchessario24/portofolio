@@ -791,6 +791,11 @@ export const nowPlaying = rawMusic.nowPlaying as {
   title: string;
   artist: string;
 };
+export const aboutNowPlaying = rawMusic.aboutNowPlaying as {
+  trackId: string;
+  title: string;
+  artist: string;
+};
 export const albums = (
   rawMusic.albums as {
     id: string;
