@@ -98,9 +98,17 @@ export function triggerHapticAndSound(variant: SoundVariant = 'tap'): void {
   // 1. Tactile Haptic on direct interactions (skip on passive hover/grass movement)
   if (variant !== 'hover' && variant !== 'grass') {
     try {
+      const navWithActivation = navigator as Navigator & {
+        userActivation?: { hasBeenActive?: boolean };
+      };
+      const hasGesture = navWithActivation.userActivation
+        ? Boolean(navWithActivation.userActivation.hasBeenActive)
+        : true;
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        navigator.vibrate(variant === 'copy' || variant === 'switch' ? 12 : 8);
-      } else {
+        if (hasGesture) {
+          navigator.vibrate(variant === 'copy' || variant === 'switch' ? 12 : 8);
+        }
+      } else if (hasGesture) {
         const sw = ensureIosSwitch();
         sw?.click();
       }

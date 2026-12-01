@@ -8,7 +8,7 @@ interface ProfileCatPetProps {
   lang: Lang;
 }
 
-type CatMode = 'home' | 'running' | 'sitting' | 'returning' | 'dizzy' | 'supersaiyan';
+type CatMode = 'home' | 'running' | 'sitting' | 'returning' | 'dizzy' | 'supersaiyan' | 'stealing';
 type CatExpression =
   | 'neutral'
   | 'happy'
@@ -19,7 +19,8 @@ type CatExpression =
   | 'excited'
   | 'dizzy'
   | 'angry'
-  | 'supersaiyan';
+  | 'supersaiyan'
+  | 'stealing';
 
 interface DialogueEntry {
   text: string;
@@ -156,6 +157,25 @@ const SUPERSAIYAN_COOLDOWN_LINE: Record<Lang, DialogueEntry> = {
   en: { text: 'Phew... going Super Saiyan is tiring', expr: 'sleepy' },
 };
 
+// Spin 5+ (KASIH PAHAM!): Tommy steals & hides their real cursor and runs off with it in his mouth!
+const STEAL_LINES: Record<Lang, DialogueEntry[]> = {
+  id: [
+    { text: 'Kursor kamu aku sita dulu! Biar jera!', expr: 'stealing' },
+    { text: 'Cari kursornya? Nih lagi aku gigit, wlee!', expr: 'stealing' },
+    { text: 'Masih jahil juga? Kursornya aku tahan ya!', expr: 'stealing' },
+  ],
+  en: [
+    { text: 'Your cursor is confiscated! Learn your lesson!', expr: 'stealing' },
+    { text: "Looking for your cursor? It's in my mouth!", expr: 'stealing' },
+    { text: 'Still teasing me? Holding your cursor hostage!', expr: 'stealing' },
+  ],
+};
+
+const STEAL_RETURN_LINE: Record<Lang, DialogueEntry> = {
+  id: { text: 'Nih aku balikin... jangan jahil lagi ya', expr: 'mischievous' },
+  en: { text: 'Here, take it back... behave next time', expr: 'mischievous' },
+};
+
 const RETURN_LINE: Record<Lang, DialogueEntry> = {
   id: { text: 'Aku balik ke sarangku dulu ya', expr: 'sleepy' },
   en: { text: 'Heading back to my nest now', expr: 'sleepy' },
@@ -167,7 +187,8 @@ const CHASE_DELAY_MS = 600; // Polite pause before following a far-away cursor
 const SIT_RETURN_IDLE_MS = 10_000; // Return home after > 10 seconds of sitting
 const DIZZY_DURATION_MS = 3300; // Sprawled dizzy / pouting recovery duration
 const SUPERSAIYAN_DURATION_MS = 5200; // Peak Super Saiyan transformation duration
-const SPIN_COOLDOWN_AFTER_RECOVERY_MS = 1100; // Short pause after recovery so teasing smoothly escalates to Super Saiyan
+const STEAL_DURATION_MS = 5500; // Cursor confiscation duration (always auto-restores cleanly!)
+const SPIN_COOLDOWN_AFTER_RECOVERY_MS = 1100; // Short pause after recovery so teasing smoothly escalates
 const STOP_SIT_RADIUS_PX = 115; // Stop & sit once within 115px so Tommy never blocks content under cursor
 const FAR_CHASE_RADIUS_PX = 245; // Stay calmly seated while cursor is nearby; only follow when >= 245px away
 
@@ -187,7 +208,8 @@ function PixelEmoteOverlay({
     expression === 'neutral' ||
     expression === 'dizzy' ||
     expression === 'angry' ||
-    expression === 'supersaiyan'
+    expression === 'supersaiyan' ||
+    expression === 'stealing'
   ) {
     return null;
   }
@@ -1018,6 +1040,161 @@ function SuperSaiyanTommySvg({ auraFrame }: { auraFrame: boolean }) {
   );
 }
 
+// KASIH PAHAM EASTER EGG: Tommy running/prancing away WITH the user's stolen pixel mouse cursor in his mouth!
+function StealingTommySvg({
+  frame,
+  facingLeft,
+}: {
+  frame: number;
+  facingLeft: boolean;
+}) {
+  const stride = frame % 4;
+  const bounceY = stride === 0 || stride === 2 ? -2.5 : 0;
+
+  return (
+    <svg
+      viewBox="0 0 30 19"
+      width="60"
+      height="38"
+      shapeRendering="crispEdges"
+      className="block overflow-visible"
+      style={{
+        transform: `${facingLeft ? 'scaleX(-1)' : 'scaleX(1)'} translateY(${bounceY}px)`,
+      }}
+    >
+      {/* Ground Soft Shadow */}
+      <rect x="5" y="18" width="15" height="1" fill="rgba(0,0,0,0.18)" />
+
+      {/* Speedy Cartoon Dust Puffs Behind Paws */}
+      {(stride === 0 || stride === 2) && (
+        <>
+          <rect x="0" y="14" width="3" height="1" fill="rgba(160,160,160,0.55)" />
+          <rect x="1" y="15" width="2" height="1" fill="rgba(160,160,160,0.38)" />
+          <rect x="0" y="12" width="1" height="1" fill="rgba(160,160,160,0.4)" />
+        </>
+      )}
+
+      {/* High Cocky Wagging Tail */}
+      {stride === 0 || stride === 3 ? (
+        <>
+          <rect x="1" y="3" width="2" height="2" fill="#3a2a1f" />
+          <rect x="2" y="4" width="2" height="3" fill="#f2a65a" />
+          <rect x="3" y="7" width="2" height="2" fill="#d98334" />
+          <rect x="4" y="8" width="2" height="2" fill="#f2a65a" />
+          <rect x="1" y="5" width="1" height="2" fill="#3a2a1f" />
+          <rect x="4" y="4" width="1" height="3" fill="#3a2a1f" />
+        </>
+      ) : (
+        <>
+          <rect x="0" y="5" width="2" height="2" fill="#3a2a1f" />
+          <rect x="1" y="6" width="2" height="2" fill="#f2a65a" />
+          <rect x="2" y="8" width="2" height="2" fill="#d98334" />
+          <rect x="4" y="9" width="2" height="2" fill="#f2a65a" />
+          <rect x="3" y="6" width="2" height="1" fill="#3a2a1f" />
+        </>
+      )}
+
+      {/* Torso Outline & Ginger Coat */}
+      <rect x="6" y="7" width="9" height="1" fill="#3a2a1f" />
+      <rect x="5" y="8" width="1" height="5" fill="#3a2a1f" />
+      <rect x="6" y="8" width="9" height="4" fill="#f2a65a" />
+      <rect x="8" y="8" width="2" height="3" fill="#d98334" />
+      <rect x="11" y="8" width="2" height="3" fill="#d98334" />
+      <rect x="7" y="12" width="9" height="2" fill="#fffaf2" />
+      <rect x="6" y="13" width="9" height="1" fill="#3a2a1f" />
+
+      {/* Head with Proud Mischievous Squinting Eyes */}
+      <rect x="14" y="1" width="2" height="2" fill="#3a2a1f" />
+      <rect x="15" y="2" width="1" height="2" fill="#f4a6b8" />
+      <rect x="19" y="1" width="2" height="2" fill="#3a2a1f" />
+      <rect x="19" y="2" width="1" height="2" fill="#f4a6b8" />
+
+      <rect x="14" y="3" width="7" height="1" fill="#3a2a1f" />
+      <rect x="13" y="4" width="1" height="6" fill="#3a2a1f" />
+      <rect x="14" y="4" width="7" height="6" fill="#f2a65a" />
+      <rect x="21" y="4" width="1" height="6" fill="#3a2a1f" />
+
+      <rect x="16" y="4" width="2" height="2" fill="#d98334" />
+      <rect x="18" y="5" width="2" height="5" fill="#fffaf2" />
+
+      {/* Cheeky Smug Squinting Eyes (^ ^) + Rosy Cheek */}
+      <rect x="16" y="6" width="2" height="1" fill="#3a2a1f" />
+      <rect x="15" y="7" width="1" height="1" fill="#3a2a1f" />
+      <rect x="20" y="6" width="1" height="1" fill="#3a2a1f" />
+      <rect x="15" y="8" width="3" height="2" fill="#fda4af" />
+      <rect x="21" y="7" width="1" height="1" fill="#f4a6b8" />
+      <rect x="14" y="10" width="7" height="1" fill="#3a2a1f" />
+
+      {/* STOLEN PIXEL MOUSE CURSOR ARROW CLENCHED IN TOMMY'S MOUTH! */}
+      <g>
+        {/* Black Outer Pointer Outline */}
+        <rect x="21" y="5" width="1" height="10" fill="#111111" />
+        <rect x="22" y="6" width="1" height="1" fill="#111111" />
+        <rect x="23" y="7" width="1" height="1" fill="#111111" />
+        <rect x="24" y="8" width="1" height="1" fill="#111111" />
+        <rect x="25" y="9" width="1" height="1" fill="#111111" />
+        <rect x="26" y="10" width="1" height="1" fill="#111111" />
+        <rect x="27" y="11" width="1" height="2" fill="#111111" />
+        <rect x="25" y="12" width="2" height="1" fill="#111111" />
+        <rect x="24" y="13" width="1" height="2" fill="#111111" />
+        <rect x="25" y="15" width="1" height="2" fill="#111111" />
+        <rect x="23" y="16" width="2" height="1" fill="#111111" />
+        <rect x="22" y="14" width="1" height="2" fill="#111111" />
+        {/* Crisp White Inner Mouse Pointer Fill */}
+        <rect x="22" y="7" width="1" height="7" fill="#ffffff" />
+        <rect x="23" y="8" width="1" height="5" fill="#ffffff" />
+        <rect x="24" y="9" width="1" height="4" fill="#ffffff" />
+        <rect x="25" y="10" width="1" height="2" fill="#ffffff" />
+        <rect x="26" y="11" width="1" height="1" fill="#ffffff" />
+        <rect x="23" y="13" width="1" height="3" fill="#ffffff" />
+        <rect x="24" y="15" width="1" height="1" fill="#ffffff" />
+      </g>
+
+      {/* Fast Galloping Escape Legs */}
+      {stride === 0 && (
+        <>
+          <rect x="3" y="12" width="3" height="2" fill="#f2a65a" />
+          <rect x="2" y="13" width="2" height="2" fill="#fffaf2" />
+          <rect x="2" y="15" width="3" height="1" fill="#3a2a1f" />
+          <rect x="15" y="12" width="3" height="2" fill="#f2a65a" />
+          <rect x="18" y="13" width="3" height="2" fill="#fffaf2" />
+          <rect x="18" y="15" width="3" height="1" fill="#3a2a1f" />
+        </>
+      )}
+      {stride === 1 && (
+        <>
+          <rect x="7" y="13" width="2" height="2" fill="#f2a65a" />
+          <rect x="7" y="15" width="2" height="1" fill="#fffaf2" />
+          <rect x="7" y="16" width="2" height="1" fill="#3a2a1f" />
+          <rect x="13" y="13" width="2" height="2" fill="#f2a65a" />
+          <rect x="13" y="15" width="2" height="1" fill="#fffaf2" />
+          <rect x="13" y="16" width="2" height="1" fill="#3a2a1f" />
+        </>
+      )}
+      {stride === 2 && (
+        <>
+          <rect x="5" y="13" width="2" height="2" fill="#f2a65a" />
+          <rect x="5" y="15" width="2" height="1" fill="#fffaf2" />
+          <rect x="5" y="16" width="2" height="1" fill="#3a2a1f" />
+          <rect x="15" y="13" width="2" height="2" fill="#f2a65a" />
+          <rect x="16" y="15" width="2" height="1" fill="#fffaf2" />
+          <rect x="16" y="16" width="2" height="1" fill="#3a2a1f" />
+        </>
+      )}
+      {stride === 3 && (
+        <>
+          <rect x="4" y="13" width="2" height="2" fill="#f2a65a" />
+          <rect x="3" y="14" width="2" height="2" fill="#fffaf2" />
+          <rect x="3" y="16" width="2" height="1" fill="#3a2a1f" />
+          <rect x="14" y="13" width="2" height="2" fill="#f2a65a" />
+          <rect x="15" y="14" width="2" height="2" fill="#fffaf2" />
+          <rect x="15" y="16" width="2" height="1" fill="#3a2a1f" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const homeCatRef = useRef<HTMLButtonElement>(null);
@@ -1035,6 +1212,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const [eyeDir, setEyeDir] = useState<-1 | 0 | 1>(0);
   const [pouncing, setPouncing] = useState(false);
   const [dizzyCount, setDizzyCount] = useState(0);
+  const [stealSecsLeft, setStealSecsLeft] = useState(0);
 
   const [bubbleText, setBubbleText] = useState<string>(lang === 'id' ? 'Halo!' : 'Hi!');
   const [showBubble, setShowBubble] = useState<boolean>(true);
@@ -1066,7 +1244,11 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       setShowBubble(false);
     }, durationMs);
     exprResetTimerRef.current = window.setTimeout(() => {
-      if (modeRef.current !== 'dizzy' && modeRef.current !== 'supersaiyan') {
+      if (
+        modeRef.current !== 'dizzy' &&
+        modeRef.current !== 'supersaiyan' &&
+        modeRef.current !== 'stealing'
+      ) {
         setExpression('neutral');
       }
     }, durationMs);
@@ -1084,7 +1266,11 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   useEffect(() => {
     setMounted(true);
     const initCalmTimer = window.setTimeout(() => {
-      if (modeRef.current !== 'dizzy' && modeRef.current !== 'supersaiyan') {
+      if (
+        modeRef.current !== 'dizzy' &&
+        modeRef.current !== 'supersaiyan' &&
+        modeRef.current !== 'stealing'
+      ) {
         setExpression('neutral');
       }
     }, 3400);
@@ -1092,6 +1278,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       window.clearTimeout(initCalmTimer);
       window.clearTimeout(bubbleHideTimerRef.current);
       window.clearTimeout(exprResetTimerRef.current);
+      document.documentElement.classList.remove('tommy-cursor-stolen');
     };
   }, []);
 
@@ -1100,7 +1287,13 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     let nextTimer = 0;
 
     const introTimer = window.setTimeout(() => {
-      if (modeRef.current === 'dizzy' || modeRef.current === 'supersaiyan') return;
+      if (
+        modeRef.current === 'dizzy' ||
+        modeRef.current === 'supersaiyan' ||
+        modeRef.current === 'stealing'
+      ) {
+        return;
+      }
       if (modeRef.current === 'running') {
         const lines = RUNNING_LINES[langRef.current];
         triggerDialogue(lines[runIdxRef.current % lines.length], 4200);
@@ -1118,7 +1311,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         if (
           document.visibilityState === 'visible' &&
           modeRef.current !== 'dizzy' &&
-          modeRef.current !== 'supersaiyan'
+          modeRef.current !== 'supersaiyan' &&
+          modeRef.current !== 'stealing'
         ) {
           const m = modeRef.current;
           if (m === 'home') {
@@ -1188,7 +1382,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     };
   }, []);
 
-  // Main 2D Roaming + Cursor-Spin Dizzy -> Cute Angry -> Peak SUPER SAIYAN State Machine
+  // Main 2D Roaming + Dizzy -> Angry -> Super Saiyan -> Cursor Confiscation ("Kasih Paham") State Machine
   useEffect(() => {
     const track = trackRef.current;
     const homeCat = homeCatRef.current;
@@ -1237,6 +1431,9 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     let velY = 0;
     let cursorX = window.innerWidth * 0.5;
     let cursorY = window.innerHeight * 0.35;
+    let escapeX = window.innerWidth * 0.72;
+    let escapeY = window.innerHeight * 0.32;
+    let lastShownStealSec = 0;
     let pointerInsidePage = false;
     let chaseScheduledTimer = 0;
     let rafId = 0;
@@ -1261,6 +1458,50 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       return { cx: posX + 22, cy: posY + 20 };
     };
 
+    const pickEscapeSpot = (avoidX: number, avoidY: number) => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const padX = Math.min(120, Math.max(48, vw * 0.14));
+      const padY = Math.min(120, Math.max(72, vh * 0.16));
+      const candidates = [
+        { x: padX, y: padY },
+        { x: vw - padX - 60, y: padY },
+        { x: padX, y: vh - padY - 50 },
+        { x: vw - padX - 60, y: vh - padY - 50 },
+      ];
+      // Pick the corner farthest from the user's invisible cursor
+      let best = candidates[0];
+      let bestDist = -1;
+      for (const c of candidates) {
+        const d = Math.hypot(c.x - avoidX, c.y - avoidY);
+        if (d > bestDist) {
+          bestDist = d;
+          best = c;
+        }
+      }
+      escapeX = Math.max(24, Math.min(vw - 84, best.x));
+      escapeY = Math.max(58, Math.min(vh - 76, best.y));
+    };
+
+    const restoreStolenCursor = (speakReturn = false) => {
+      document.documentElement.classList.remove('tommy-cursor-stolen');
+      if (lastShownStealSec !== 0) {
+        lastShownStealSec = 0;
+        setStealSecsLeft(0);
+      }
+      if (currentMode === 'stealing') {
+        velX = 0;
+        velY = 0;
+        sitSinceRef.current = performance.now();
+        setModeSync('sitting');
+        if (speakReturn) {
+          triggerDialogue(STEAL_RETURN_LINE[langRef.current], 3800);
+        } else {
+          setExpression('neutral');
+        }
+      }
+    };
+
     const computeTargetNearCursor = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -1280,7 +1521,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     const syncBubbleEdgeSafety = (x: number, y: number) => {
       const vw = window.innerWidth;
       const nextAlign: 'left' | 'center' | 'right' =
-        x < 130 ? 'left' : x > vw - 180 ? 'right' : 'center';
+        x < 140 ? 'left' : x > vw - 195 ? 'right' : 'center';
       const nextBelow = y < 62;
       if (nextAlign !== lastAlign) {
         lastAlign = nextAlign;
@@ -1322,17 +1563,30 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
       syncBubbleEdgeSafety(posX, posY);
 
-      if (nextCount >= 4) {
-        // PEAK EASTER EGG: SUPER SAIYAN TRANSFORMATION + SHOCKWAVES!
+      if (nextCount >= 5) {
+        // STAGE 5+ (KASIH PAHAM!): TOMMY CONFISCATES THEIR CURSOR & RUNS AWAY WITH IT!
+        document.documentElement.classList.add('tommy-cursor-stolen');
+        pickEscapeSpot(cursorX, cursorY);
+        specialUntilRef.current = now + STEAL_DURATION_MS;
+        nextDizzyAllowedAt = now + STEAL_DURATION_MS + SPIN_COOLDOWN_AFTER_RECOVERY_MS;
+        lastShownStealSec = Math.ceil(STEAL_DURATION_MS / 1000);
+        setStealSecsLeft(lastShownStealSec);
+        setModeSync('stealing');
+        triggerHapticAndSound('flip');
+        const stealPool = STEAL_LINES[langRef.current];
+        triggerDialogue(
+          stealPool[(nextCount - 5) % stealPool.length],
+          STEAL_DURATION_MS + 200,
+        );
+      } else if (nextCount === 4) {
+        // STAGE 4 (PEAK): SUPER SAIYAN TRANSFORMATION + SHOCKWAVES!
         specialUntilRef.current = now + SUPERSAIYAN_DURATION_MS;
-        nextDizzyAllowedAt = now + SUPERSAIYAN_DURATION_MS + SPIN_COOLDOWN_AFTER_RECOVERY_MS;
+        // If they STILL keep spinning relentlessly during Super Saiyan after 2s, escalate straight to cursor theft!
+        nextDizzyAllowedAt = now + 2000;
         setModeSync('supersaiyan');
         triggerHapticAndSound('flip');
         const ssjPool = SUPERSAIYAN_LINES[langRef.current];
-        triggerDialogue(
-          ssjPool[(nextCount - 4) % ssjPool.length],
-          SUPERSAIYAN_DURATION_MS + 250,
-        );
+        triggerDialogue(ssjPool[0], SUPERSAIYAN_DURATION_MS + 250);
       } else {
         specialUntilRef.current = now + DIZZY_DURATION_MS;
         // Allow relentless continuous spinning to push Tommy straight to the next stage after 1.25s
@@ -1356,7 +1610,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         document.visibilityState !== 'visible' ||
         isOverlayBlocking() ||
         currentMode === 'dizzy' ||
-        currentMode === 'supersaiyan'
+        currentMode === 'supersaiyan' ||
+        currentMode === 'stealing'
       ) {
         return;
       }
@@ -1387,7 +1642,14 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     };
 
     const scheduleChase = (delayMs: number) => {
-      if (chaseScheduledTimer || currentMode === 'dizzy' || currentMode === 'supersaiyan') return;
+      if (
+        chaseScheduledTimer ||
+        currentMode === 'dizzy' ||
+        currentMode === 'supersaiyan' ||
+        currentMode === 'stealing'
+      ) {
+        return;
+      }
       chaseScheduledTimer = window.setTimeout(() => {
         chaseScheduledTimer = 0;
         startRunningFromCurrent();
@@ -1395,6 +1657,12 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     };
 
     const onMouseMove = (e: MouseEvent) => {
+      if (currentMode !== modeRef.current) {
+        currentMode = modeRef.current;
+        velX = 0;
+        velY = 0;
+        lastShownStealSec = 0;
+      }
       pointerInsidePage = true;
       cursorX = e.clientX;
       cursorY = e.clientY;
@@ -1409,7 +1677,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
       const now = performance.now();
       if (now - mountTime < LOADER_GUARD_MS || isOverlayBlocking()) return;
-      if (currentMode === 'supersaiyan') return;
+      if (currentMode === 'stealing') return;
 
       // Detect ONLY deliberate, sustained circular mouse spinning (>= 2.8 full continuous circles in < 2.6s)
       if (now >= nextDizzyAllowedAt) {
@@ -1457,7 +1725,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         }
       }
 
-      if (currentMode === 'dizzy') return;
+      if (currentMode === 'dizzy' || currentMode === 'supersaiyan') return;
 
       const distToCursor = Math.hypot(cursorX - cx, cursorY - cy);
 
@@ -1475,6 +1743,15 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           window.clearTimeout(chaseScheduledTimer);
           chaseScheduledTimer = 0;
         }
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (currentMode !== modeRef.current) {
+        currentMode = modeRef.current;
+      }
+      if (e.key === 'Escape' && currentMode === 'stealing') {
+        restoreStolenCursor(true);
       }
     };
 
@@ -1501,18 +1778,22 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           window.clearTimeout(chaseScheduledTimer);
           chaseScheduledTimer = 0;
         }
+        if (currentMode === 'stealing') {
+          restoreStolenCursor(false);
+        }
       }
     };
 
     const onResize = () => {
       homeCat.style.transform = `translate3d(${getHomeTrackOffsetX()}px, 0px, 0)`;
       if (currentMode !== 'home') {
-        posX = Math.max(12, Math.min(window.innerWidth - 56, posX));
-        posY = Math.max(12, Math.min(window.innerHeight - 52, posY));
+        posX = Math.max(12, Math.min(window.innerWidth - 68, posX));
+        posY = Math.max(12, Math.min(window.innerHeight - 58, posY));
       }
     };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
     document.addEventListener('mouseout', onMouseLeavePage);
     document.addEventListener('visibilitychange', onVisibilityChange);
     window.addEventListener('resize', onResize);
@@ -1520,6 +1801,13 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
+
+      if (currentMode !== modeRef.current) {
+        currentMode = modeRef.current;
+        velX = 0;
+        velY = 0;
+        lastShownStealSec = 0;
+      }
 
       if (currentMode === 'home') {
         homeCat.style.transform = `translate3d(${getHomeTrackOffsetX()}px, 0px, 0)`;
@@ -1534,6 +1822,58 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           sitSinceRef.current = now;
           setModeSync('sitting');
           triggerDialogue(SUPERSAIYAN_COOLDOWN_LINE[langRef.current], 3600);
+        }
+      } else if (currentMode === 'stealing') {
+        const remainingMs = specialUntilRef.current - now;
+        if (remainingMs <= 0 || isOverlayBlocking()) {
+          restoreStolenCursor(!isOverlayBlocking());
+        } else {
+          const secs = Math.max(1, Math.ceil(remainingMs / 1000));
+          if (secs !== lastShownStealSec) {
+            lastShownStealSec = secs;
+            setStealSecsLeft(secs);
+          }
+
+          // Playfully dodge away whenever their invisible mouse tries to chase Tommy!
+          const catCx = posX + 30;
+          const catCy = posY + 19;
+          if (Math.hypot(cursorX - catCx, cursorY - catCy) < 175) {
+            pickEscapeSpot(cursorX, cursorY);
+          }
+
+          const dx = escapeX - posX;
+          const dy = escapeY - posY;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > 8) {
+            const escapeSpeed = dist < 70 ? Math.max(90, (dist / 70) * 370) : 370;
+            const desiredVx = (dx / dist) * escapeSpeed;
+            const desiredVy = (dy / dist) * escapeSpeed;
+            const steer = 1 - Math.exp(-12 * dt);
+            velX += (desiredVx - velX) * steer;
+            velY += (desiredVy - velY) * steer;
+            posX += velX * dt;
+            posY += velY * dt;
+
+            if (Math.abs(velX) > 10) {
+              const nextLeft = velX < 0;
+              if (nextLeft !== lastFacingLeft) {
+                lastFacingLeft = nextLeft;
+                setFacingLeft(nextLeft);
+              }
+            }
+          } else {
+            velX *= 0.85;
+            velY *= 0.85;
+          }
+
+          // Keep galloping / prancing joyfully with the stolen cursor in his mouth
+          frameAccum += dt;
+          if (frameAccum >= 0.085) {
+            frameAccum = 0;
+            setRunFrame((f) => (f + 1) % 4);
+          }
+          syncBubbleEdgeSafety(posX, posY);
         }
       } else if (currentMode === 'running') {
         if (isOverlayBlocking()) {
@@ -1650,7 +1990,9 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     return () => {
       cancelAnimationFrame(rafId);
       if (chaseScheduledTimer) window.clearTimeout(chaseScheduledTimer);
+      document.documentElement.classList.remove('tommy-cursor-stolen');
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('mouseout', onMouseLeavePage);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       window.removeEventListener('resize', onResize);
@@ -1660,8 +2002,14 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const handlePetTommy = () => {
     triggerHapticAndSound('tap');
     sitSinceRef.current = performance.now();
-    // Petting Tommy calms him down immediately if he was in Super Saiyan or Dizzy mode!
-    if (modeRef.current === 'supersaiyan' || modeRef.current === 'dizzy') {
+    // Petting Tommy calms him down immediately if he was in Super Saiyan, Stealing, or Dizzy mode!
+    if (
+      modeRef.current === 'supersaiyan' ||
+      modeRef.current === 'dizzy' ||
+      modeRef.current === 'stealing'
+    ) {
+      document.documentElement.classList.remove('tommy-cursor-stolen');
+      setStealSecsLeft(0);
       modeRef.current = 'sitting';
       setMode('sitting');
       specialUntilRef.current = 0;
@@ -1690,6 +2038,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
   const isAngryDizzy = mode === 'dizzy' && dizzyCount >= 2;
   const isSuperSaiyan = mode === 'supersaiyan';
+  const isStealing = mode === 'stealing';
 
   return (
     <>
@@ -1745,7 +2094,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         </button>
       </div>
 
-      {/* Full-Body Roaming / Sitting / Dizzy / Super Saiyan Tommy Overlay */}
+      {/* Full-Body Roaming / Sitting / Dizzy / Super Saiyan / Cursor-Stealing Tommy Overlay */}
       {mounted &&
         createPortal(
           <div
@@ -1756,19 +2105,22 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
             className={`fixed top-0 left-0 z-[45] select-none will-change-transform ${
               mode === 'home' ? 'opacity-0 pointer-events-none invisible' : 'opacity-100 visible'
             } ${
-              mode === 'sitting' || mode === 'dizzy' || mode === 'supersaiyan'
+              mode === 'sitting' || mode === 'dizzy' || mode === 'supersaiyan' || mode === 'stealing'
                 ? 'pointer-events-auto'
                 : 'pointer-events-none'
             }`}
-            style={{ width: isSuperSaiyan ? 64 : 52, height: isSuperSaiyan ? 56 : 40 }}
+            style={{
+              width: isSuperSaiyan ? 64 : isStealing ? 60 : 52,
+              height: isSuperSaiyan ? 56 : 40,
+            }}
           >
-            {/* Spontaneous / Pet / Dizzy / Cute-Angry / Super Saiyan Speech Bubble */}
+            {/* Spontaneous / Pet / Dizzy / Cute-Angry / Super Saiyan / Cursor-Stealing Speech Bubble */}
             <div
               aria-hidden="true"
               className={`pointer-events-none absolute ${
                 bubbleBelow
-                  ? isSuperSaiyan
-                    ? 'top-[62px]'
+                  ? isSuperSaiyan || isStealing
+                    ? 'top-[64px]'
                     : 'top-[42px]'
                   : isSuperSaiyan
                     ? '-top-[34px]'
@@ -1776,9 +2128,11 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
               } ${bubbleAlignClass} whitespace-nowrap px-2.5 py-[3px] rounded-[8px] backdrop-blur-xs border text-[10px] font-mono font-medium transition-all duration-200 z-30 ${
                 isSuperSaiyan
                   ? 'bg-amber-50/98 dark:bg-amber-950/95 border-amber-400 dark:border-amber-400 text-amber-950 dark:text-amber-100 font-bold shadow-[0_0_18px_rgba(250,204,21,0.55)]'
-                  : isAngryDizzy
-                    ? 'bg-rose-50/98 dark:bg-rose-950/95 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 shadow-[0_3px_10px_rgba(0,0,0,0.12)]'
-                    : 'bg-white/96 dark:bg-neutral-900/96 border-[#b8b2ac] dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 shadow-[0_3px_10px_rgba(0,0,0,0.12)]'
+                  : isStealing
+                    ? 'bg-neutral-950/95 dark:bg-white/96 border-neutral-800 dark:border-neutral-200 text-white dark:text-neutral-950 font-semibold shadow-[0_6px_18px_rgba(0,0,0,0.28)]'
+                    : isAngryDizzy
+                      ? 'bg-rose-50/98 dark:bg-rose-950/95 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 shadow-[0_3px_10px_rgba(0,0,0,0.12)]'
+                      : 'bg-white/96 dark:bg-neutral-900/96 border-[#b8b2ac] dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 shadow-[0_3px_10px_rgba(0,0,0,0.12)]'
               } ${
                 mode !== 'home' && showBubble
                   ? 'opacity-100 translate-y-0 scale-100'
@@ -1791,9 +2145,11 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
                   className={`absolute -bottom-[4px] ${tailPosClass} w-[6px] h-[6px] border-r border-b rotate-45 ${
                     isSuperSaiyan
                       ? 'bg-amber-50 dark:bg-amber-950 border-amber-400 dark:border-amber-400'
-                      : isAngryDizzy
-                        ? 'bg-rose-50 dark:bg-rose-950 border-rose-300 dark:border-rose-700'
-                        : 'bg-white dark:bg-neutral-900 border-[#b8b2ac] dark:border-neutral-600'
+                      : isStealing
+                        ? 'bg-neutral-950 dark:bg-white border-neutral-800 dark:border-neutral-200'
+                        : isAngryDizzy
+                          ? 'bg-rose-50 dark:bg-rose-950 border-rose-300 dark:border-rose-700'
+                          : 'bg-white dark:bg-neutral-900 border-[#b8b2ac] dark:border-neutral-600'
                   }`}
                 />
               )}
@@ -1801,7 +2157,28 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
             {mode !== 'home' && <PixelEmoteOverlay expression={expression} emoteAlt={emoteAlt} />}
 
-            {isSuperSaiyan ? (
+            {isStealing ? (
+              <div className="relative flex flex-col items-center">
+                <button
+                  type="button"
+                  onClick={handlePetTommy}
+                  aria-label={lang === 'id' ? 'Ambil balik kursor dari Tommy' : 'Take cursor back from Tommy'}
+                  className="p-0 border-0 bg-transparent focus:outline-none"
+                >
+                  <StealingTommySvg frame={runFrame} facingLeft={facingLeft} />
+                </button>
+                {stealSecsLeft > 0 && (
+                  <span
+                    aria-live="polite"
+                    className="pointer-events-none mt-1 px-2 py-[1.5px] rounded-full bg-neutral-900/88 dark:bg-white/92 text-white dark:text-neutral-950 text-[9px] font-mono whitespace-nowrap shadow-sm"
+                  >
+                    {lang === 'id'
+                      ? `kursor disita · ${stealSecsLeft}d`
+                      : `cursor taken · ${stealSecsLeft}s`}
+                  </span>
+                )}
+              </div>
+            ) : isSuperSaiyan ? (
               <button
                 type="button"
                 onClick={handlePetTommy}

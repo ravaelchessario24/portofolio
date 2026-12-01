@@ -1270,6 +1270,12 @@
   will-change: transform;
 }
 
+/* Temporarily hides real OS cursor while Tommy runs off with the pixel cursor in his mouth */
+html.tommy-cursor-stolen,
+html.tommy-cursor-stolen * {
+  cursor: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cq-pulse-btn {
     animation: none !important;
