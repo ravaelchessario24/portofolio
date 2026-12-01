@@ -1058,7 +1058,7 @@ export function MemoriesBoard({
               className="mem-card"
               onPointerEnter={() => audioEngineRef.current?.warmHint(m)}
               onPointerDown={(e) => {
-                audioEngineRef.current?.warmHint(m);
+                audioEngineRef.current?.unlockAndPrioritize(m);
                 handleCardPointerDown(m, e);
               }}
               onPointerMove={(e) => handleCardPointerMove(m, e)}

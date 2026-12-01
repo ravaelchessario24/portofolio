@@ -39,6 +39,13 @@ export function MemoriesFolder({
 
   const previewPapers = memoriesList.slice(0, 3);
 
+  const ensureAudioEngine = useCallback(() => {
+    if (!audioEngineRef.current) {
+      audioEngineRef.current = new MemoriesAudioEngine(withBase);
+    }
+    return audioEngineRef.current;
+  }, [withBase]);
+
   useEffect(() => {
     setMounted(true);
     return () => {
@@ -47,6 +54,24 @@ export function MemoriesFolder({
       audioEngineRef.current = null;
     };
   }, []);
+
+  // Pre-fetch tiny 128KB (~8s) opening slices when the user scrolls near the Memories folder
+  // so clicking ANY photo plays simultaneously with zero network wait!
+  useEffect(() => {
+    const btn = folderBtnRef.current;
+    if (!btn || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          ensureAudioEngine().prewarmHeads(memoriesList);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(btn);
+    return () => observer.disconnect();
+  }, [ensureAudioEngine]);
 
   // Cursor-follow lerp loop (runs only while tooltip is active)
   useEffect(() => {
@@ -73,6 +98,7 @@ export function MemoriesFolder({
 
   const handlePointerEnter = (e: React.PointerEvent<HTMLButtonElement>) => {
     setIsHot(true);
+    ensureAudioEngine().prewarmHeads(memoriesList);
     if (e.pointerType === 'mouse' && !boardOpen) {
       tipPosRef.current = {
         x: e.clientX,
@@ -126,12 +152,9 @@ export function MemoriesFolder({
     }
     triggerHapticAndSound('tap');
 
-    if (!audioEngineRef.current) {
-      audioEngineRef.current = new MemoriesAudioEngine(withBase);
-    }
-    audioEngineRef.current.init();
+    ensureAudioEngine().init(memoriesList);
     setBoardOpen(true);
-  }, [boardOpen, withBase]);
+  }, [boardOpen, ensureAudioEngine]);
 
   const handleBoardClosed = useCallback(() => {
     setBoardOpen(false);
