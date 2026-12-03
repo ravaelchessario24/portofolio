@@ -25,34 +25,27 @@ type CatExpression =
 interface DialogueEntry {
   text: string;
   expr: CatExpression;
+  kind?: 'trivia-prompt';
 }
 
-// Spoken ONLY when Tommy is resting at his home nest (mixes cozy lines + playful Ravael gossip, zero emojis)
+// Spoken ONLY when Tommy is resting at his home nest (no unprompted daily-life spoilers; zero emojis)
 const HOME_LINES: Record<Lang, DialogueEntry[]> = {
   id: [
     { text: 'Aku Tommy, kamu siapa?', expr: 'happy' },
-    { text: 'Mau tahu keseharian Ravael?', expr: 'mischievous' },
-    { text: 'Dia suka F1', expr: 'mischievous' },
-    { text: 'Artis kesukaannya itu LANY', expr: 'mischievous' },
-    { text: 'Jangan bilang dia ya aku bocorin ini', expr: 'mischievous' },
+    { text: 'Ingin tahu keseharian Ravael?', expr: 'mischievous', kind: 'trivia-prompt' },
     { text: 'Belai aku...', expr: 'curious' },
-    { text: 'Kadang dia sepedaan jam 3 pagi...', expr: 'mischievous' },
     { text: 'Nyaman banget rebahan di sarangku', expr: 'sleepy' },
     { text: 'Gerakin kursor kalau mau ditemenin!', expr: 'excited' },
-    { text: 'Katanya sebentar ngulik data, taunya sampe malem', expr: 'mischievous' },
+    { text: 'Ingin tahu keseharian Ravael?', expr: 'mischievous', kind: 'trivia-prompt' },
     { text: 'Hoam... hangatnya di sarangku', expr: 'sleepy' },
   ],
   en: [
     { text: "I'm Tommy, what's your name?", expr: 'happy' },
-    { text: "Wanna know what Ravael's up to?", expr: 'mischievous' },
-    { text: "He's really into F1", expr: 'mischievous' },
-    { text: 'His favorite band is LANY', expr: 'mischievous' },
-    { text: "Don't tell him I told you this", expr: 'mischievous' },
+    { text: "Want to know Ravael's daily life?", expr: 'mischievous', kind: 'trivia-prompt' },
     { text: 'Pet me...', expr: 'curious' },
-    { text: 'Sometimes he goes biking at 3 a.m...', expr: 'mischievous' },
     { text: 'So cozy resting in my nest', expr: 'sleepy' },
     { text: 'Move your cursor if you want company!', expr: 'excited' },
-    { text: 'Says he will check data for 5 mins, stays till night', expr: 'mischievous' },
+    { text: "Want to know Ravael's daily life?", expr: 'mischievous', kind: 'trivia-prompt' },
     { text: 'Yawn... nice and warm in my spot', expr: 'sleepy' },
   ],
 };
@@ -73,29 +66,41 @@ const RUNNING_LINES: Record<Lang, DialogueEntry[]> = {
   ],
 };
 
-// Spoken when Tommy is sitting calmly beside the stopped cursor (includes mischievous Ravael trivia)
+// Spoken when Tommy is sitting calmly beside the stopped cursor (asks first before revealing Ravael's daily life)
 const SITTING_LINES: Record<Lang, DialogueEntry[]> = {
   id: [
-    { text: 'Mau tahu keseharian Ravael?', expr: 'mischievous' },
-    { text: 'Dia suka F1', expr: 'mischievous' },
-    { text: 'Artis kesukaannya itu LANY', expr: 'mischievous' },
-    { text: 'Folder biru di bawah banyak foto dia lho', expr: 'mischievous' },
-    { text: 'Jangan bilang Ravael ya aku bocorin ini', expr: 'mischievous' },
+    { text: 'Ingin tahu keseharian Ravael?', expr: 'mischievous', kind: 'trivia-prompt' },
     { text: 'Belai aku...', expr: 'curious' },
-    { text: 'Kadang dia sepedaan jam 3 pagi...', expr: 'mischievous' },
     { text: 'SQL-nya jangan lupa di-run di bawah!', expr: 'excited' },
     { text: 'Aku duduk nemenin di sini ya', expr: 'happy' },
+    { text: 'Ingin tahu keseharian Ravael?', expr: 'mischievous', kind: 'trivia-prompt' },
   ],
   en: [
-    { text: "Wanna know what Ravael's up to?", expr: 'mischievous' },
-    { text: "He's really into F1", expr: 'mischievous' },
-    { text: 'His favorite band is LANY', expr: 'mischievous' },
-    { text: 'That blue folder below has his photo stash', expr: 'mischievous' },
-    { text: "Don't tell Ravael I spilled this", expr: 'mischievous' },
+    { text: "Want to know Ravael's daily life?", expr: 'mischievous', kind: 'trivia-prompt' },
     { text: 'Pet me...', expr: 'curious' },
-    { text: 'Sometimes he goes biking at 3 a.m...', expr: 'mischievous' },
     { text: "Don't forget to run the SQL query below!", expr: 'excited' },
     { text: "I'll sit right here with you", expr: 'happy' },
+    { text: "Want to know Ravael's daily life?", expr: 'mischievous', kind: 'trivia-prompt' },
+  ],
+};
+
+// Revealed ONLY when the visitor clicks Tommy while he asks "Ingin tahu keseharian Ravael?" (or keeps clicking during the reveal)
+const RAVAEL_TRIVIA_LINES: Record<Lang, DialogueEntry[]> = {
+  id: [
+    { text: 'Dia suka banget nonton F1', expr: 'mischievous' },
+    { text: 'Artis kesukaannya itu LANY', expr: 'mischievous' },
+    { text: 'Kadang dia sepedaan jam 3 pagi...', expr: 'mischievous' },
+    { text: 'Katanya sebentar ngulik data, taunya sampe malem', expr: 'mischievous' },
+    { text: 'Folder biru di bawah banyak foto dia lho', expr: 'mischievous' },
+    { text: 'Jangan bilang Ravael ya aku bocorin ini', expr: 'mischievous' },
+  ],
+  en: [
+    { text: "He's really into watching F1", expr: 'mischievous' },
+    { text: 'His favorite band is LANY', expr: 'mischievous' },
+    { text: 'Sometimes he goes biking at 3 a.m...', expr: 'mischievous' },
+    { text: 'Says he will check data for 5 mins, stays till night', expr: 'mischievous' },
+    { text: 'That blue folder below has his photo stash', expr: 'mischievous' },
+    { text: "Don't tell Ravael I spilled this", expr: 'mischievous' },
   ],
 };
 
@@ -1218,15 +1223,18 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const [showBubble, setShowBubble] = useState<boolean>(true);
   const [bubbleAlign, setBubbleAlign] = useState<'left' | 'center' | 'right'>('center');
   const [bubbleBelow, setBubbleBelow] = useState<boolean>(false);
+  const [triviaStage, setTriviaStage] = useState<'idle' | 'prompt' | 'revealing'>('idle');
 
   const langRef = useRef<Lang>(lang);
   langRef.current = lang;
 
   const modeRef = useRef<CatMode>('home');
+  const triviaStageRef = useRef<'idle' | 'prompt' | 'revealing'>('idle');
   const homeIdxRef = useRef<number>(0);
   const runIdxRef = useRef<number>(0);
   const sitIdxRef = useRef<number>(0);
   const petIdxRef = useRef<number>(0);
+  const triviaIdxRef = useRef<number>(0);
   const dizzyCountRef = useRef<number>(0);
   const lastRunBubbleTimeRef = useRef<number>(-10000);
   const bubbleHideTimerRef = useRef<number>(0);
@@ -1234,25 +1242,47 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const sitSinceRef = useRef<number>(0);
   const specialUntilRef = useRef<number>(0);
 
-  const triggerDialogue = useCallback((entry: DialogueEntry, durationMs = 4300) => {
-    window.clearTimeout(bubbleHideTimerRef.current);
-    window.clearTimeout(exprResetTimerRef.current);
-    setBubbleText(entry.text);
-    setExpression(entry.expr);
-    setShowBubble(true);
-    bubbleHideTimerRef.current = window.setTimeout(() => {
-      setShowBubble(false);
-    }, durationMs);
-    exprResetTimerRef.current = window.setTimeout(() => {
-      if (
-        modeRef.current !== 'dizzy' &&
-        modeRef.current !== 'supersaiyan' &&
-        modeRef.current !== 'stealing'
-      ) {
-        setExpression('neutral');
-      }
-    }, durationMs);
-  }, []);
+  const triggerDialogue = useCallback(
+    (entry: DialogueEntry, durationMs = 4300, asTriviaReveal = false) => {
+      window.clearTimeout(bubbleHideTimerRef.current);
+      window.clearTimeout(exprResetTimerRef.current);
+
+      const nextStage: 'idle' | 'prompt' | 'revealing' = asTriviaReveal
+        ? 'revealing'
+        : entry.kind === 'trivia-prompt'
+          ? 'prompt'
+          : 'idle';
+      const effectiveDuration =
+        nextStage === 'prompt'
+          ? Math.max(durationMs, 5800)
+          : nextStage === 'revealing'
+            ? Math.max(durationMs, 5200)
+            : durationMs;
+
+      triviaStageRef.current = nextStage;
+      setTriviaStage(nextStage);
+      setBubbleText(entry.text);
+      setExpression(entry.expr);
+      setShowBubble(true);
+
+      bubbleHideTimerRef.current = window.setTimeout(() => {
+        setShowBubble(false);
+        triviaStageRef.current = 'idle';
+        setTriviaStage('idle');
+      }, effectiveDuration);
+
+      exprResetTimerRef.current = window.setTimeout(() => {
+        if (
+          modeRef.current !== 'dizzy' &&
+          modeRef.current !== 'supersaiyan' &&
+          modeRef.current !== 'stealing'
+        ) {
+          setExpression('neutral');
+        }
+      }, effectiveDuration);
+    },
+    [],
+  );
 
   useEffect(() => {
     setBubbleText((prev) => {
@@ -1282,7 +1312,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     };
   }, []);
 
-  // Context-aware spontaneous chat bubbles (with playful Ravael gossip chain!)
+  // Context-aware spontaneous chat bubbles (asks first before revealing Ravael's daily life on click)
   useEffect(() => {
     let nextTimer = 0;
 
@@ -1290,7 +1320,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       if (
         modeRef.current === 'dizzy' ||
         modeRef.current === 'supersaiyan' ||
-        modeRef.current === 'stealing'
+        modeRef.current === 'stealing' ||
+        triviaStageRef.current !== 'idle'
       ) {
         return;
       }
@@ -1312,7 +1343,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           document.visibilityState === 'visible' &&
           modeRef.current !== 'dizzy' &&
           modeRef.current !== 'supersaiyan' &&
-          modeRef.current !== 'stealing'
+          modeRef.current !== 'stealing' &&
+          triviaStageRef.current === 'idle'
         ) {
           const m = modeRef.current;
           if (m === 'home') {
@@ -2002,22 +2034,34 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const handlePetTommy = () => {
     triggerHapticAndSound('tap');
     sitSinceRef.current = performance.now();
+
     // Petting Tommy calms him down immediately if he was in Super Saiyan, Stealing, or Dizzy mode!
-    if (
+    const wasSpecial =
       modeRef.current === 'supersaiyan' ||
       modeRef.current === 'dizzy' ||
-      modeRef.current === 'stealing'
-    ) {
+      modeRef.current === 'stealing';
+    if (wasSpecial) {
       document.documentElement.classList.remove('tommy-cursor-stolen');
       setStealSecsLeft(0);
       modeRef.current = 'sitting';
       setMode('sitting');
       specialUntilRef.current = 0;
     }
-    const lines = PET_LINES[lang];
-    const entry = lines[petIdxRef.current % lines.length];
-    petIdxRef.current += 1;
-    triggerDialogue(entry, 4200);
+
+    // Only spill Ravael's daily life when the visitor clicks Tommy after he asks "Ingin tahu keseharian Ravael?"
+    // (and allow follow-up clicks while the reveal bubble is open to hear the next fact!)
+    if (!wasSpecial && (triviaStageRef.current === 'prompt' || triviaStageRef.current === 'revealing')) {
+      const facts = RAVAEL_TRIVIA_LINES[lang];
+      const fact = facts[triviaIdxRef.current % facts.length];
+      triviaIdxRef.current += 1;
+      triggerDialogue(fact, 5200, true);
+    } else {
+      const lines = PET_LINES[lang];
+      const entry = lines[petIdxRef.current % lines.length];
+      petIdxRef.current += 1;
+      triggerDialogue(entry, 4200);
+    }
+
     setPouncing(true);
     window.setTimeout(() => setPouncing(false), 280);
   };
@@ -2039,6 +2083,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const isAngryDizzy = mode === 'dizzy' && dizzyCount >= 2;
   const isSuperSaiyan = mode === 'supersaiyan';
   const isStealing = mode === 'stealing';
+  const isTriviaPrompt = triviaStage === 'prompt' && showBubble;
+  const isTriviaInteractive = triviaStage !== 'idle' && showBubble;
 
   return (
     <>
@@ -2051,6 +2097,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           ref={homeCatRef}
           type="button"
           data-bp="cat"
+          data-tommy-home-trivia={triviaStage}
           onClick={handlePetTommy}
           onMouseEnter={() => {
             if (!showBubble && mode === 'home') {
@@ -2060,7 +2107,13 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
             }
           }}
           aria-label={
-            lang === 'id' ? 'Tommy, kucing peliharaan interaktif' : 'Tommy, interactive cat pet'
+            isTriviaPrompt
+              ? lang === 'id'
+                ? 'Klik Tommy untuk tahu keseharian Ravael'
+                : "Click Tommy to learn Ravael's daily life"
+              : lang === 'id'
+                ? 'Tommy, kucing peliharaan interaktif'
+                : 'Tommy, interactive cat pet'
           }
           className={`group absolute bottom-[1px] left-0 p-0 border-0 bg-transparent focus:outline-none will-change-transform transition-opacity duration-150 ${
             mode === 'home' ? 'opacity-100 cursor-pointer' : 'opacity-0 pointer-events-none'
@@ -2070,14 +2123,33 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
           {/* Speech Bubble while at Home (Pure Text, Zero Emojis) */}
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute -top-[27px] left-[-4px] sm:left-1/2 sm:-translate-x-1/2 whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white dark:bg-neutral-900 border border-[#b8b2ac] dark:border-neutral-600 text-[9.5px] font-mono font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-all duration-200 z-30 ${
+            className={`${
+              isTriviaInteractive && mode === 'home'
+                ? 'pointer-events-auto cursor-pointer'
+                : 'pointer-events-none'
+            } absolute -top-[27px] left-[-4px] sm:left-1/2 sm:-translate-x-1/2 whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white dark:bg-neutral-900 border ${
+              isTriviaPrompt
+                ? 'border-neutral-900/75 dark:border-neutral-300/85 ring-2 ring-neutral-900/8 dark:ring-white/12'
+                : 'border-[#b8b2ac] dark:border-neutral-600'
+            } text-[9.5px] font-mono font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-all duration-200 z-30 ${
               mode === 'home' && showBubble
                 ? 'opacity-100 translate-y-0 scale-100'
                 : 'opacity-0 translate-y-1 scale-95'
             }`}
           >
             {bubbleText}
-            <span className="absolute -bottom-[4px] left-[18px] sm:left-1/2 sm:-translate-x-1/2 w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b border-[#b8b2ac] dark:border-neutral-600 rotate-45" />
+            {isTriviaPrompt && (
+              <span className="ml-1.5 text-[8.5px] text-neutral-400 dark:text-neutral-500">
+                {lang === 'id' ? 'klik aku' : 'click me'}
+              </span>
+            )}
+            <span
+              className={`absolute -bottom-[4px] left-[18px] sm:left-1/2 sm:-translate-x-1/2 w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b rotate-45 ${
+                isTriviaPrompt
+                  ? 'border-neutral-900/75 dark:border-neutral-300/85'
+                  : 'border-[#b8b2ac] dark:border-neutral-600'
+              }`}
+            />
           </span>
 
           {mode === 'home' && (
@@ -2102,6 +2174,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
             data-tommy-state={mode}
             data-tommy-expression={expression}
             data-tommy-dizzy-count={dizzyCount}
+            data-tommy-trivia={triviaStage}
             className={`fixed top-0 left-0 z-[45] select-none will-change-transform ${
               mode === 'home' ? 'opacity-0 pointer-events-none invisible' : 'opacity-100 visible'
             } ${
@@ -2114,10 +2187,23 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
               height: isSuperSaiyan ? 56 : 40,
             }}
           >
-            {/* Spontaneous / Pet / Dizzy / Cute-Angry / Super Saiyan / Cursor-Stealing Speech Bubble */}
+            {/* Spontaneous / Pet / Trivia / Dizzy / Cute-Angry / Super Saiyan / Cursor-Stealing Speech Bubble */}
             <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute ${
+              aria-hidden={!isTriviaInteractive}
+              role={isTriviaInteractive && mode === 'sitting' ? 'button' : undefined}
+              onClick={
+                isTriviaInteractive && mode === 'sitting'
+                  ? (e) => {
+                      e.stopPropagation();
+                      handlePetTommy();
+                    }
+                  : undefined
+              }
+              className={`${
+                isTriviaInteractive && mode === 'sitting'
+                  ? 'pointer-events-auto cursor-pointer'
+                  : 'pointer-events-none'
+              } absolute ${
                 bubbleBelow
                   ? isSuperSaiyan || isStealing
                     ? 'top-[64px]'
@@ -2132,7 +2218,9 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
                     ? 'bg-neutral-950/95 dark:bg-white/96 border-neutral-800 dark:border-neutral-200 text-white dark:text-neutral-950 font-semibold shadow-[0_6px_18px_rgba(0,0,0,0.28)]'
                     : isAngryDizzy
                       ? 'bg-rose-50/98 dark:bg-rose-950/95 border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 shadow-[0_3px_10px_rgba(0,0,0,0.12)]'
-                      : 'bg-white/96 dark:bg-neutral-900/96 border-[#b8b2ac] dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 shadow-[0_3px_10px_rgba(0,0,0,0.12)]'
+                      : isTriviaPrompt
+                        ? 'bg-white/98 dark:bg-neutral-900/98 border-neutral-900/75 dark:border-neutral-300/85 text-neutral-800 dark:text-neutral-100 ring-2 ring-neutral-900/8 dark:ring-white/12 shadow-[0_4px_12px_rgba(0,0,0,0.12)]'
+                        : 'bg-white/96 dark:bg-neutral-900/96 border-[#b8b2ac] dark:border-neutral-600 text-neutral-700 dark:text-neutral-200 shadow-[0_3px_10px_rgba(0,0,0,0.12)]'
               } ${
                 mode !== 'home' && showBubble
                   ? 'opacity-100 translate-y-0 scale-100'
@@ -2140,6 +2228,11 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
               }`}
             >
               {bubbleText}
+              {isTriviaPrompt && (
+                <span className="ml-1.5 text-[9px] text-neutral-400 dark:text-neutral-500">
+                  {lang === 'id' ? 'klik aku' : 'click me'}
+                </span>
+              )}
               {!bubbleBelow && (
                 <span
                   className={`absolute -bottom-[4px] ${tailPosClass} w-[6px] h-[6px] border-r border-b rotate-45 ${
@@ -2149,7 +2242,9 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
                         ? 'bg-neutral-950 dark:bg-white border-neutral-800 dark:border-neutral-200'
                         : isAngryDizzy
                           ? 'bg-rose-50 dark:bg-rose-950 border-rose-300 dark:border-rose-700'
-                          : 'bg-white dark:bg-neutral-900 border-[#b8b2ac] dark:border-neutral-600'
+                          : isTriviaPrompt
+                            ? 'bg-white dark:bg-neutral-900 border-neutral-900/75 dark:border-neutral-300/85'
+                            : 'bg-white dark:bg-neutral-900 border-[#b8b2ac] dark:border-neutral-600'
                   }`}
                 />
               )}
