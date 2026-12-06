@@ -21,12 +21,17 @@ import {
   Award,
   Tv,
   Download,
+  Play,
 } from 'lucide-react';
+import { triggerHapticAndSound } from '../../lib/feedback';
 import {
   type Lang,
   type BlueprintProject,
+  type ProjectCategory,
   type AnimeItem,
   blueprintProjects,
+  projectCategories,
+  projectCategoryLabels,
   blueprintExperiences,
   blueprintHighlights,
   animeSections,
@@ -52,7 +57,7 @@ export type BlueprintView =
   | 'contact';
 
 /* ============================================================================
-   1. PROJECT DETAIL VIEW (with 5 Mobile JKN / 5 PAUD interactive slides)
+   1. PROJECT DETAIL VIEW (Interactive Slides OR Full HD Video Demo)
    ============================================================================ */
 export function ProjectDetailView({
   project,
@@ -70,6 +75,7 @@ export function ProjectDetailView({
   const [activeSlide, setActiveSlide] = useState(0);
   const slides = project.gallery;
   const currentSlide = slides[activeSlide] || slides[0];
+  const categoryLabel = pick(projectCategoryLabels[project.category], lang);
 
   useEffect(() => {
     setActiveSlide(0);
@@ -98,8 +104,13 @@ export function ProjectDetailView({
                     : 'Live & Verified'
                   : project.status}
               </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-neutral-100 dark:bg-neutral-800/90 text-neutral-700 dark:text-neutral-300 border border-neutral-300/70 dark:border-neutral-700">
+                {categoryLabel}
+              </span>
               <span className="text-xs font-mono text-neutral-500">
-                {slides.length} {lang === 'id' ? 'Tangkapan Layar' : 'Screenshots'}
+                {project.videoSrc
+                  ? 'Video Demo'
+                  : `${slides.length} ${lang === 'id' ? 'Tangkapan Layar' : 'Screenshots'}`}
               </span>
             </div>
             <h1 className="mt-2 text-xl md:text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
@@ -146,89 +157,114 @@ export function ProjectDetailView({
 
       <div className="w-full h-[1px] my-2" style={dashedX} />
 
-      {/* Interactive Multi-Slide Screenshot Viewer */}
+      {/* Interactive Media Showcase (Video Demo OR Multi-Slide Screenshot Viewer) */}
       <div className="px-4 md:px-6 py-4">
-        <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-100/70 dark:bg-neutral-900/60 p-3 md:p-4">
-          <div className="relative aspect-[16/10] w-full rounded-lg overflow-hidden bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 group">
-            <img
-              src={withBase(currentSlide.src)}
-              alt={pick(currentSlide.caption, lang)}
-              className="w-full h-full object-contain"
-            />
-            <button
-              type="button"
-              onClick={() =>
-                onOpenLightbox(
-                  withBase(currentSlide.src),
-                  pick(project.title, lang),
-                  pick(currentSlide.caption, lang),
-                )
-              }
-              className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-neutral-900/80 text-white text-xs font-mono backdrop-blur-sm opacity-90 hover:opacity-100 transition cursor-pointer"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
-              {lang === 'id' ? 'Perbesar' : 'Zoom'}
-            </button>
-
-            {slides.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length)
-                  }
-                  aria-label="Previous slide"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-neutral-900/75 text-white flex items-center justify-center hover:bg-neutral-900 transition cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveSlide((prev) => (prev + 1) % slides.length)}
-                  aria-label="Next slide"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-neutral-900/75 text-white flex items-center justify-center hover:bg-neutral-900 transition cursor-pointer"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </>
+        {project.videoSrc ? (
+          <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-100/70 dark:bg-neutral-900/60 p-3 md:p-4">
+            <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-[#efefeb] dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+              <video
+                src={withBase(project.videoSrc)}
+                poster={withBase(project.src)}
+                controls
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={pick(project.title, lang)}
+                className="w-full h-full object-contain"
+              />
+            </div>
+            {project.videoCaption && (
+              <p className="mt-3 text-xs font-mono text-neutral-600 dark:text-neutral-300">
+                <span className="font-semibold text-neutral-900 dark:text-white">[Video]</span>{' '}
+                {pick(project.videoCaption, lang)}
+              </p>
             )}
           </div>
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-mono text-neutral-600 dark:text-neutral-300">
-              <span className="font-semibold text-neutral-900 dark:text-white">
-                [{activeSlide + 1}/{slides.length}]
-              </span>{' '}
-              {pick(currentSlide.caption, lang)}
-            </p>
-          </div>
-
-          {/* Thumbnail Strip */}
-          <div
-            className={`mt-3 grid gap-2 ${
-              slides.length === 6 ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-5'
-            }`}
-          >
-            {slides.map((slide, idx) => (
+        ) : currentSlide ? (
+          <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-100/70 dark:bg-neutral-900/60 p-3 md:p-4">
+            <div className="relative aspect-[16/10] w-full rounded-lg overflow-hidden bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 group">
+              <img
+                src={withBase(currentSlide.src)}
+                alt={pick(currentSlide.caption, lang)}
+                className="w-full h-full object-contain"
+              />
               <button
-                key={slide.src}
                 type="button"
-                onClick={() => setActiveSlide(idx)}
-                className={`relative aspect-[16/10] rounded-md overflow-hidden border transition cursor-pointer ${
-                  idx === activeSlide
-                    ? 'border-neutral-900 dark:border-white ring-2 ring-neutral-900/20 dark:ring-white/20'
-                    : 'border-neutral-300 dark:border-neutral-700 opacity-65 hover:opacity-100'
-                }`}
+                onClick={() =>
+                  onOpenLightbox(
+                    withBase(currentSlide.src),
+                    pick(project.title, lang),
+                    pick(currentSlide.caption, lang),
+                  )
+                }
+                className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-neutral-900/80 text-white text-xs font-mono backdrop-blur-sm opacity-90 hover:opacity-100 transition cursor-pointer"
               >
-                <img
-                  src={withBase(slide.src)}
-                  alt={`Slide ${idx + 1}`}
-                  className="w-full h-full object-cover"
-                />
+                <ZoomIn className="w-3.5 h-3.5" />
+                {lang === 'id' ? 'Perbesar' : 'Zoom'}
               </button>
-            ))}
+
+              {slides.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setActiveSlide((prev) => (prev - 1 + slides.length) % slides.length)
+                    }
+                    aria-label="Previous slide"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-neutral-900/75 text-white flex items-center justify-center hover:bg-neutral-900 transition cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSlide((prev) => (prev + 1) % slides.length)}
+                    aria-label="Next slide"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-neutral-900/75 text-white flex items-center justify-center hover:bg-neutral-900 transition cursor-pointer"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs font-mono text-neutral-600 dark:text-neutral-300">
+                <span className="font-semibold text-neutral-900 dark:text-white">
+                  [{activeSlide + 1}/{slides.length}]
+                </span>{' '}
+                {pick(currentSlide.caption, lang)}
+              </p>
+            </div>
+
+            {/* Thumbnail Strip */}
+            <div
+              className={`mt-3 grid gap-2 ${
+                slides.length === 6 ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-5'
+              }`}
+            >
+              {slides.map((slide, idx) => (
+                <button
+                  key={slide.src}
+                  type="button"
+                  onClick={() => setActiveSlide(idx)}
+                  className={`relative aspect-[16/10] rounded-md overflow-hidden border transition cursor-pointer ${
+                    idx === activeSlide
+                      ? 'border-neutral-900 dark:border-white ring-2 ring-neutral-900/20 dark:ring-white/20'
+                      : 'border-neutral-300 dark:border-neutral-700 opacity-65 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src={withBase(slide.src)}
+                    alt={`Slide ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
 
       {/* Key Metrics */}
@@ -314,6 +350,13 @@ export function AllProjectsView({
   onBack: () => void;
   onSelectProject: (slug: string) => void;
 }) {
+  const [selectedCategory, setSelectedCategory] = useState<ProjectCategory>('all');
+
+  const filteredProjects =
+    selectedCategory === 'all'
+      ? blueprintProjects
+      : blueprintProjects.filter((p) => p.category === selectedCategory);
+
   return (
     <div className="w-full pb-20">
       <div className="px-4 md:px-6 pt-6 pb-4">
@@ -328,47 +371,84 @@ export function AllProjectsView({
         <h1 className="mt-3 text-xl md:text-2xl font-bold tracking-tight">
           {lang === 'id' ? 'Semua Proyek & Studi Kasus' : 'All Projects & Case Studies'}
         </h1>
+
+        {/* Category Filter Buttons */}
+        <div
+          role="tablist"
+          aria-label={lang === 'id' ? 'Filter Kategori Proyek' : 'Filter Project Categories'}
+          className="mt-3 flex flex-wrap items-center gap-1.5"
+        >
+          {projectCategories.map((cat) => {
+            const isSelected = selectedCategory === cat.key;
+            const count =
+              cat.key === 'all'
+                ? blueprintProjects.length
+                : blueprintProjects.filter((p) => p.category === cat.key).length;
+            return (
+              <button
+                key={cat.key}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => {
+                  if (selectedCategory !== cat.key) {
+                    triggerHapticAndSound('switch');
+                    setSelectedCategory(cat.key);
+                  }
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-mono border transition-all duration-200 cursor-pointer ${
+                  isSelected
+                    ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white font-semibold shadow-xs'
+                    : 'bg-white/80 dark:bg-neutral-900/70 text-neutral-600 dark:text-neutral-400 border-neutral-300/80 dark:border-neutral-700/80 hover:border-neutral-500 dark:hover:border-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
+                }`}
+              >
+                <span>{pick(cat.label, lang)}</span>
+                <span
+                  className={`text-[10px] ${
+                    isSelected
+                      ? 'text-white/75 dark:text-neutral-950/65'
+                      : 'text-neutral-400 dark:text-neutral-500'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div className="w-full h-[1px]" style={dashedX} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 relative">
-        <div
-          className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] pointer-events-none"
-          style={dashedY}
-        />
-        {blueprintProjects.map((project) => {
-          const isComingSoon = Boolean(project.isComingSoon);
+        {filteredProjects.length > 1 && (
+          <div
+            className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] pointer-events-none"
+            style={dashedY}
+          />
+        )}
+        {filteredProjects.map((project) => {
+          const categoryLabel = pick(projectCategoryLabels[project.category], lang);
+          const displayedTech = project.homeTech ?? project.tech;
           return (
             <div
               key={project.slug}
-              onClick={() => {
-                if (!isComingSoon) onSelectProject(project.slug);
-              }}
-              className={`group p-5 transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-900/40 border-b border-dashed border-neutral-300 dark:border-neutral-800 ${
-                isComingSoon ? 'cursor-default' : 'cursor-pointer'
-              }`}
+              onClick={() => onSelectProject(project.slug)}
+              className="group p-5 transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-900/40 border-b border-dashed border-neutral-300 dark:border-neutral-800 cursor-pointer"
             >
-              <div className="aspect-[16/10] w-full rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 mb-4">
-                {isComingSoon ? (
-                  <div
-                    className="w-full h-full flex flex-col items-center justify-center p-4 text-center"
-                    style={{
-                      backgroundImage:
-                        'repeating-linear-gradient(-45deg, rgba(120,120,120,0.12) 0px, rgba(120,120,120,0.12) 1px, transparent 1px, transparent 8px)',
-                    }}
-                  >
-                    <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold">
-                      Coming Soon
-                    </span>
-                    <p className="mt-2 text-xs font-mono text-neutral-500 dark:text-neutral-400">
-                      {project.comingSoonNote
-                        ? pick(project.comingSoonNote, lang)
-                        : lang === 'id'
-                          ? 'Sedang dalam tahap pengembangan MVP'
-                          : 'MVP currently in development'}
-                    </p>
-                  </div>
+              <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 mb-4">
+                {project.videoSrc ? (
+                  <video
+                    src={withBase(project.videoSrc)}
+                    poster={withBase(project.src)}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    aria-label={pick(project.title, lang)}
+                    className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
+                  />
                 ) : (
                   <img
                     src={withBase(project.src)}
@@ -378,46 +458,50 @@ export function AllProjectsView({
                 )}
               </div>
               <div className="flex items-center justify-between gap-2">
-                <span
-                  className={`text-[11px] font-mono ${
-                    isComingSoon
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-emerald-600 dark:text-emerald-400'
-                  }`}
-                >
-                  {isComingSoon
-                    ? 'Coming Soon'
-                    : project.status === 'live'
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                    {project.status === 'live'
                       ? lang === 'id'
                         ? 'Selesai & Aktif'
                         : 'Live & Verified'
                       : project.status}
-                </span>
-                {!isComingSoon && (
-                  <span className="text-[11px] font-mono text-neutral-400">
-                    {project.gallery.length} {lang === 'id' ? 'Layar' : 'Slides'}
                   </span>
-                )}
+                  <span className="text-[10.5px] font-mono px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
+                    {categoryLabel}
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-400">
+                  {project.videoSrc ? (
+                    <>
+                      <Play className="w-2.5 h-2.5 fill-current" />
+                      <span>Video Demo</span>
+                    </>
+                  ) : (
+                    <>
+                      {project.gallery.length} {lang === 'id' ? 'Layar' : 'Slides'}
+                    </>
+                  )}
+                </span>
               </div>
-              <h2
-                className={`mt-1 text-base font-semibold text-neutral-900 dark:text-neutral-100 ${
-                  isComingSoon ? '' : 'group-hover:underline'
-                }`}
-              >
+              <h2 className="mt-1.5 text-base font-semibold text-neutral-900 dark:text-neutral-100 group-hover:underline">
                 {pick(project.title, lang)}
               </h2>
               <p className="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
                 {pick(project.description, lang)}
               </p>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {project.tech.map((t) => (
-                  <span
-                    key={t}
-                    className="px-2 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
-                  >
-                    {techNames[t] || t}
-                  </span>
-                ))}
+                {displayedTech.map((t) => {
+                  const Icon = iconMap[t];
+                  return (
+                    <span
+                      key={t}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
+                    >
+                      {Icon && <Icon className="w-3 h-3" />}
+                      {techNames[t] || t}
+                    </span>
+                  );
+                })}
               </div>
             </div>
           );
@@ -1223,6 +1307,15 @@ export function CommandMenuModal({
       icon: <FolderGit2 className="w-4 h-4" />,
       action: () => {
         onSelectProject('klinik-medinara');
+        onClose();
+      },
+    },
+    {
+      group: lang === 'id' ? 'Studi Kasus Proyek' : 'Project Case Studies',
+      label: 'CleanFlow: Data Profiling, Cleaning & NLP Preprocessing (Full-Stack)',
+      icon: <FolderGit2 className="w-4 h-4" />,
+      action: () => {
+        onSelectProject('cleanflow');
         onClose();
       },
     },

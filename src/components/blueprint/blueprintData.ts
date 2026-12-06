@@ -11,7 +11,7 @@ import {
   ServerCog,
   Headset,
   ShieldCheck,
-  FlaskConical,
+  HardDrive,
 } from 'lucide-react';
 import {
   SiPython,
@@ -26,6 +26,15 @@ import {
   SiStreamlit,
   SiGooglecolab,
   SiClaude,
+  SiFastapi,
+  SiNextdotjs,
+  SiReact,
+  SiTypescript,
+  SiTailwindcss,
+  SiDocker,
+  SiGithubactions,
+  SiPytest,
+  SiApacheparquet,
 } from 'react-icons/si';
 import { VscVscode } from 'react-icons/vsc';
 import { TbBrandOffice } from 'react-icons/tb';
@@ -46,6 +55,16 @@ export type TechKey =
   | 'sqlite'
   | 'openpyxl'
   | 'pytest'
+  | 'fastapi'
+  | 'pyarrow'
+  | 'nextjs'
+  | 'react'
+  | 'typescript'
+  | 'tailwind'
+  | 'sheetjs'
+  | 'indexeddb'
+  | 'docker'
+  | 'githubactions'
   | 'excel'
   | 'pivottable'
   | 'xlookup'
@@ -70,7 +89,17 @@ export const iconMap: Record<TechKey, TechIcon> = {
   bcrypt: ShieldCheck,
   sqlite: Database,
   openpyxl: FileSpreadsheet,
-  pytest: FlaskConical,
+  pytest: SiPytest,
+  fastapi: SiFastapi,
+  pyarrow: SiApacheparquet,
+  nextjs: SiNextdotjs,
+  react: SiReact,
+  typescript: SiTypescript,
+  tailwind: SiTailwindcss,
+  sheetjs: FileSpreadsheet,
+  indexeddb: HardDrive,
+  docker: SiDocker,
+  githubactions: SiGithubactions,
   excel: FileSpreadsheet,
   pivottable: Table2,
   xlookup: BarChart3,
@@ -95,8 +124,18 @@ export const techNames: Record<TechKey, string> = {
   sqlalchemy: 'SQLAlchemy',
   bcrypt: 'bcrypt',
   sqlite: 'SQLite',
-  openpyxl: 'openpyxl',
-  pytest: 'pytest',
+  openpyxl: 'OpenPyXL',
+  pytest: 'Pytest',
+  fastapi: 'FastAPI',
+  pyarrow: 'PyArrow',
+  nextjs: 'Next.js',
+  react: 'React',
+  typescript: 'TypeScript',
+  tailwind: 'Tailwind CSS',
+  sheetjs: 'SheetJS',
+  indexeddb: 'IndexedDB',
+  docker: 'Docker',
+  githubactions: 'GitHub Actions',
   excel: 'Microsoft Excel',
   pivottable: 'Pivot Table & Slicer',
   xlookup: 'XLOOKUP & SUMIFS',
@@ -332,14 +371,39 @@ export const blueprintExperiences: BlueprintExperience[] = [
   },
 ];
 
+export type ProjectCategory = 'all' | 'machine-learning' | 'data-analytics' | 'full-stack';
+
+export const projectCategories: {
+  key: ProjectCategory;
+  label: { id: string; en: string };
+}[] = [
+  { key: 'all', label: { id: 'All', en: 'All' } },
+  { key: 'machine-learning', label: { id: 'Machine Learning', en: 'Machine Learning' } },
+  { key: 'data-analytics', label: { id: 'Data & Analisis', en: 'Data & Analytics' } },
+  { key: 'full-stack', label: { id: 'Full-Stack', en: 'Full-Stack' } },
+];
+
+export const projectCategoryLabels: Record<
+  Exclude<ProjectCategory, 'all'>,
+  { id: string; en: string }
+> = {
+  'machine-learning': { id: 'Machine Learning', en: 'Machine Learning' },
+  'data-analytics': { id: 'Data & Analisis', en: 'Data & Analytics' },
+  'full-stack': { id: 'Full-Stack', en: 'Full-Stack' },
+};
+
 export interface BlueprintProject {
   slug: string;
+  category: Exclude<ProjectCategory, 'all'>;
   title: { id: string; en: string };
   imageTitle: string;
   src: string;
+  videoSrc?: string;
+  videoCaption?: { id: string; en: string };
   gallery: { src: string; caption: { id: string; en: string } }[];
   description: { id: string; en: string };
   longDescription: { id: string[]; en: string[] };
+  homeTech?: TechKey[];
   tech: TechKey[];
   live?: string;
   downloads?: { file: string; label: { id: string; en: string } }[];
@@ -353,6 +417,7 @@ export interface BlueprintProject {
 export const blueprintProjects: BlueprintProject[] = [
   {
     slug: 'mobile-jkn',
+    category: 'machine-learning',
     title: {
       id: 'Analisis Sentimen & Dashboard Interaktif Mobile JKN',
       en: 'Mobile JKN Sentiment Analysis & Interactive Dashboard',
@@ -434,6 +499,7 @@ export const blueprintProjects: BlueprintProject[] = [
   },
   {
     slug: 'klinik-medinara',
+    category: 'data-analytics',
     title: {
       id: 'Analisis Operasional, Finansial & Audit Data Klinik Medinara',
       en: 'Klinik Medinara Operations, Financial & Medical Data Quality Dashboard',
@@ -520,50 +586,72 @@ export const blueprintProjects: BlueprintProject[] = [
     ],
   },
   {
-    slug: 'mini-it-helpdesk',
+    slug: 'cleanflow',
+    category: 'full-stack',
     title: {
-      id: 'Mini IT Helpdesk & Sistem Manajemen Tiket',
-      en: 'Mini IT Helpdesk & Ticketing Management System',
+      id: 'CleanFlow: Profiling, Pembersihan Data & Prapemrosesan NLP',
+      en: 'CleanFlow: Data Profiling, Cleaning & NLP Preprocessing',
     },
-    imageTitle: 'Mini IT Helpdesk Web App',
-    src: '',
+    imageTitle: 'CleanFlow Interactive Demo',
+    src: 'images/projects/cleanflow-poster.webp',
+    videoSrc: 'videos/cleanflow-demo.mp4',
+    videoCaption: {
+      id: 'Demo Alur Kerja CleanFlow: Unggah CSV/Excel, Profiling Otomatis, 21 Operasi Pembersihan, Audit Kualitas & Ekspor Skrip Python',
+      en: 'CleanFlow Workflow Demo: CSV/Excel Ingestion, Automatic Profiling, 21 Cleaning Operations, Quality Audit & Python Script Export',
+    },
     gallery: [],
     description: {
-      id: 'Aplikasi web berbasis peran (User & Admin) untuk melaporkan dan mengelola tiket kendala IT kantor/instansi dengan autentikasi password bcrypt, filter status/kategori/prioritas, serta dashboard statistik tren tiket harian dan rata-rata waktu penyelesaian di PostgreSQL (Supabase).',
-      en: 'Role-based web application (User & Admin) for reporting and managing office IT support tickets, featuring bcrypt password hashing, status/category/priority filters, and an admin analytics view for daily ticket trends and mean resolution time on PostgreSQL (Supabase).',
+      id: 'Aplikasi web hybrid untuk data profiling, pembersihan data tabular (21 operasi + 4 tahap NLP), dan kompilasi otomatis ke skrip Python (pandas>=3.0). Berjalan 100% langsung di browser dengan IndexedDB maupun full-stack bersama FastAPI, Pandas, dan PyArrow.',
+      en: 'Hybrid web application for tabular data profiling, cleaning (21 operations + 4 NLP stages), and automatic compilation into runnable Python (pandas>=3.0) scripts. Runs 100% locally in-browser with IndexedDB or full-stack with FastAPI, Pandas, and PyArrow.',
     },
-    longDescription: { id: [], en: [] },
-    tech: ['python', 'streamlit', 'postgresql', 'sqlalchemy', 'bcrypt'],
-    status: 'coming-soon',
-    hasPin: false,
-    isComingSoon: true,
-    comingSoonNote: {
-      id: 'Pelaporan Tiket IT, 2 Peran (User/Admin) & Statistik Penyelesaian',
-      en: 'Role-Based IT Ticketing & Resolution Analytics MVP',
+    longDescription: {
+      id: [
+        'Saya membangun CleanFlow, aplikasi web untuk data profiling, pembersihan data tabular, dan prapemrosesan teks NLP berbasis pipeline non-destruktif. Aplikasi ini mendukung unggahan file CSV hingga 50 MB (dengan deteksi otomatis delimiter serta encoding UTF-8 dan CP1252) maupun workbook Excel multi-sheet, serta menyediakan 21 operasi pembersihan mulai dari filter baris, penanganan nilai kosong dan outlier, fungsi harian ala Excel (TRIM, LEN, Split Column, Merge Columns), hingga 4 tahap prapemrosesan NLP yang setiap langkahnya tersusun berurutan dan otomatis dikompilasi menjadi skrip Python (pandas>=3.0) siap jalan.',
+        'Modul profiling otomatis mendeteksi 8 tipe logis kolom (INT, FLT, STR, TEXT, URL, DATE, BOOL, MIXED), menghitung rasio missing value, skewness untuk merekomendasikan imputasi median atau mean, serta menandai anomali ekstrem menggunakan IQR (1,5x) dan Z-Score. Pada pengujian dataset demo e-commerce (1.240 baris x 7 kolom), penerapan 5 temuan otomatis meningkatkan skor kualitas data dari 88/100 menjadi 98/100 dengan menghapus 19 duplikat, menyeragamkan format tanggal campuran ke ISO YYYY-MM-DD, merapikan 219 spasi berlebih dan 672 perbedaan kapitalisasi, serta mengonversi string mata uang Rp ke tipe numerik. Engine teksnya juga diuji pada dataset katalog e-commerce nyata berukuran 12.615 baris x 15 kolom untuk menangani karakter rusak (mojibake), pembersihan simbol/HTML, dan penghapusan stopword Bahasa Indonesia serta Inggris.',
+        'Dari sisi arsitektur, CleanFlow dirancang hybrid agar dapat dijalankan 100% langsung di browser pada GitHub Pages (dengan penyimpanan riwayat di IndexedDB sehingga dataset sensitif pengguna tidak pernah meninggalkan perangkat), sekaligus tetap menyediakan backend FastAPI, Pandas, dan PyArrow untuk kebutuhan lokal atau self-host dengan ekspor format Parquet. Sebelum mengunduh hasil ke CSV, Excel, Parquet, resep JSON, atau skrip Python, pengguna dapat meninjau perbandingan metrik awal dan akhir lewat panel Audit Kualitas, sementara konsistensi eksekusi pipeline dan skrip hasil generate diverifikasi melalui 8 skenario pengujian otomatis (pytest).',
+      ],
+      en: [
+        'I built CleanFlow, a web application for data profiling, tabular data cleaning, and NLP text preprocessing built around a non-destructive pipeline. It supports CSV uploads up to 50 MB (with automatic delimiter detection and UTF-8 / CP1252 encoding support) as well as multi-sheet Excel workbooks, offering 21 cleaning operations ranging from row filtering, missing-value and outlier handling, and daily Excel-style functions (TRIM, LEN, Split Column, Merge Columns) to 4 NLP preprocessing stages where every ordered step compiles automatically into a ready-to-run Python (pandas>=3.0) script.',
+        'Its automatic profiling module detects 8 logical column types (INT, FLT, STR, TEXT, URL, DATE, BOOL, MIXED), computes missing-value ratios and skewness to recommend median or mean imputation, and flags extreme anomalies with IQR (1.5x) and Z-Score checks. On the e-commerce demo dataset (1,240 rows x 7 columns), applying 5 automated findings lifted the data quality score from 88/100 to 98/100 by removing 19 duplicates, standardizing mixed date formats to ISO YYYY-MM-DD, cleaning 219 extra spaces and 672 casing inconsistencies, and parsing Rp currency strings into numeric values. The text engine was also stress-tested on a real 12,615-row x 15-column e-commerce catalog dataset to fix mojibake encoding glitches, strip symbols/HTML, and remove Indonesian and English stopwords.',
+        'Architecturally, CleanFlow uses a hybrid design that runs 100% directly in the browser on GitHub Pages (persisting history in IndexedDB so sensitive datasets never leave the user device), while also providing a FastAPI, Pandas, and PyArrow backend for local or self-hosted deployments with Apache Parquet export. Before exporting results to CSV, Excel, Parquet, JSON recipes, or Python scripts, users can compare before-and-after metrics in the Quality Audit panel, while pipeline consistency and generated scripts are verified through 8 automated pytest scenarios.',
+      ],
     },
-  },
-  {
-    slug: 'excel-csv-validator',
-    title: {
-      id: 'Excel/CSV Importer dengan Validasi Kualitas Data',
-      en: 'Config-Driven Excel/CSV Importer & Data Validator',
-    },
-    imageTitle: 'Excel/CSV Importer & Validator',
-    src: '',
-    gallery: [],
-    description: {
-      id: 'Aplikasi pengunggah file .xlsx/.csv mentah dengan aturan validasi terpusat berbasis konfigurasi (kolom wajib, tipe data, format tanggal, rentang angka, dan cek duplikat), unduhan laporan baris error beserta alasannya, serta penyimpanan khusus baris valid ke database lengkap dengan log riwayat import.',
-      en: 'Data ingestion app that validates messy .xlsx/.csv uploads against a centralized rule config (required columns, data types, date formats, numeric ranges, and duplicate checks), exports row-level error reports, and commits only valid rows to the database with import audit logs.',
-    },
-    longDescription: { id: [], en: [] },
-    tech: ['python', 'streamlit', 'pandas', 'sqlalchemy', 'openpyxl', 'sqlite', 'pytest'],
-    status: 'coming-soon',
-    hasPin: false,
-    isComingSoon: true,
-    comingSoonNote: {
-      id: 'Pemeriksaan Kualitas Data, Laporan Error & Riwayat Log Import',
-      en: 'Data Quality Gatekeeper, Error Report Export & Import Audit Log',
-    },
+    homeTech: [
+      'python',
+      'pandas',
+      'fastapi',
+      'nextjs',
+      'typescript',
+      'tailwind',
+      'docker',
+      'githubactions',
+    ],
+    tech: [
+      'python',
+      'pandas',
+      'numpy',
+      'fastapi',
+      'pyarrow',
+      'openpyxl',
+      'pytest',
+      'nextjs',
+      'react',
+      'typescript',
+      'tailwind',
+      'sheetjs',
+      'indexeddb',
+      'docker',
+      'githubactions',
+    ],
+    live: 'https://ravaelchessario24.github.io/cleanflow/',
+    status: 'live',
+    hasPin: true,
+    metrics: [
+      { label: { id: 'Operasi Pembersihan', en: 'Cleaning Operations' }, value: '21' },
+      { label: { id: 'Skor Kualitas Demo', en: 'Demo Quality Score' }, value: '88 → 98' },
+      { label: { id: 'Dataset Uji Katalog', en: 'Catalog Stress Test' }, value: '12.615' },
+      { label: { id: 'Skenario Pytest', en: 'Pytest Scenarios' }, value: '8/8' },
+    ],
   },
 ];
 

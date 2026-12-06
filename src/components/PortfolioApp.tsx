@@ -8,6 +8,7 @@ import {
   FileText,
   Mail,
   Moon,
+  Play,
   Search,
   Sun,
   X,
@@ -26,8 +27,11 @@ import {
 } from './blueprint/BlueprintHelpers';
 import {
   type Lang,
+  type ProjectCategory,
   blueprintExperiences,
   blueprintProjects,
+  projectCategories,
+  projectCategoryLabels,
   blueprintSkillGroups,
   blueprintCertifications,
   blueprintCoursework,
@@ -75,6 +79,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const [isDark, setIsDark] = useState<boolean>(false);
   const [view, setView] = useState<BlueprintView>('home');
   const [activeProjectSlug, setActiveProjectSlug] = useState<string>('mobile-jkn');
+  const [projectCategory, setProjectCategory] = useState<ProjectCategory>('all');
   const [openExpIndex, setOpenExpIndex] = useState<number | null>(null);
   const [showAllMovies, setShowAllMovies] = useState(false);
   const [showAllMusicArtists, setShowAllMusicArtists] = useState(false);
@@ -906,172 +911,234 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
             {/* ================================================================
-               2. PROJECTS SECTION (2-column blueprint cards)
+               2. PROJECTS SECTION (2-column blueprint cards + category filters)
                ================================================================ */}
-            <section id="projects" className="w-full py-2 scroll-mt-16">
-              <div className="px-4 pb-3.5">
-                <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  {lang === 'id' ? 'Proyek' : 'Projects'}
-                </h2>
-              </div>
+            {(() => {
+              const filteredProjects =
+                projectCategory === 'all'
+                  ? blueprintProjects
+                  : blueprintProjects.filter((p) => p.category === projectCategory);
+              const totalProjects = filteredProjects.length;
+              return (
+                <section id="projects" className="w-full py-2 scroll-mt-16">
+                  <div className="px-4 pb-3.5 flex flex-col gap-3">
+                    <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
+                      {lang === 'id' ? 'Proyek' : 'Projects'}
+                    </h2>
 
-              <div className="relative">
-                <div className="w-full h-[1px]" style={dashedX} />
-                <div
-                  className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] pointer-events-none z-10"
-                  style={dashedY}
-                />
-
-                <div className="grid grid-cols-1 md:grid-cols-2">
-                  {blueprintProjects.map((project, index) => {
-                    const isComingSoon = Boolean(project.isComingSoon);
-                    const totalProjects = blueprintProjects.length;
-                    const notLastMobile = index < totalProjects - 1;
-                    const notLastDesktopRow = index < totalProjects - (totalProjects % 2 === 0 ? 2 : 1);
-                    return (
-                      <div
-                        key={project.slug}
-                        onClick={() => {
-                          if (!isComingSoon) openProjectDetail(project.slug);
-                        }}
-                        className={`group p-4 transition-colors duration-300 hover:bg-neutral-100/40 dark:hover:bg-neutral-900/30 relative ${
-                          isComingSoon ? 'cursor-default' : 'cursor-pointer'
-                        } ${
-                          notLastMobile
-                            ? 'border-b border-dashed border-neutral-300/80 dark:border-neutral-800'
-                            : ''
-                        } ${notLastDesktopRow ? '' : 'md:border-b-0'}`}
-                      >
-                        {/* Framed Preview Container */}
-                        <div
-                          data-bp="card"
-                          className="relative aspect-[15/10] w-full rounded-2xl border border-neutral-200 dark:border-neutral-800 p-1.5 bg-neutral-100/60 dark:bg-neutral-900/40"
-                        >
-                          {isComingSoon ? (
-                            <div
-                              className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-900 border border-dashed border-neutral-300 dark:border-neutral-700 flex flex-col items-center justify-center p-4 text-center"
-                              style={{
-                                backgroundImage:
-                                  'repeating-linear-gradient(-45deg, rgba(120,120,120,0.12) 0px, rgba(120,120,120,0.12) 1px, transparent 1px, transparent 8px)',
-                              }}
-                            >
-                              <span className="px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-widest bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold">
-                                Coming Soon
-                              </span>
-                              <p className="mt-2.5 text-xs font-mono text-neutral-500 dark:text-neutral-400 max-w-[260px] leading-relaxed">
-                                {project.comingSoonNote
-                                  ? pick(project.comingSoonNote, lang)
-                                  : lang === 'id'
-                                    ? 'Sedang dalam tahap pengembangan MVP'
-                                    : 'MVP currently in development'}
-                              </p>
-                            </div>
-                          ) : (
-                            <div className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-950">
-                              <img
-                                src={withBase('banner-light.jpg')}
-                                alt=""
-                                className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 block dark:hidden"
-                              />
-                              <img
-                                src={withBase('banner-dark.jpg')}
-                                alt=""
-                                className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 hidden dark:block"
-                              />
-                              <div className="absolute inset-0 bg-neutral-100 dark:bg-neutral-900 group-hover:bg-black/15 dark:group-hover:bg-black/30 transition-colors duration-300" />
-
-                              {/* Slide Count Pill */}
-                              <span className="absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-black/75 text-white backdrop-blur-sm">
-                                {project.gallery.length}{' '}
-                                {lang === 'id' ? 'Tangkapan Layar' : 'Screenshots'}
-                              </span>
-
-                              {/* Floating Bottom Screenshot Card */}
-                              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-all duration-500 group-hover:scale-[1.03]">
-                                <img
-                                  src={withBase(project.src)}
-                                  alt={pick(project.title, lang)}
-                                  className="w-full h-full object-cover object-top"
-                                />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Title + Action Icons */}
-                        <div className="mt-3 px-1 flex items-start justify-between gap-2">
-                          <h3
-                            className={`text-sm font-semibold text-neutral-900 dark:text-neutral-100 leading-snug ${
-                              isComingSoon ? '' : 'group-hover:underline'
+                    {/* Category Filter Buttons */}
+                    <div
+                      role="tablist"
+                      aria-label={lang === 'id' ? 'Filter Kategori Proyek' : 'Filter Project Categories'}
+                      className="flex flex-wrap items-center gap-1.5"
+                    >
+                      {projectCategories.map((cat) => {
+                        const isSelected = projectCategory === cat.key;
+                        const count =
+                          cat.key === 'all'
+                            ? blueprintProjects.length
+                            : blueprintProjects.filter((p) => p.category === cat.key).length;
+                        return (
+                          <button
+                            key={cat.key}
+                            type="button"
+                            role="tab"
+                            aria-selected={isSelected}
+                            data-project-filter={cat.key}
+                            onClick={() => {
+                              if (projectCategory !== cat.key) {
+                                triggerHapticAndSound('switch');
+                                setProjectCategory(cat.key);
+                              }
+                            }}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-mono border transition-all duration-200 cursor-pointer ${
+                              isSelected
+                                ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white font-semibold shadow-xs'
+                                : 'bg-white/80 dark:bg-neutral-900/70 text-neutral-600 dark:text-neutral-400 border-neutral-300/80 dark:border-neutral-700/80 hover:border-neutral-500 dark:hover:border-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
                             }`}
                           >
-                            {pick(project.title, lang)}
-                          </h3>
-
-                          {!isComingSoon && (
-                            <div
-                              className="flex items-center gap-2 text-neutral-500 shrink-0"
-                              onClick={(e) => e.stopPropagation()}
+                            <span>{pick(cat.label, lang)}</span>
+                            <span
+                              className={`text-[10px] ${
+                                isSelected
+                                  ? 'text-white/75 dark:text-neutral-950/65'
+                                  : 'text-neutral-400 dark:text-neutral-500'
+                              }`}
                             >
-                              {project.live ? (
-                                <a
-                                  href={project.live}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  title={lang === 'id' ? 'Buka Live Demo' : 'Open Live Demo'}
-                                  className="hover:text-neutral-900 dark:hover:text-white transition"
-                                >
-                                  <ExternalLink className="w-3.5 h-3.5" />
-                                </a>
-                              ) : project.downloads?.[0] ? (
-                                <a
-                                  href={withBase(project.downloads[0].file)}
-                                  download
-                                  title={pick(project.downloads[0].label, lang)}
-                                  className="hover:text-neutral-900 dark:hover:text-white transition"
-                                >
-                                  <Download className="w-3.5 h-3.5" />
-                                </a>
-                              ) : null}
-                              <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              {count}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="relative">
+                    <div className="w-full h-[1px]" style={dashedX} />
+                    {totalProjects > 1 && (
+                      <div
+                        className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] pointer-events-none z-10"
+                        style={dashedY}
+                      />
+                    )}
+
+                    <div className="grid grid-cols-1 md:grid-cols-2">
+                      {filteredProjects.map((project, index) => {
+                        const isComingSoon = Boolean(project.isComingSoon);
+                        const notLastMobile = index < totalProjects - 1;
+                        const lastRowStart =
+                          totalProjects % 2 === 0 ? totalProjects - 2 : totalProjects - 1;
+                        const notLastDesktopRow = index < lastRowStart;
+                        const displayedTech = project.homeTech ?? project.tech.slice(0, 4);
+                        const categoryLabel = pick(projectCategoryLabels[project.category], lang);
+                        return (
+                          <div
+                            key={project.slug}
+                            data-project-card={project.slug}
+                            onClick={() => {
+                              if (!isComingSoon) openProjectDetail(project.slug);
+                            }}
+                            className={`group p-4 transition-colors duration-300 hover:bg-neutral-100/40 dark:hover:bg-neutral-900/30 relative ${
+                              isComingSoon ? 'cursor-default' : 'cursor-pointer'
+                            } ${
+                              notLastMobile
+                                ? 'border-b border-dashed border-neutral-300/80 dark:border-neutral-800'
+                                : ''
+                            } ${notLastDesktopRow ? '' : 'md:border-b-0'}`}
+                          >
+                            {/* Framed Preview Container */}
+                            <div
+                              data-bp="card"
+                              className="relative aspect-[15/10] w-full rounded-2xl border border-neutral-200 dark:border-neutral-800 p-1.5 bg-neutral-100/60 dark:bg-neutral-900/40"
+                            >
+                              <div className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-950">
+                                <img
+                                  src={withBase('banner-light.jpg')}
+                                  alt=""
+                                  className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 block dark:hidden"
+                                />
+                                <img
+                                  src={withBase('banner-dark.jpg')}
+                                  alt=""
+                                  className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 hidden dark:block"
+                                />
+                                <div className="absolute inset-0 bg-neutral-100 dark:bg-neutral-900 group-hover:bg-black/15 dark:group-hover:bg-black/30 transition-colors duration-300" />
+
+                                {/* Category Pill (Top-Left) */}
+                                <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/88 dark:bg-neutral-950/80 text-neutral-800 dark:text-neutral-200 border border-black/10 dark:border-white/15 backdrop-blur-sm">
+                                  {categoryLabel}
+                                </span>
+
+                                {/* Video / Slide Count Pill (Top-Right) */}
+                                <span className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-black/75 text-white backdrop-blur-sm">
+                                  {project.videoSrc ? (
+                                    <>
+                                      <Play className="w-2.5 h-2.5 fill-current" />
+                                      <span>Video Demo</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      {project.gallery.length}{' '}
+                                      {lang === 'id' ? 'Tangkapan Layar' : 'Screenshots'}
+                                    </>
+                                  )}
+                                </span>
+
+                                {/* Floating Bottom Preview Card (Video or Screenshot) */}
+                                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-all duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900">
+                                  {project.videoSrc ? (
+                                    <video
+                                      src={withBase(project.videoSrc)}
+                                      poster={withBase(project.src)}
+                                      autoPlay
+                                      muted
+                                      loop
+                                      playsInline
+                                      preload="metadata"
+                                      aria-label={pick(project.title, lang)}
+                                      className="w-full h-full object-cover object-center"
+                                    />
+                                  ) : (
+                                    <img
+                                      src={withBase(project.src)}
+                                      alt={pick(project.title, lang)}
+                                      className="w-full h-full object-cover object-top"
+                                    />
+                                  )}
+                                </div>
+                              </div>
                             </div>
-                          )}
-                        </div>
 
-                        {/* Short Description */}
-                        <p className="mt-1 px-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
-                          {pick(project.description, lang)}
-                        </p>
+                            {/* Title + Action Icons */}
+                            <div className="mt-3 px-1 flex items-start justify-between gap-2">
+                              <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 leading-snug group-hover:underline">
+                                {pick(project.title, lang)}
+                              </h3>
 
-                        {/* Tech Stack Pills */}
-                        <div className="mt-2.5 px-1 flex flex-wrap gap-1">
-                          {project.tech.slice(0, 4).map((t) => {
-                            const Icon = iconMap[t];
-                            return (
-                              <span
-                                key={t}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800/90 text-neutral-600 dark:text-neutral-300 border border-neutral-300/60 dark:border-neutral-700"
+                              <div
+                                className="flex items-center gap-2 text-neutral-500 shrink-0"
+                                onClick={(e) => e.stopPropagation()}
                               >
-                                {Icon && <Icon className="w-3 h-3" />}
-                                {techNames[t] || t}
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                                {project.live ? (
+                                  <a
+                                    href={project.live}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title={lang === 'id' ? 'Buka Live Demo' : 'Open Live Demo'}
+                                    className="hover:text-neutral-900 dark:hover:text-white transition"
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                  </a>
+                                ) : project.downloads?.[0] ? (
+                                  <a
+                                    href={withBase(project.downloads[0].file)}
+                                    download
+                                    title={pick(project.downloads[0].label, lang)}
+                                    className="hover:text-neutral-900 dark:hover:text-white transition"
+                                  >
+                                    <Download className="w-3.5 h-3.5" />
+                                  </a>
+                                ) : null}
+                                <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                              </div>
+                            </div>
 
-                <div className="w-full h-[1px]" style={dashedX} />
-              </div>
+                            {/* Short Description */}
+                            <p className="mt-1 px-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
+                              {pick(project.description, lang)}
+                            </p>
 
-              <div data-bp="cta" className="mt-6 flex justify-center">
-                <SoftPillButton onClick={() => navigateToView('projects')}>
-                  {lang === 'id' ? 'Lihat Semua Proyek' : 'View All Projects'}
-                </SoftPillButton>
-              </div>
-            </section>
+                            {/* Tech Stack Pills */}
+                            <div className="mt-2.5 px-1 flex flex-wrap gap-1">
+                              {displayedTech.map((t) => {
+                                const Icon = iconMap[t];
+                                return (
+                                  <span
+                                    key={t}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800/90 text-neutral-600 dark:text-neutral-300 border border-neutral-300/60 dark:border-neutral-700"
+                                  >
+                                    {Icon && <Icon className="w-3 h-3" />}
+                                    {techNames[t] || t}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="w-full h-[1px]" style={dashedX} />
+                  </div>
+
+                  <div data-bp="cta" className="mt-6 flex justify-center">
+                    <SoftPillButton onClick={() => navigateToView('projects')}>
+                      {lang === 'id' ? 'Lihat Semua Proyek' : 'View All Projects'}
+                    </SoftPillButton>
+                  </div>
+                </section>
+              );
+            })()}
 
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
