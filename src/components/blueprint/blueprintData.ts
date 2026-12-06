@@ -406,6 +406,7 @@ export interface BlueprintProject {
   homeTech?: TechKey[];
   tech: TechKey[];
   live?: string;
+  liveLabel?: { id: string; en: string };
   downloads?: { file: string; label: { id: string; en: string } }[];
   status: 'live' | 'building' | 'research' | 'coming-soon';
   hasPin: boolean;
@@ -644,14 +645,9 @@ export const blueprintProjects: BlueprintProject[] = [
       'githubactions',
     ],
     live: 'https://ravaelchessario24.github.io/cleanflow/',
+    liveLabel: { id: 'Buka CleanFlow', en: 'Open CleanFlow' },
     status: 'live',
     hasPin: true,
-    metrics: [
-      { label: { id: 'Operasi Pembersihan', en: 'Cleaning Operations' }, value: '21' },
-      { label: { id: 'Skor Kualitas Demo', en: 'Demo Quality Score' }, value: '88 → 98' },
-      { label: { id: 'Dataset Uji Katalog', en: 'Catalog Stress Test' }, value: '12.615' },
-      { label: { id: 'Skenario Pytest', en: 'Pytest Scenarios' }, value: '8/8' },
-    ],
   },
 ];
 

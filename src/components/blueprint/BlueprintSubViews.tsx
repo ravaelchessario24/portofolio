@@ -129,7 +129,13 @@ export function ProjectDetailView({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:opacity-90 transition"
               >
-                <span>{lang === 'id' ? 'Buka Live Demo' : 'Open Live Demo'}</span>
+                <span>
+                  {project.liveLabel
+                    ? pick(project.liveLabel, lang)
+                    : lang === 'id'
+                      ? 'Buka Live Demo'
+                      : 'Open Live Demo'}
+                </span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             )}

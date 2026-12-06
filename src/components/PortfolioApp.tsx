@@ -1084,7 +1084,13 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                     href={project.live}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    title={lang === 'id' ? 'Buka Live Demo' : 'Open Live Demo'}
+                                    title={
+                                      project.liveLabel
+                                        ? pick(project.liveLabel, lang)
+                                        : lang === 'id'
+                                          ? 'Buka Live Demo'
+                                          : 'Open Live Demo'
+                                    }
                                     className="hover:text-neutral-900 dark:hover:text-white transition"
                                   >
                                     <ExternalLink className="w-3.5 h-3.5" />
