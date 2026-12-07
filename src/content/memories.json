@@ -35,7 +35,7 @@
       "id": "wisuda",
       "caption": {
         "id": "wisuda",
-        "en": "wisuda"
+        "en": "graduation"
       },
       "image": "/memories/wisuda.webp",
       "audio": "/memories/audio/wisuda.mp3",
@@ -95,7 +95,7 @@
       "id": "meditasi",
       "caption": {
         "id": "meditasi",
-        "en": "meditasi"
+        "en": "meditation"
       },
       "image": "/memories/meditasi.webp",
       "audio": "/memories/audio/meditasi.mp3",
@@ -245,7 +245,7 @@
       "id": "kawan-kampus",
       "caption": {
         "id": "kuliah",
-        "en": "kuliah"
+        "en": "college"
       },
       "image": "/memories/kawan-kampus.webp",
       "audio": "/memories/audio/kuliah.mp3",
@@ -305,7 +305,7 @@
       "id": "satu-angkatan",
       "caption": {
         "id": "masih disana",
-        "en": "masih disana"
+        "en": "still there"
       },
       "image": "/memories/satu-angkatan.webp",
       "audio": "/memories/audio/satu-angkatan.mp3",

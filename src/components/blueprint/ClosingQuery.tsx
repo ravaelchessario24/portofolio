@@ -184,14 +184,16 @@ export function ClosingQuery({ lang }: ClosingQueryProps) {
         ref={cardRef}
         className="mt-8 max-w-[720px] w-full mx-auto rounded-[16px] bg-[#0a0a0a] text-[#fafafa] overflow-hidden text-left border border-transparent dark:border-white/[0.12]"
       >
-        {/* Static SQL Code */}
+        {/* Localized SQL Code */}
         <pre className="m-0 p-[24px] font-mono text-[13px] sm:text-[14px] leading-[1.9] text-[#d4d4d4] overflow-x-auto">
           <code>
-            <span className="text-white font-medium">SELECT</span> nama, bidang, tipe{'\n'}
+            <span className="text-white font-medium">SELECT</span>{' '}
+            {lang === 'id' ? 'nama, bidang, tipe' : 'name, roles, availability'}
+            {'\n'}
             <span className="text-white font-medium">FROM</span>
             {'   '}ravael{'\n'}
             <span className="text-white font-medium">WHERE</span>
-            {'  '}status = &apos;terbuka&apos;;
+            {'  '}status = &apos;{lang === 'id' ? 'terbuka' : 'open'}&apos;;
           </code>
         </pre>
 
@@ -208,9 +210,9 @@ export function ClosingQuery({ lang }: ClosingQueryProps) {
                   {/* Desktop / Tablet Result Table (>= 640px) */}
                   <div className="hidden sm:block">
                     <div className="cq-result-header grid grid-cols-[0.8fr_2.2fr_1.2fr] gap-[12px] px-[24px] py-[12px] text-[#a3a3a3] border-b border-[#262626]">
-                      <span>nama</span>
-                      <span>bidang</span>
-                      <span>tipe</span>
+                      <span>{lang === 'id' ? 'nama' : 'name'}</span>
+                      <span>{lang === 'id' ? 'bidang' : 'roles'}</span>
+                      <span>{lang === 'id' ? 'tipe' : 'availability'}</span>
                     </div>
                     <div className="cq-result-data grid grid-cols-[0.8fr_2.2fr_1.2fr] gap-[12px] px-[24px] py-[14px] text-[#fafafa]">
                       <span>{namaVal}</span>
@@ -222,17 +224,21 @@ export function ClosingQuery({ lang }: ClosingQueryProps) {
                   {/* Mobile Stacked Label-Above-Value (< 640px) */}
                   <div className="block sm:hidden cq-result-data px-[24px] py-[14px] space-y-3.5">
                     <div>
-                      <div className="cq-result-header text-[#a3a3a3] text-[12px] mb-0.5">nama</div>
+                      <div className="cq-result-header text-[#a3a3a3] text-[12px] mb-0.5">
+                        {lang === 'id' ? 'nama' : 'name'}
+                      </div>
                       <div className="text-[#fafafa]">{namaVal}</div>
                     </div>
                     <div>
                       <div className="cq-result-header text-[#a3a3a3] text-[12px] mb-0.5">
-                        bidang
+                        {lang === 'id' ? 'bidang' : 'roles'}
                       </div>
                       <div className="text-[#fafafa]">{bidangVal}</div>
                     </div>
                     <div>
-                      <div className="cq-result-header text-[#a3a3a3] text-[12px] mb-0.5">tipe</div>
+                      <div className="cq-result-header text-[#a3a3a3] text-[12px] mb-0.5">
+                        {lang === 'id' ? 'tipe' : 'availability'}
+                      </div>
                       <div className="text-[#fafafa]">{tipeVal}</div>
                     </div>
                   </div>

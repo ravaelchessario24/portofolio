@@ -6,7 +6,7 @@ import { profile, about, education, contact } from '../lib/content';
 const baseUrl = import.meta.env.BASE_URL || '/';
 const pageTitle = `${profile.name} | Data Analyst, Data Science & IT Portfolio`;
 const pageDescription =
-  typeof about.profile === 'string' ? about.profile : about.profile.id;
+  typeof about.profile === 'string' ? about.profile : about.profile.en;
 
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -46,7 +46,7 @@ const personJsonLd = {
 ---
 
 <!doctype html>
-<html lang="id" data-theme="light">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -76,19 +76,15 @@ const personJsonLd = {
       rel="stylesheet"
     />
 
-    <!-- Instant Theme Initialization before First Paint -->
+    <!-- Instant Theme & Language Initialization before First Paint (Default: Light Mode + English) -->
     <script is:inline>
       try {
         const savedTheme = localStorage.getItem('theme');
-        const prefersDark =
-          window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const resolved = savedTheme || (prefersDark ? 'dark' : 'light');
+        const resolved = savedTheme === 'dark' ? 'dark' : 'light';
         document.documentElement.dataset.theme = resolved;
         document.documentElement.classList.toggle('dark', resolved === 'dark');
         const savedLang = localStorage.getItem('lang');
-        if (savedLang === 'en' || savedLang === 'id') {
-          document.documentElement.lang = savedLang;
-        }
+        document.documentElement.lang = savedLang === 'id' ? 'id' : 'en';
       } catch {}
     </script>
 

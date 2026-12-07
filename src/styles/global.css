@@ -1581,6 +1581,246 @@ html.tommy-cursor-stolen * {
   animation: hero-role-exit-up 540ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* ==========================================================================
+   Cheerful Awwwards Micro-Interactions (Stickers, Confetti, Underlines, Footer)
+   ========================================================================== */
+@keyframes sticker-spring-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.22) rotate(-8deg);
+  }
+  65% {
+    transform: scale(0.94) rotate(5deg);
+  }
+  100% {
+    transform: scale(1.06) rotate(0deg);
+  }
+}
+
+.cheerful-sticker-pop {
+  animation: sticker-spring-pop 460ms cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+
+@keyframes wave-confetti-pop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.5) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--tx), var(--ty), 0) scale(1) rotate(135deg);
+    opacity: 0;
+  }
+}
+
+.wave-confetti-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 1.5px;
+  animation: wave-confetti-pop 640ms cubic-bezier(0.16, 0.84, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.cheerful-kw-line path {
+  stroke-dasharray: 130;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke-width 220ms ease,
+    opacity 220ms ease;
+  opacity: 0.72;
+}
+
+.cheerful-kw:hover .cheerful-kw-line path {
+  opacity: 1;
+  stroke-width: 3.4;
+  animation: kw-redraw 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes kw-redraw {
+  0% {
+    stroke-dashoffset: 130;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes footer-hand-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(18deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+
+.footer-wave-trigger:hover .footer-wave-hand {
+  animation: footer-hand-wave 720ms ease-in-out;
+}
+
+.bp-reveal {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition:
+    opacity 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bp-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Redesigned Split Floating Mobile Dock + Detached Search Orb */
+.mob-dock-pill {
+  position: relative;
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  border: 1px solid rgba(20, 20, 20, 0.09);
+  box-shadow:
+    0 16px 38px -12px rgba(0, 0, 0, 0.18),
+    0 2px 10px -2px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  touch-action: pan-y;
+}
+
+.dark .mob-dock-pill {
+  background: rgba(24, 24, 27, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 18px 44px -10px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.mob-dock-indicator {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  border-radius: 24px;
+  pointer-events: none;
+  background: #141414;
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.32);
+  transition: transform 0.42s cubic-bezier(0.32, 1.15, 0.36, 1);
+  will-change: transform;
+}
+
+.mob-dock-indicator[data-scrubbing='true'] {
+  transition: none;
+}
+
+.dark .mob-dock-indicator {
+  background: #f5f5f5;
+  box-shadow: 0 6px 18px -4px rgba(0, 0, 0, 0.55);
+}
+
+.mob-search-orb {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid rgba(20, 20, 20, 0.1);
+  box-shadow:
+    0 14px 32px -10px rgba(0, 0, 0, 0.2),
+    0 2px 8px -2px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.dark .mob-search-orb {
+  background: rgba(24, 24, 27, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 16px 38px -10px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.mob-editorial-sheet {
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(32px) saturate(185%);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+  border: 1px solid rgba(20, 20, 20, 0.09);
+  box-shadow:
+    0 26px 64px -14px rgba(0, 0, 0, 0.24),
+    0 4px 16px -4px rgba(0, 0, 0, 0.08);
+  will-change: transform, opacity;
+}
+
+.dark .mob-editorial-sheet {
+  background: rgba(20, 20, 23, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 30px 72px -14px rgba(0, 0, 0, 0.9),
+    0 6px 20px -4px rgba(0, 0, 0, 0.55);
+}
+
+@keyframes cmd-modal-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.975);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cmd-editorial-modal {
+  animation: cmd-modal-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Waving Pixel Indonesian Flag Column Ripple */
+@keyframes pixel-flag-wave {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-1.25px);
+  }
+}
+
+.pixel-flag-col {
+  animation: pixel-flag-wave 1.15s ease-in-out infinite;
+}
+
+@keyframes pixel-satellite-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(6px, -7px, 0) rotate(3deg);
+  }
+}
+
+.pixel-satellite {
+  animation: pixel-satellite-float 5.2s ease-in-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cq-pulse-btn {
     animation: none !important;
@@ -1626,14 +1866,28 @@ html.tommy-cursor-stolen * {
   .ios-dock-tab,
   .ios-dock-tab-icon,
   .ios-seg-thumb,
-  .ios-glass-sheet {
+  .ios-glass-sheet,
+  .mob-dock-indicator,
+  .mob-editorial-sheet {
     transition: none !important;
   }
   .hero-role-enter,
-  .hero-role-exit {
+  .hero-role-exit,
+  .cheerful-sticker-pop,
+  .wave-confetti-dot,
+  .footer-wave-hand,
+  .cmd-editorial-modal,
+  .pixel-flag-col,
+  .pixel-satellite {
     animation: none !important;
   }
-  .hero-role-exit {
+  .hero-role-exit,
+  .wave-confetti-dot {
     display: none !important;
+  }
+  .bp-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

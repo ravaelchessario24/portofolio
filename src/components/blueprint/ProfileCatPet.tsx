@@ -1432,7 +1432,8 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       if (w < 340) {
         return 16;
       }
-      return Math.max(24, Math.min(w - 165, Math.round(w * 0.45)));
+      // Desktop: Tommy rests on the right side of his balcony rail with breathing room for emotes
+      return Math.max(24, w - 68);
     };
 
     const getHomeViewportPos = () => {
@@ -2127,7 +2128,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
               isTriviaInteractive && mode === 'home'
                 ? 'pointer-events-auto cursor-pointer'
                 : 'pointer-events-none'
-            } absolute -top-[27px] left-[-4px] sm:left-1/2 sm:-translate-x-1/2 whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white dark:bg-neutral-900 border ${
+            } absolute -top-[27px] left-[-4px] sm:left-auto sm:right-[-6px] sm:translate-x-0 whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white dark:bg-neutral-900 border ${
               isTriviaPrompt
                 ? 'border-neutral-900/75 dark:border-neutral-300/85 ring-2 ring-neutral-900/8 dark:ring-white/12'
                 : 'border-[#b8b2ac] dark:border-neutral-600'
@@ -2144,7 +2145,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
               </span>
             )}
             <span
-              className={`absolute -bottom-[4px] left-[18px] sm:left-1/2 sm:-translate-x-1/2 w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b rotate-45 ${
+              className={`absolute -bottom-[4px] left-[18px] sm:left-auto sm:right-[19px] sm:translate-x-0 w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b rotate-45 ${
                 isTriviaPrompt
                   ? 'border-neutral-900/75 dark:border-neutral-300/85'
                   : 'border-[#b8b2ac] dark:border-neutral-600'

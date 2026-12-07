@@ -1,14 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
-  Search,
-  Moon,
-  Sun,
-  Globe,
-  FileText,
-  Mail,
-  Sparkles,
+  CornerDownLeft,
   Check,
   Copy,
   X,
@@ -22,8 +16,9 @@ import {
   Tv,
   Download,
   Play,
+  Mail,
 } from 'lucide-react';
-import { FaDiscord, FaInstagram } from 'react-icons/fa6';
+import { FaDiscord, FaInstagram, FaLinkedin } from 'react-icons/fa6';
 import { triggerHapticAndSound } from '../../lib/feedback';
 import {
   type Lang,
@@ -34,6 +29,7 @@ import {
   projectCategories,
   projectCategoryLabels,
   blueprintExperiences,
+  blueprintSkillGroups,
   blueprintHighlights,
   animeSections,
   animeStats,
@@ -45,6 +41,21 @@ import {
   pick,
 } from './blueprintData';
 import { dashedX, dashedY, PointText } from './BlueprintHelpers';
+import {
+  IconAbout,
+  IconContact,
+  IconEducation,
+  IconGlobe,
+  IconHighlights,
+  IconHome,
+  IconMoon,
+  IconProjects,
+  IconResume,
+  IconSearch,
+  IconSkills,
+  IconSun,
+  IconWork,
+} from './BlueprintIcons';
 import { Bookshelf3D } from './Bookshelf3D';
 import { RavaelPixelArt } from './RavaelPixelArt';
 
@@ -1202,7 +1213,7 @@ export function ContactPageView({
             <div className="text-xs font-mono text-neutral-500">Resume</div>
             <div className="mt-1 text-sm font-medium flex items-center justify-between">
               <span>{lang === 'id' ? 'Unduh Resume' : 'Download Resume'}</span>
-              <FileText className="w-4 h-4 shrink-0" />
+              <IconResume className="w-4 h-4 shrink-0" />
             </div>
           </a>
         </div>
@@ -1218,6 +1229,21 @@ export function ContactPageView({
 /* ============================================================================
    7. COMMAND MENU MODAL (⌘K / Ctrl+K)
    ============================================================================ */
+type CommandCategory = 'all' | 'pages' | 'projects' | 'skills' | 'actions';
+
+interface CommandItem {
+  id: string;
+  category: Exclude<CommandCategory, 'all'>;
+  groupLabel: string;
+  label: string;
+  subtitle: string;
+  keywords?: string;
+  tone: 'emerald' | 'amber' | 'sky' | 'neutral';
+  icon: React.ReactNode;
+  external?: boolean;
+  action: () => void;
+}
+
 export function CommandMenuModal({
   open,
   onClose,
@@ -1242,237 +1268,570 @@ export function CommandMenuModal({
   withBase: (p: string) => string;
 }) {
   const [query, setQuery] = useState('');
+  const [activeTab, setActiveTab] = useState<CommandCategory>('all');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!open) setQuery('');
+    if (!open) {
+      setQuery('');
+      setActiveTab('all');
+      setSelectedIdx(0);
+    } else {
+      window.setTimeout(() => inputRef.current?.focus(), 30);
+    }
   }, [open]);
+
+  const items = useMemo<CommandItem[]>(() => {
+    const pagesGroup = lang === 'id' ? 'Navigasi' : 'Navigation';
+    const projectsGroup = lang === 'id' ? 'Proyek' : 'Projects';
+    const skillsGroup = lang === 'id' ? 'Keahlian & Teknologi' : 'Skills & Stack';
+    const actionsGroup = lang === 'id' ? 'Aksi & Tautan' : 'Actions & Links';
+
+    const list: CommandItem[] = [
+      {
+        id: 'nav-home',
+        category: 'pages',
+        groupLabel: pagesGroup,
+        label: lang === 'id' ? 'Beranda' : 'Home',
+        subtitle: lang === 'id' ? 'Profil utama & ringkasan' : 'Profile overview & highlights',
+        keywords: 'home beranda top atas ravael',
+        tone: 'emerald',
+        icon: <IconHome className="w-[17px] h-[17px]" />,
+        action: () => {
+          onNavigateView('home');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-exp',
+        category: 'pages',
+        groupLabel: pagesGroup,
+        label: lang === 'id' ? 'Pengalaman' : 'Experience',
+        subtitle: lang === 'id' ? 'Riwayat kerja, magang & organisasi' : 'Work, internship & campus roles',
+        keywords: 'experience pengalaman kerja work donshiro paud',
+        tone: 'emerald',
+        icon: <IconWork className="w-[17px] h-[17px]" />,
+        action: () => {
+          onScrollToSection('experience');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-projects',
+        category: 'pages',
+        groupLabel: pagesGroup,
+        label: lang === 'id' ? 'Semua Proyek' : 'All Projects',
+        subtitle: lang === 'id' ? 'Machine Learning, Data & Full-Stack' : 'Machine Learning, Data & Full-Stack',
+        keywords: 'projects proyek portfolio karya',
+        tone: 'emerald',
+        icon: <IconProjects className="w-[17px] h-[17px]" />,
+        action: () => {
+          onScrollToSection('projects');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-skills',
+        category: 'pages',
+        groupLabel: pagesGroup,
+        label: lang === 'id' ? 'Keahlian & Teknologi' : 'Skills & Technologies',
+        subtitle: lang === 'id' ? 'Python, SQL, AI & Web Stack' : 'Python, SQL, AI & Web Stack',
+        keywords: 'skills keahlian stack tech teknologi',
+        tone: 'emerald',
+        icon: <IconSkills className="w-[17px] h-[17px]" />,
+        action: () => {
+          onScrollToSection('skills');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-edu',
+        category: 'pages',
+        groupLabel: pagesGroup,
+        label: lang === 'id' ? 'Pendidikan & Sertifikasi' : 'Education & Certifications',
+        subtitle: lang === 'id' ? 'S.Kom Cum Laude · IPK 3,77' : 'B.Sc. IT Cum Laude · GPA 3.77',
+        keywords: 'education pendidikan kuliah itb sertifikat cert',
+        tone: 'emerald',
+        icon: <IconEducation className="w-[17px] h-[17px]" />,
+        action: () => {
+          onScrollToSection('education');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-highlights',
+        category: 'pages',
+        groupLabel: pagesGroup,
+        label: 'Highlights',
+        subtitle: lang === 'id' ? 'Galeri sertifikasi pelatihan' : 'Training certification gallery',
+        keywords: 'highlights sertifikat training bnsp',
+        tone: 'emerald',
+        icon: <IconHighlights className="w-[17px] h-[17px]" />,
+        action: () => {
+          onScrollToSection('highlights');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-about',
+        category: 'pages',
+        groupLabel: pagesGroup,
+        label: lang === 'id' ? 'Tentang Diriku' : 'About Me',
+        subtitle: lang === 'id' ? 'Film, Rak Buku 3D, Musik & Memories' : 'Films, 3D Bookshelf, Music & Memories',
+        keywords: 'about tentang film anime buku musik music lany memories',
+        tone: 'emerald',
+        icon: <IconAbout className="w-[17px] h-[17px]" />,
+        action: () => {
+          onScrollToSection('movies');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-contact',
+        category: 'pages',
+        groupLabel: pagesGroup,
+        label: lang === 'id' ? 'Kontak' : 'Contact',
+        subtitle: lang === 'id' ? 'Kirim pesan langsung ke Ravael' : 'Send a message to Ravael',
+        keywords: 'contact kontak email hubungi pesan',
+        tone: 'emerald',
+        icon: <IconContact className="w-[17px] h-[17px]" />,
+        action: () => {
+          onNavigateView('contact');
+          onClose();
+        },
+      },
+    ];
+
+    // Live Projects from blueprintProjects
+    for (const proj of blueprintProjects) {
+      const catLabel = pick(projectCategoryLabels[proj.category], lang);
+      list.push({
+        id: `proj-${proj.slug}`,
+        category: 'projects',
+        groupLabel: projectsGroup,
+        label: pick(proj.title, lang),
+        subtitle: `${catLabel} · ${(proj.homeTech ?? proj.tech.slice(0, 3))
+          .slice(0, 3)
+          .map((t) => techNames[t] || t)
+          .join(', ')}`,
+        keywords: `${proj.slug} ${catLabel} ${proj.tech.join(' ')}`,
+        tone: 'amber',
+        icon: <IconProjects className="w-[17px] h-[17px]" filled />,
+        action: () => {
+          onSelectProject(proj.slug);
+          onClose();
+        },
+      });
+    }
+
+    // Live Skills from blueprintSkillGroups
+    for (const grp of blueprintSkillGroups) {
+      const grpName = pick(grp.group, lang);
+      for (const sk of grp.skills) {
+        const SkIcon = sk.icon;
+        list.push({
+          id: `skill-${sk.name}`,
+          category: 'skills',
+          groupLabel: skillsGroup,
+          label: sk.name,
+          subtitle: grpName,
+          keywords: `${sk.name} ${grpName} skill keahlian`,
+          tone: 'sky',
+          icon: <SkIcon className="w-4 h-4" />,
+          action: () => {
+            onScrollToSection('skills');
+            onClose();
+          },
+        });
+      }
+    }
+
+    // Quick Actions & Links
+    list.push(
+      {
+        id: 'act-resume',
+        category: 'actions',
+        groupLabel: actionsGroup,
+        label: lang === 'id' ? 'Buka Resume' : 'Open Resume',
+        subtitle: 'CV Muhammad Ravael Chessario Ramdoni',
+        keywords: 'cv resume unduh download',
+        tone: 'neutral',
+        icon: <IconResume className="w-[17px] h-[17px]" />,
+        external: true,
+        action: () => {
+          window.open(withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf'), '_blank');
+          onClose();
+        },
+      },
+      {
+        id: 'act-linkedin',
+        category: 'actions',
+        groupLabel: actionsGroup,
+        label: 'LinkedIn',
+        subtitle: 'Ravael Chessario',
+        keywords: 'linkedin profil sosial',
+        tone: 'neutral',
+        icon: <FaLinkedin className="w-4 h-4" />,
+        external: true,
+        action: () => {
+          window.open('https://www.linkedin.com/in/ravaelchessario/', '_blank');
+          onClose();
+        },
+      },
+      {
+        id: 'act-instagram',
+        category: 'actions',
+        groupLabel: actionsGroup,
+        label: 'Instagram',
+        subtitle: '@ravaelchessario',
+        keywords: 'instagram ig sosial',
+        tone: 'neutral',
+        icon: <FaInstagram className="w-4 h-4" />,
+        external: true,
+        action: () => {
+          window.open('https://www.instagram.com/ravaelchessario/', '_blank');
+          onClose();
+        },
+      },
+      {
+        id: 'act-discord',
+        category: 'actions',
+        groupLabel: actionsGroup,
+        label: 'Discord',
+        subtitle: lang === 'id' ? 'Profil Discord' : 'Discord Profile',
+        keywords: 'discord chat',
+        tone: 'neutral',
+        icon: <FaDiscord className="w-4 h-4" />,
+        external: true,
+        action: () => {
+          window.open('https://discord.com/users/1181626131166802054', '_blank');
+          onClose();
+        },
+      },
+      {
+        id: 'act-whatsapp',
+        category: 'actions',
+        groupLabel: actionsGroup,
+        label: 'WhatsApp',
+        subtitle: '+62 877-4441-5565',
+        keywords: 'whatsapp wa chat telepon',
+        tone: 'neutral',
+        icon: <Send className="w-4 h-4" />,
+        external: true,
+        action: () => {
+          window.open('https://wa.me/6287744415565', '_blank');
+          onClose();
+        },
+      },
+      {
+        id: 'act-theme',
+        category: 'actions',
+        groupLabel: actionsGroup,
+        label: isDark
+          ? lang === 'id'
+            ? 'Ganti ke Mode Terang'
+            : 'Switch to Light Mode'
+          : lang === 'id'
+            ? 'Ganti ke Mode Gelap'
+            : 'Switch to Dark Mode',
+        subtitle: lang === 'id' ? 'Preferensi tampilan' : 'Appearance preference',
+        keywords: 'theme tema dark light gelap terang',
+        tone: 'neutral',
+        icon: isDark ? <IconSun className="w-[17px] h-[17px]" /> : <IconMoon className="w-[17px] h-[17px]" />,
+        action: () => {
+          onToggleTheme();
+          onClose();
+        },
+      },
+      {
+        id: 'act-lang',
+        category: 'actions',
+        groupLabel: actionsGroup,
+        label:
+          lang === 'id'
+            ? 'Ganti Bahasa ke English (EN)'
+            : 'Switch Language to Bahasa Indonesia (ID)',
+        subtitle: lang === 'id' ? 'Bahasa antarmuka' : 'Interface language',
+        keywords: 'language bahasa id en english indonesia',
+        tone: 'neutral',
+        icon: <IconGlobe className="w-[17px] h-[17px]" />,
+        action: () => {
+          onToggleLang();
+          onClose();
+        },
+      },
+    );
+
+    return list;
+  }, [lang, isDark, onClose, onNavigateView, onScrollToSection, onSelectProject, onToggleLang, onToggleTheme, withBase]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((item) => {
+      if (activeTab !== 'all' && item.category !== activeTab) return false;
+      // In "All" without query, avoid flooding the list with 20+ individual skill rows — show top curated skills + all pages/projects/actions
+      if (!q && activeTab === 'all' && item.category === 'skills') return false;
+      if (!q) return true;
+      return (
+        item.label.toLowerCase().includes(q) ||
+        item.subtitle.toLowerCase().includes(q) ||
+        (item.keywords && item.keywords.toLowerCase().includes(q))
+      );
+    });
+  }, [items, activeTab, query]);
+
+  useEffect(() => {
+    setSelectedIdx(0);
+  }, [query, activeTab]);
+
+  // Keyboard navigation inside Command Palette
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setSelectedIdx((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setSelectedIdx((prev) =>
+          filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0,
+        );
+      } else if (e.key === 'Enter' && filtered[selectedIdx]) {
+        e.preventDefault();
+        triggerHapticAndSound('tap');
+        filtered[selectedIdx].action();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, filtered, selectedIdx]);
 
   if (!open) return null;
 
-  const items = [
-    {
-      group: lang === 'id' ? 'Navigasi Halaman' : 'Navigation',
-      label: lang === 'id' ? 'Beranda (Overview)' : 'Home (Overview)',
-      icon: <Sparkles className="w-4 h-4" />,
-      action: () => {
-        onNavigateView('home');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Navigasi Halaman' : 'Navigation',
-      label: lang === 'id' ? 'Pengalaman (Experience)' : 'Experience Section',
-      icon: <Briefcase className="w-4 h-4" />,
-      action: () => {
-        onScrollToSection('experience');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Navigasi Halaman' : 'Navigation',
-      label: lang === 'id' ? 'Proyek (Projects)' : 'Projects Section',
-      icon: <FolderGit2 className="w-4 h-4" />,
-      action: () => {
-        onScrollToSection('projects');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Navigasi Halaman' : 'Navigation',
-      label: lang === 'id' ? 'Keahlian & Teknologi (Skills)' : 'Skills & Technologies',
-      icon: <Sparkles className="w-4 h-4" />,
-      action: () => {
-        onScrollToSection('skills');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Navigasi Halaman' : 'Navigation',
-      label: lang === 'id' ? 'Pendidikan & Sertifikasi' : 'Education & Certifications',
-      icon: <Award className="w-4 h-4" />,
-      action: () => {
-        onScrollToSection('education');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Navigasi Halaman' : 'Navigation',
-      label: lang === 'id' ? 'Highlights (2 Sertifikasi Pelatihan)' : 'Highlights (2 Certifications)',
-      icon: <Sparkles className="w-4 h-4" />,
-      action: () => {
-        onScrollToSection('highlights');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Navigasi Halaman' : 'Navigation',
-      label:
-        lang === 'id'
-          ? 'Tentang Diriku (Film, Buku & Musik)'
-          : 'About Me (Films, Books & Music)',
-      icon: <Tv className="w-4 h-4" />,
-      action: () => {
-        onScrollToSection('movies');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Navigasi Halaman' : 'Navigation',
-      label: lang === 'id' ? 'Kontak (Hubungi Saya)' : 'Contact Form',
-      icon: <Mail className="w-4 h-4" />,
-      action: () => {
-        onNavigateView('contact');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Studi Kasus Proyek' : 'Project Case Studies',
-      label: 'Mobile JKN: Sentiment Analysis & Dashboard (5 Slides)',
-      icon: <FolderGit2 className="w-4 h-4" />,
-      action: () => {
-        onSelectProject('mobile-jkn');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Studi Kasus Proyek' : 'Project Case Studies',
-      label: 'Klinik Medinara: Operations, Financial & Audit Dashboard (Excel)',
-      icon: <FolderGit2 className="w-4 h-4" />,
-      action: () => {
-        onSelectProject('klinik-medinara');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Studi Kasus Proyek' : 'Project Case Studies',
-      label: 'CleanFlow: Data Profiling, Cleaning & NLP Preprocessing (Full-Stack)',
-      icon: <FolderGit2 className="w-4 h-4" />,
-      action: () => {
-        onSelectProject('cleanflow');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Kontak Langsung' : 'Direct Contact',
-      label: 'Instagram (@ravaelchessario)',
-      icon: <FaInstagram className="w-4 h-4" />,
-      action: () => {
-        window.open('https://www.instagram.com/ravaelchessario/', '_blank');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Kontak Langsung' : 'Direct Contact',
-      label: 'Discord',
-      icon: <FaDiscord className="w-4 h-4" />,
-      action: () => {
-        window.open('https://discord.com/users/1181626131166802054', '_blank');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Kontak Langsung' : 'Direct Contact',
-      label: 'WhatsApp (+62 877-4441-5565)',
-      icon: <Send className="w-4 h-4" />,
-      action: () => {
-        window.open('https://wa.me/6287744415565', '_blank');
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Preferensi & Dokumen' : 'Preferences & Links',
-      label: isDark
-        ? lang === 'id'
-          ? 'Ganti ke Light Mode'
-          : 'Switch to Light Mode'
-        : lang === 'id'
-          ? 'Ganti ke Dark Mode'
-          : 'Switch to Dark Mode',
-      icon: isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />,
-      action: () => {
-        onToggleTheme();
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Preferensi & Dokumen' : 'Preferences & Links',
-      label:
-        lang === 'id'
-          ? 'Ganti Bahasa ke English (EN)'
-          : 'Switch Language to Bahasa Indonesia (ID)',
-      icon: <Globe className="w-4 h-4" />,
-      action: () => {
-        onToggleLang();
-        onClose();
-      },
-    },
-    {
-      group: lang === 'id' ? 'Preferensi & Dokumen' : 'Preferences & Links',
-      label: lang === 'id' ? 'Unduh Resume' : 'Download Resume',
-      icon: <FileText className="w-4 h-4" />,
-      action: () => {
-        window.open(withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf'), '_blank');
-        onClose();
-      },
-    },
+  const tabs: { key: CommandCategory; label: string }[] = [
+    { key: 'all', label: lang === 'id' ? 'Semua' : 'All' },
+    { key: 'pages', label: lang === 'id' ? 'Halaman' : 'Pages' },
+    { key: 'projects', label: lang === 'id' ? 'Proyek' : 'Projects' },
+    { key: 'skills', label: lang === 'id' ? 'Keahlian' : 'Skills' },
+    { key: 'actions', label: lang === 'id' ? 'Aksi' : 'Actions' },
   ];
 
-  const filtered = items.filter((it) =>
-    it.label.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  // Preserve visual grouping while maintaining flat index for keyboard selection
+  const groupedSections: { group: string; entries: { item: CommandItem; flatIdx: number }[] }[] = [];
+  filtered.forEach((item, flatIdx) => {
+    const existing = groupedSections.find((g) => g.group === item.groupLabel);
+    if (existing) {
+      existing.entries.push({ item, flatIdx });
+    } else {
+      groupedSections.push({ group: item.groupLabel, entries: [{ item, flatIdx }] });
+    }
+  });
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center pt-20 p-4"
+      role="dialog"
+      aria-modal="true"
+      data-command-palette-v2="true"
+      aria-label={lang === 'id' ? 'Pencarian & Perintah Cepat' : 'Quick Search & Commands'}
+      className="fixed inset-0 z-50 bg-black/48 dark:bg-black/72 backdrop-blur-[6px] flex items-end sm:items-start justify-center sm:pt-[11vh] p-2.5 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 shadow-2xl overflow-hidden"
+        className="cmd-editorial-modal w-full max-w-[540px] rounded-[24px] bg-white/95 dark:bg-[#18181b]/95 backdrop-blur-2xl border border-neutral-200/90 dark:border-neutral-800 shadow-[0_28px_72px_-16px_rgba(0,0,0,0.34)] dark:shadow-[0_32px_84px_-16px_rgba(0,0,0,0.85)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 px-3.5 py-3 border-b border-neutral-200 dark:border-neutral-800">
-          <Search className="w-4 h-4 text-neutral-400" />
+        {/* Top Spotlight Search Bar */}
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-neutral-200/80 dark:border-neutral-800/90">
+          <span className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-neutral-800/90 border border-neutral-200/70 dark:border-neutral-700/70 inline-flex items-center justify-center text-neutral-700 dark:text-neutral-200 shrink-0">
+            <IconSearch className="w-[17px] h-[17px]" />
+          </span>
+
           <input
+            ref={inputRef}
             type="text"
-            autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === 'id'
-                ? 'Ketik perintah atau cari bagian portofolio...'
-                : 'Type a command or search portfolio sections...'
+                ? 'Cari proyek, keahlian, halaman...'
+                : 'Search projects, skills, pages...'
             }
-            className="w-full text-sm bg-transparent focus:outline-none text-neutral-900 dark:text-neutral-100"
+            className="w-full text-[14px] sm:text-[14.5px] bg-transparent focus:outline-none text-neutral-950 dark:text-neutral-50 placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
           />
+
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              aria-label="Clear search"
+              className="w-6 h-6 rounded-full inline-flex items-center justify-center bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-300/80 dark:hover:bg-neutral-700 transition cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onClose}
-            className="px-1.5 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 cursor-pointer"
+            className="px-2 py-1 text-[10px] font-mono font-semibold rounded-lg bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-500 dark:text-neutral-400 border border-neutral-200/80 dark:border-neutral-700 transition cursor-pointer shrink-0"
           >
             ESC
           </button>
         </div>
 
-        <div data-lenis-prevent className="max-h-80 overflow-y-auto p-2 space-y-1">
-          {filtered.map((item, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={item.action}
-              className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-left text-xs hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
-            >
-              <span className="flex items-center gap-2.5 text-neutral-800 dark:text-neutral-200 font-medium">
-                {item.icon}
-                {item.label}
-              </span>
-              <span className="text-[10px] font-mono text-neutral-400">{item.group}</span>
-            </button>
+        {/* Category Filter Chips */}
+        <div className="px-3.5 py-2.5 border-b border-neutral-200/70 dark:border-neutral-800/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {tabs.map((t) => {
+            const isActive = activeTab === t.key;
+            return (
+              <button
+                key={t.key}
+                type="button"
+                data-cmd-tab={t.key}
+                onClick={() => {
+                  triggerHapticAndSound('switch');
+                  setActiveTab(t.key);
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-mono whitespace-nowrap transition-all duration-150 cursor-pointer border ${
+                  isActive
+                    ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white font-semibold'
+                    : 'bg-neutral-100/80 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border-neutral-200/80 dark:border-neutral-800 hover:text-neutral-950 dark:hover:text-white'
+                }`}
+              >
+                {t.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Grouped Command & Search Results (Pure Monochrome Minimalism) */}
+        <div
+          data-lenis-prevent
+          className="max-h-[52vh] sm:max-h-[340px] overflow-y-auto px-2.5 py-2 space-y-3"
+        >
+          {groupedSections.map((sec) => (
+            <div key={sec.group}>
+              <p className="px-2.5 pb-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
+                {sec.group}
+              </p>
+              <div className="space-y-0.5">
+                {sec.entries.map(({ item, flatIdx }) => {
+                  const isFocused = flatIdx === selectedIdx;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onMouseEnter={() => setSelectedIdx(flatIdx)}
+                      onClick={() => {
+                        triggerHapticAndSound('tap');
+                        item.action();
+                      }}
+                      className={`w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl text-left transition-colors duration-150 cursor-pointer ${
+                        isFocused
+                          ? 'bg-neutral-100 dark:bg-neutral-800/90'
+                          : 'hover:bg-neutral-100/75 dark:hover:bg-neutral-800/60'
+                      }`}
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`w-8 h-8 rounded-[10px] inline-flex items-center justify-center shrink-0 border transition-colors duration-150 ${
+                            isFocused
+                              ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white'
+                              : 'bg-neutral-100/90 text-neutral-700 border-neutral-200/75 dark:bg-neutral-900 dark:text-neutral-300 dark:border-neutral-800'
+                          }`}
+                        >
+                          {item.icon}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 truncate">
+                            {item.label}
+                          </span>
+                          <span className="block text-[10.5px] font-mono text-neutral-500 dark:text-neutral-400 truncate">
+                            {item.subtitle}
+                          </span>
+                        </span>
+                      </span>
+
+                      <span
+                        className={`shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-lg transition-opacity ${
+                          isFocused
+                            ? 'opacity-100 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200'
+                            : 'opacity-35 text-neutral-400'
+                        }`}
+                      >
+                        {item.external ? (
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        ) : (
+                          <CornerDownLeft className="w-3 h-3" />
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           ))}
+
           {filtered.length === 0 && (
-            <div className="py-8 text-center text-xs text-neutral-500">
-              {lang === 'id' ? 'Tidak ada hasil ditemukan.' : 'No matching commands found.'}
+            <div className="py-10 text-center space-y-1.5">
+              <p className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                {lang === 'id' ? 'Tidak ada hasil yang cocok' : 'No matching results'}
+              </p>
+              <p className="text-[11px] font-mono text-neutral-400 dark:text-neutral-500">
+                {lang === 'id'
+                  ? 'Coba kata kunci seperti "CleanFlow", "Python", atau "Resume"'
+                  : 'Try keywords like "CleanFlow", "Python", or "Resume"'}
+              </p>
             </div>
           )}
+        </div>
+
+        {/* Footer Hints + Instant Theme & Language Switches */}
+        <div className="px-4 py-2.5 bg-neutral-50/90 dark:bg-neutral-900/90 border-t border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between gap-2 text-[10.5px] font-mono text-neutral-500 dark:text-neutral-400">
+          <div className="hidden sm:flex items-center gap-3">
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-[9.5px]">
+                ↑↓
+              </kbd>
+              {lang === 'id' ? 'pilih' : 'navigate'}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-[9.5px]">
+                ↵
+              </kbd>
+              {lang === 'id' ? 'buka' : 'open'}
+            </span>
+          </div>
+
+          <span className="sm:hidden">
+            {filtered.length} {lang === 'id' ? 'hasil' : 'results'}
+          </span>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                triggerHapticAndSound('switch');
+                onToggleLang();
+              }}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
+            >
+              <IconGlobe className="w-3 h-3" />
+              <span>{lang.toUpperCase()}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                triggerHapticAndSound('switch');
+                onToggleTheme();
+              }}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
+            >
+              {isDark ? <IconSun className="w-3 h-3" /> : <IconMoon className="w-3 h-3" />}
+              <span>{isDark ? (lang === 'id' ? 'Terang' : 'Light') : lang === 'id' ? 'Gelap' : 'Dark'}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

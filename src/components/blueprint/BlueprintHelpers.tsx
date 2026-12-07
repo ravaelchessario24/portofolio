@@ -30,32 +30,70 @@ const particleSettings = {
   direction: 1,
 };
 
-function createLeafImage(): HTMLImageElement | null {
-  if (typeof document === 'undefined') return null;
-  const tempCanvas = document.createElement('canvas');
-  tempCanvas.width = 128;
-  tempCanvas.height = 128;
-  const tCtx = tempCanvas.getContext('2d');
-  if (!tCtx) return null;
+function createMoodSprites(mood: 'sparkles' | 'fireflies' | 'confetti'): HTMLCanvasElement[] {
+  if (typeof document === 'undefined') return [];
 
-  tCtx.scale(2, 2);
-  tCtx.beginPath();
-  tCtx.moveTo(32, 5);
-  tCtx.quadraticCurveTo(5, 32, 32, 59);
-  tCtx.quadraticCurveTo(59, 32, 32, 5);
-  tCtx.fillStyle = '#bfdbfe';
-  tCtx.fill();
-  tCtx.strokeStyle = '#60a5fa';
-  tCtx.lineWidth = 1;
-  tCtx.stroke();
-  tCtx.beginPath();
-  tCtx.moveTo(32, 5);
-  tCtx.lineTo(32, 59);
-  tCtx.stroke();
+  if (mood === 'fireflies') {
+    const palettes = [
+      { core: '#ffffff', glow: 'rgba(253, 224, 71, 0.92)', edge: 'rgba(250, 204, 21, 0)' },
+      { core: '#fef9c3', glow: 'rgba(251, 191, 36, 0.85)', edge: 'rgba(245, 158, 11, 0)' },
+      { core: '#e0f2fe', glow: 'rgba(125, 211, 252, 0.78)', edge: 'rgba(56, 189, 248, 0)' },
+    ];
+    return palettes.map(({ core, glow, edge }) => {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        const g = ctx.createRadialGradient(32, 32, 3, 32, 32, 28);
+        g.addColorStop(0, core);
+        g.addColorStop(0.32, glow);
+        g.addColorStop(1, edge);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(32, 32, 28, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return c;
+    });
+  }
 
-  const img = new Image();
-  img.src = tempCanvas.toDataURL();
-  return img;
+  if (mood === 'confetti') {
+    const colors = ['#fbbf24', '#38bdf8', '#fb7185', '#34d399', '#ffffff'];
+    return colors.map((color) => {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(14, 22, 36, 20, 6);
+        ctx.fill();
+      }
+      return c;
+    });
+  }
+
+  // Default: crisp 4-point starlight sparkles
+  const colors = ['#fef08a', '#ffffff', '#bae6fd'];
+  return colors.map((color) => {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(32, 6);
+      ctx.quadraticCurveTo(34, 30, 58, 32);
+      ctx.quadraticCurveTo(34, 34, 32, 58);
+      ctx.quadraticCurveTo(30, 34, 6, 32);
+      ctx.quadraticCurveTo(30, 30, 32, 6);
+      ctx.fill();
+    }
+    return c;
+  });
 }
 
 function rotateVector(x: number, y: number, z: number, ax: number, ay: number, az: number) {
@@ -80,7 +118,11 @@ function rotateVector(x: number, y: number, z: number, ax: number, ay: number, a
   };
 }
 
-export function BannerParticles() {
+export function BannerParticles({
+  mood = 'sparkles',
+}: {
+  mood?: 'sparkles' | 'fireflies' | 'confetti';
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -101,8 +143,8 @@ export function BannerParticles() {
     const maxWind = particleSettings.maxWind;
     const tiltRad = 0;
 
-    const particleImage = createLeafImage();
-    if (!particleImage) return;
+    const sprites = createMoodSprites(mood);
+    if (!sprites.length) return;
 
     class Particle {
       x = 0;
@@ -119,6 +161,7 @@ export function BannerParticles() {
       angleY = 0;
       spinX = 0;
       spinY = 0;
+      spriteIdx = 0;
 
       constructor(initOnScreen = false) {
         this.reset(initOnScreen);
@@ -151,6 +194,7 @@ export function BannerParticles() {
         this.angleY = 0;
         this.spinX = (Math.random() - 0.5) * 0.1;
         this.spinY = (Math.random() - 0.5) * 0.1;
+        this.spriteIdx = Math.floor(Math.random() * sprites.length);
       }
 
       update() {
@@ -175,14 +219,15 @@ export function BannerParticles() {
       }
 
       draw() {
-        if (!ctx || !particleImage) return;
+        const sprite = sprites[this.spriteIdx];
+        if (!ctx || !sprite) return;
         const vecU = rotateVector(1, 0, 0, this.angleX, this.angleY + tiltRad, this.angleZ);
         const vecV = rotateVector(0, 1, 0, this.angleX, this.angleY + tiltRad, this.angleZ);
         ctx.save();
         ctx.translate(this.x, this.y);
         ctx.transform(vecU.x, vecU.y, vecV.x, vecV.y, 0, 0);
-        ctx.globalAlpha = 0.6;
-        ctx.drawImage(particleImage, -this.width / 2, -this.height / 2, this.width, this.height);
+        ctx.globalAlpha = mood === 'fireflies' ? 0.92 : mood === 'sparkles' ? 0.88 : 0.84;
+        ctx.drawImage(sprite, -this.width / 2, -this.height / 2, this.width, this.height);
         ctx.restore();
       }
     }
@@ -236,7 +281,7 @@ export function BannerParticles() {
       cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', resize);
     };
-  }, []);
+  }, [mood]);
 
   return (
     <canvas
@@ -531,6 +576,8 @@ export function PointText({ text }: { text: string }) {
    kerangkanya digambar tepat di atasnya. Hasilnya sejajar 1:1 di semua ukuran
    layar, dari ponsel kecil sampai monitor lebar.
    ========================================================================== */
+type BpTagPos = 'inside' | 'center' | 'above' | 'above-right';
+
 type BpBox = {
   key: string;
   tag: string;
@@ -543,13 +590,15 @@ type BpBox = {
   dot?: boolean;
   round?: boolean;
   pill?: boolean;
+  circle?: boolean;
+  tagPos?: BpTagPos;
 };
 
 type BpLayout = {
   boxes: BpBox[];
   marginW: number;
   banner: { y: number; h: number; bottom: number } | null;
-  profile: { y: number; h: number; bottom: number } | null;
+  heroEndY: number | null;
   indexAt: { x: number; y: number } | null;
 };
 
@@ -560,23 +609,29 @@ type BpSpec = {
   dot?: boolean;
   round?: boolean;
   pill?: boolean;
+  circle?: boolean;
   children?: boolean;
+  tagPos?: BpTagPos;
 };
 
 const BP_SPEC: Record<string, BpSpec> = {
-  banner: { tag: 'BANNER 01', group: 1 },
-  avatar: { tag: 'AVATAR', group: 1, round: true },
-  title: { tag: 'TITLE', group: 1 },
+  banner: { tag: 'PIXEL HEADER · ID', group: 1, tagPos: 'center' },
+  clock: { tag: 'CLOCK · WIB', group: 1, pill: true },
+  controls: { tag: 'CONTROLS', group: 1, pill: true },
+  avatar: { tag: 'AVATAR', group: 1, circle: true, strong: true },
+  cat: { tag: 'PET · TOMMY', group: 1, round: true, tagPos: 'above' },
+  'left-rail': { tag: 'RULER · VIBES', group: 1, round: true, tagPos: 'above-right' },
   loc: { tag: 'LOC', group: 1 },
-  controls: { tag: 'CONTROLS', group: 1 },
-  cat: { tag: 'PET', group: 1, round: true },
-  navitem: { tag: 'NAV', group: 1 },
-  mobilenav: { tag: 'NAV DOCK', group: 1, strong: true, pill: true },
-  tagline: { tag: 'COPY 01', group: 2 },
-  bio: { tag: 'COPY 02 · BIO', group: 2 },
+  title: { tag: 'HEADLINE', group: 1 },
+  tagline: { tag: 'ROLE · SWIPE', group: 2 },
+  bio: { tag: 'BIO', group: 2 },
   bullet: { tag: 'BULLET', group: 2, dot: true },
-  cta: { tag: 'CTA', group: 2, strong: true, round: true, children: true },
-  pills: { tag: 'LINK', group: 2, round: true, children: true },
+  cta: { tag: 'CTA', group: 2, strong: true, pill: true, children: true },
+  pills: { tag: 'SOCIAL', group: 2, round: true, children: true },
+  navitem: { tag: 'NAV', group: 1 },
+  wave: { tag: 'SAY HI', group: 2, pill: true },
+  mobilenav: { tag: 'NAV PILL', group: 1, strong: true, pill: true },
+  searchorb: { tag: 'FIND', group: 1, strong: true, circle: true },
   section: { tag: 'SECTION', group: 2 },
   card: { tag: 'CARD', group: 2, round: true },
 };
@@ -602,6 +657,8 @@ function measureBlueprint(): BpLayout {
       dot: spec.dot,
       round: spec.round,
       pill: spec.pill,
+      circle: spec.circle,
+      tagPos: spec.tagPos,
     });
   };
 
@@ -633,29 +690,29 @@ function measureBlueprint(): BpLayout {
     const el = document.querySelector<HTMLElement>(`[data-bp="${k}"]`);
     if (!el) return null;
     const r = el.getBoundingClientRect();
-    return r.width < 4 || r.height < 4 ? null : r;
+    return r.width < 4 || r.height < 1 ? null : r;
   };
   const col = rectOf('column');
   const banner = rectOf('banner');
-  const profile = rectOf('profile');
+  const heroEnd = rectOf('hero-end');
   const index = rectOf('index');
 
   return {
     boxes,
     marginW: col ? col.left : 0,
     banner: banner ? { y: banner.top, h: banner.height, bottom: banner.bottom } : null,
-    profile: profile ? { y: profile.top, h: profile.height, bottom: profile.bottom } : null,
+    heroEndY: heroEnd ? heroEnd.top : null,
     indexAt: index ? { x: index.left, y: index.top } : null,
   };
 }
 
 export function BlueprintLoader() {
-  // phase 0: grid biru + garis kolom
-  // phase 1: banner, bilah profil, dan INDEX tergambar (posisi hasil ukur DOM asli)
-  // phase 2: bio, poin, tombol, tautan, dan kartu Pengalaman tergambar
-  // phase 3: overlay jadi semi-transparan di atas halaman asli (sejajar 1:1)
-  // phase 4: wipe dari atas ke bawah
-  // phase 5: dilepas
+  // phase 0: blue CAD grid + column guidelines
+  // phase 1: pixel header, circular avatar, Tommy pet, left ruler/vibes, INDEX & mobile split dock traced 1:1
+  // phase 2: kinetic role headline, bio, pill CTAs, social links, Say Hi & cards traced 1:1
+  // phase 3: overlay becomes semi-transparent over live page (1:1 aligned)
+  // phase 4: top-to-bottom wipe reveal
+  // phase 5: unmounted
   const [phase, setPhase] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
   const [layout, setLayout] = useState<BpLayout | null>(null);
   const done = phase === 5;
@@ -686,7 +743,7 @@ export function BlueprintLoader() {
     };
   }, []);
 
-  // Ukur ulang saat layar berubah ukuran, di-scroll, font selesai dimuat, atau kolom berubah tinggi.
+  // Re-measure on resize, scroll, font load, or layout height shifts
   useEffect(() => {
     if (done) return;
     let raf = 0;
@@ -716,6 +773,7 @@ export function BlueprintLoader() {
 
   return (
     <div
+      data-blueprint-loader="true"
       aria-hidden="true"
       className="fixed inset-0 z-[100] pointer-events-none overflow-hidden select-none"
       style={{
@@ -726,64 +784,46 @@ export function BlueprintLoader() {
           'clip-path 720ms cubic-bezier(0.65, 0, 0.35, 1), background-color 360ms ease',
       }}
     >
-      {/* Garis wipe atas */}
+      {/* Top wipe scanline */}
       <div className="absolute top-0 left-0 right-0 h-[2px] bg-white shadow-[0_0_12px_rgba(255,255,255,0.95)]" />
 
-      {/* Garis kolom: breakpoint identik dengan halaman, jadi selalu pas */}
+      {/* Vertical Blueprint Column Lines matching PortfolioApp breakpoints */}
       <div className="absolute top-0 bottom-0 left-2.5 sm:left-4 md:left-[15%] lg:left-[18%] xl:left-[26%] w-[1px] bg-white/50" />
       <div className="absolute top-0 bottom-0 right-2.5 sm:right-4 md:right-[15%] lg:right-[18%] xl:right-[26%] w-[1px] bg-white/50" />
 
-      {/* Garis horizontal penuh: di bawah banner dan di bawah bilah profil (hasil ukur) */}
+      {/* Full-width horizontal datum lines matching below Pixel Header & below Hero */}
       {L?.banner && (
         <div
           className="absolute left-0 right-0 h-[1px] bg-white/50"
           style={{ top: L.banner.bottom }}
         />
       )}
-      {L?.profile && (
+      {L?.heroEndY != null && (
         <div
           className="absolute left-0 right-0 h-[1px] bg-white/50"
-          style={{ top: L.profile.bottom }}
+          style={{ top: L.heroEndY }}
         />
       )}
 
-      {/* Penggaris dimensi di margin kiri (hanya jika margin cukup lebar) */}
+      {/* Left-margin CAD dimension callout anchored cleanly beside Pixel Header (no overlap with RULER·VIBES) */}
       {L && L.banner && L.marginW >= 96 && (
-        <>
-          <div
-            className="absolute flex flex-col items-end justify-center pr-2 font-mono text-[9px] text-white/75 transition-opacity duration-300"
-            style={{
-              left: 0,
-              width: L.marginW - 4,
-              top: L.banner.y,
-              height: L.banner.h,
-              opacity: phase >= 1 ? 1 : 0,
-            }}
-          >
-            <span>┬ {Math.round(L.banner.h)}px</span>
-            <span className="my-1 h-10 w-[1px] bg-white/35 mr-2" />
-            <span>┴ BANNER</span>
-          </div>
-          {L.profile && (
-            <div
-              className="absolute flex flex-col items-end justify-center pr-2 font-mono text-[9px] text-white/75 transition-opacity duration-300"
-              style={{
-                left: 0,
-                width: L.marginW - 4,
-                top: L.profile.y,
-                height: L.profile.h,
-                opacity: phase >= 1 ? 1 : 0,
-              }}
-            >
-              <span>┬ {Math.round(L.profile.h)}px</span>
-              <span className="my-0.5 h-6 w-[1px] bg-white/35 mr-2" />
-              <span>┴ HEADER</span>
-            </div>
-          )}
-        </>
+        <div
+          className="absolute flex flex-col items-end justify-center pr-2 font-mono text-[9px] text-white/75 transition-opacity duration-300"
+          style={{
+            left: 0,
+            width: L.marginW - 4,
+            top: L.banner.y,
+            height: L.banner.h,
+            opacity: phase >= 1 ? 1 : 0,
+          }}
+        >
+          <span>┬ {Math.round(L.banner.h)}px</span>
+          <span className="my-1 h-10 w-[1px] bg-white/35 mr-2" />
+          <span>┴ PIXEL HEADER</span>
+        </div>
       )}
 
-      {/* Label INDEX di atas daftar navigasi kanan */}
+      {/* INDEX label above right desktop navigation */}
       {L?.indexAt && (
         <div
           className="absolute transition-opacity duration-300"
@@ -793,11 +833,13 @@ export function BlueprintLoader() {
         </div>
       )}
 
-      {/* Kotak kerangka: posisi dan ukuran = elemen asli */}
+      {/* CAD Wireframe Boxes measured 1:1 from live redesigned DOM */}
       {L?.boxes.map((b, i) => {
         const shown = b.group === 1 ? phase >= 1 : phase >= 2;
-        const showTag = b.w >= 56 && b.h >= 16;
-        const showSize = b.w >= 120 && b.h >= 30;
+        const isExternalTag = b.tagPos === 'above' || b.tagPos === 'above-right';
+        const showTag = !b.circle && (isExternalTag || (b.w >= 56 && b.h >= 12));
+        const showSize = !b.circle && b.w >= 120 && b.h >= 30;
+        const isSolidDock = b.pill || b.circle;
         return (
           <div
             key={b.key}
@@ -806,31 +848,49 @@ export function BlueprintLoader() {
             }`}
             style={{
               ...hatchStyle,
-              ...(b.pill
+              ...(isSolidDock
                 ? {
                     backgroundColor: phase >= 3 ? 'rgba(29, 71, 160, 0.92)' : '#1D47A0',
-                    zIndex: 20,
+                    zIndex: b.circle && b.tag === 'AVATAR' ? 25 : 20,
                   }
                 : {}),
               left: b.x,
               top: b.y,
               width: b.w,
               height: b.h,
-              borderRadius: b.pill ? 9999 : b.round ? 8 : 0,
+              borderRadius: b.circle || b.pill ? 9999 : b.round ? 8 : 0,
               opacity: shown ? 1 : 0,
               transform: shown ? 'translateY(0)' : 'translateY(6px)',
               transition: 'opacity 300ms ease, transform 300ms ease',
               transitionDelay: shown ? `${Math.min(i, 10) * 30}ms` : '0ms',
             }}
           >
+            {/* Subtle CAD Center Crosshairs + Centered Label for Circular Elements (Avatar & Mobile Search Orb) */}
+            {b.circle && (
+              <>
+                <span className="absolute left-1/2 top-1.5 bottom-1.5 w-[1px] -translate-x-1/2 bg-white/35" />
+                <span className="absolute top-1/2 left-1.5 right-1.5 h-[1px] -translate-y-1/2 bg-white/35" />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <BpTag>{b.tag}</BpTag>
+                </span>
+              </>
+            )}
             {b.dot && (
               <span className="absolute -left-3 top-2 w-1.5 h-1.5 rounded-full bg-white/80" />
             )}
             {showTag && (
               <div
-                className={`absolute top-0.5 max-w-full overflow-hidden ${
-                  b.pill ? 'left-3.5' : 'left-0.5'
-                }`}
+                className={
+                  b.tagPos === 'center'
+                    ? 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap'
+                    : b.tagPos === 'above'
+                    ? 'absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap'
+                    : b.tagPos === 'above-right'
+                    ? 'absolute -top-4 right-0 whitespace-nowrap'
+                    : `absolute top-0.5 max-w-full overflow-hidden ${
+                        b.pill ? 'left-3.5' : 'left-0.5'
+                      }`
+                }
               >
                 <BpTag>{b.tag}</BpTag>
               </div>
