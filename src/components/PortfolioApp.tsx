@@ -491,26 +491,17 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         <div data-bp="profile" className="relative flex items-stretch">
           {/* Left Avatar Cell — Separated by Vertical Dotted Line */}
           <div className="relative w-[92px] sm:w-[114px] shrink-0 p-1.5 flex items-center justify-center">
-            <button
-              type="button"
-              onClick={() =>
-                openLightbox(
-                  withBase('images/ravael-profile.webp'),
-                  'Muhammad Ravael Chessario Ramdoni',
-                  lang === 'id'
-                    ? 'S1 Teknologi Informasi, ITB Ahmad Dahlan Jakarta (IPK 3,77 / 4,00 · Cum Laude)'
-                    : 'B.Sc. in Information Technology, ITB Ahmad Dahlan Jakarta (GPA 3.77 / 4.00 · Cum Laude)',
-                )
-              }
+            <div
               data-bp="avatar"
-              className="relative w-full aspect-square sm:h-full rounded-[12px] overflow-hidden block cursor-zoom-in border border-neutral-300 dark:border-neutral-700 bg-white shadow-2xs"
+              className="relative w-full aspect-square sm:h-full rounded-[12px] overflow-hidden block border border-neutral-300 dark:border-neutral-700 bg-white shadow-2xs select-none"
             >
               <img
                 src={withBase('images/ravael-profile.webp')}
                 alt="Muhammad Ravael Chessario Ramdoni"
-                className="w-full h-full object-cover transition-transform duration-500 ease-out hover:scale-105"
+                draggable={false}
+                className="w-full h-full object-cover"
               />
-            </button>
+            </div>
             <div
               className="absolute top-0 bottom-0 right-0 w-[1px] pointer-events-none"
               style={dashedY}
