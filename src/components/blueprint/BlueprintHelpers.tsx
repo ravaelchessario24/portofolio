@@ -258,7 +258,7 @@ function TwoDots() {
   );
 }
 
-export function CurrentTime() {
+export function CurrentTime({ variant = 'default' }: { variant?: 'default' | 'pill' }) {
   const [time, setTime] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -267,11 +267,23 @@ export function CurrentTime() {
     return () => clearInterval(timer);
   }, []);
 
+  const isPill = variant === 'pill';
+
   if (!time) {
     return (
-      <div className="absolute top-2.5 right-3 sm:top-3 sm:right-4 z-[5] pointer-events-none select-none flex items-center opacity-0">
+      <div
+        className={
+          isPill
+            ? 'pointer-events-none select-none flex items-center opacity-0'
+            : 'absolute top-2.5 right-3 sm:top-3 sm:right-4 z-[5] pointer-events-none select-none flex items-center opacity-0'
+        }
+      >
         <div
-          className="text-[20px] sm:text-[24px] tracking-[0.15em] text-zinc-200 dark:text-zinc-300"
+          className={
+            isPill
+              ? 'text-[15px] sm:text-[17px] tracking-[0.14em] text-white/90'
+              : 'text-[20px] sm:text-[24px] tracking-[0.15em] text-zinc-200 dark:text-zinc-300'
+          }
           style={{ fontFamily: 'var(--font-doto), monospace', fontWeight: 700 }}
         >
           00.00.00
@@ -283,6 +295,23 @@ export function CurrentTime() {
   const hours = time.getHours().toString().padStart(2, '0');
   const minutes = time.getMinutes().toString().padStart(2, '0');
   const seconds = time.getSeconds().toString().padStart(2, '0');
+
+  if (isPill) {
+    return (
+      <div className="pointer-events-none select-none inline-flex items-center px-2.5 sm:px-3 py-1 rounded-full bg-black/32 backdrop-blur-md border border-white/20 shadow-[0_6px_18px_-8px_rgba(0,0,0,0.4)]">
+        <div
+          className="text-[15px] sm:text-[17px] tracking-[0.14em] flex items-center text-white/95 leading-none"
+          style={{ fontFamily: 'var(--font-doto), monospace', fontWeight: 700 }}
+        >
+          <span>{hours}</span>
+          <TwoDots />
+          <span>{minutes}</span>
+          <TwoDots />
+          <span>{seconds}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="absolute top-2.5 right-3 sm:top-3 sm:right-4 z-[5] pointer-events-none select-none flex items-center h-[24px]">

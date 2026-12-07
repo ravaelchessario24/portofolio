@@ -2089,7 +2089,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   return (
     <>
       {/* Home Divider Rail inside Profile Header */}
-      <div ref={trackRef} className="relative w-full h-[50px] sm:h-[30px] select-none">
+      <div ref={trackRef} className="relative w-full h-[50px] sm:h-[46px] select-none">
         <div className="absolute left-0 right-0 bottom-0 h-[1px]" style={dashedX} />
 
         {/* Home Peeking Tommy (also serves as BlueprintLoader PET anchor) */}

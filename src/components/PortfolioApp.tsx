@@ -73,6 +73,25 @@ const NAV_ITEMS = [
   { label: { id: 'Tentang Diriku', en: 'About Me' }, href: 'movies' },
 ];
 
+const HERO_ROLES: Record<Lang, string[]> = {
+  en: [
+    'a Part-Timer',
+    'a Freelancer',
+    'a Vibe Coder',
+    'Want to be a Data Analyst',
+    'Want to be a Data Scientist',
+    'Want to be an IT Staff',
+  ],
+  id: [
+    'Part-Timer',
+    'Freelancer',
+    'Vibe Coder',
+    'Ingin jadi Data Analyst',
+    'Ingin jadi Data Scientist',
+    'Ingin jadi Tenaga IT',
+  ],
+};
+
 export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const [lang, setLang] = useState<Lang>('id');
   const [isDark, setIsDark] = useState<boolean>(false);
@@ -86,6 +105,11 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const [activeSection, setActiveSection] = useState<string>('experience');
   const [isAtTop, setIsAtTop] = useState<boolean>(true);
   const [isAtBottom, setIsAtBottom] = useState<boolean>(false);
+  const [roleAnim, setRoleAnim] = useState<{
+    idx: number;
+    prevIdx: number | null;
+    tick: number;
+  }>({ idx: 0, prevIdx: null, tick: 0 });
   const [lightbox, setLightbox] = useState<{
     src: string;
     title: string;
@@ -303,6 +327,32 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Vertical swipe-up kinetic role rotation on Home hero
+  const advanceHeroRole = useCallback(() => {
+    setRoleAnim((prev) => ({
+      idx: (prev.idx + 1) % HERO_ROLES.en.length,
+      prevIdx: prev.idx,
+      tick: prev.tick + 1,
+    }));
+  }, []);
+
+  useEffect(() => {
+    if (view !== 'home') return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        advanceHeroRole();
+      }
+    }, 2500);
+    return () => window.clearInterval(timer);
+  }, [view, advanceHeroRole]);
+
   const setThemeExplicit = useCallback((dark: boolean) => {
     setIsDark(dark);
     const nextTheme = dark ? 'dark' : 'light';
@@ -455,29 +505,72 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
       {/* Center Architectural Column */}
       <div data-bp="column" className="mx-2.5 sm:mx-4 md:mx-[15%] lg:mx-[18%] xl:mx-[26%]">
-        {/* Top Banner with Particles & Dot-Matrix Clock */}
+        {/* Top Widescreen Banner with Particles, Floating Pill Clock & Frosted Glass Controls */}
         <div
           onClick={() => navigateToView('home')}
           data-bp="banner"
-          className="relative h-[18vh] sm:h-[22vh] w-full overflow-hidden cursor-pointer"
+          className="relative h-[19vh] sm:h-[22vh] min-h-[168px] sm:min-h-[200px] w-full overflow-hidden cursor-pointer"
         >
           <img
             src={withBase('banner-light.jpg')}
             alt="Architectural Banner Light"
-            className="w-full h-full object-cover object-center scale-105 blur-[1px] block dark:hidden"
+            className="w-full h-full object-cover object-center scale-105 blur-[0.8px] block dark:hidden"
           />
           <img
             src={withBase('banner-dark.jpg')}
             alt="Architectural Banner Dark"
-            className="w-full h-full object-cover object-center scale-105 blur-[1px] hidden dark:block"
+            className="w-full h-full object-cover object-center scale-105 blur-[0.8px] hidden dark:block"
           />
           <BannerParticles />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-black/15 to-black/35" />
-          <CurrentTime />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/10 to-black/45" />
+
+          {/* Floating Top Bar inside Banner: Dot-Matrix Pill Clock (Left) + Frosted Glass Controls (Right) */}
+          <div className="absolute top-3 left-3 right-3 sm:top-3.5 sm:left-4 sm:right-4 z-[6] flex items-center justify-between gap-2 pointer-events-none">
+            <CurrentTime variant="pill" />
+
+            <div
+              data-bp="controls"
+              onClick={(e) => e.stopPropagation()}
+              className="hero-glass-bar pointer-events-auto inline-flex items-center gap-0.5 p-1 rounded-full shrink-0"
+            >
+              {/* ID / EN Switcher */}
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label="Switch Language ID / EN"
+                className="inline-flex items-center gap-1 h-[26px] px-2.5 text-[10.5px] font-mono rounded-full text-neutral-900 dark:text-neutral-100 hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition cursor-pointer"
+              >
+                <span className={lang === 'id' ? 'font-bold' : 'opacity-45'}>ID</span>
+                <span className="opacity-35">/</span>
+                <span className={lang === 'en' ? 'font-bold' : 'opacity-45'}>EN</span>
+              </button>
+
+              {/* Circular Search / Command Menu Trigger */}
+              <button
+                type="button"
+                onClick={() => setCmdOpen(true)}
+                aria-label="Open Command Menu"
+                title={lang === 'id' ? 'Cari / Menu Cepat (⌘K)' : 'Search / Command Menu (⌘K)'}
+                className="w-[26px] h-[26px] rounded-full inline-flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition cursor-pointer"
+              >
+                <Search className="w-3.5 h-3.5" />
+              </button>
+
+              {/* Dark / Light Theme Toggle */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Toggle Theme"
+                className="w-[26px] h-[26px] rounded-full inline-flex items-center justify-center text-neutral-800 dark:text-neutral-100 hover:bg-black/[0.06] dark:hover:bg-white/[0.1] transition cursor-pointer"
+              >
+                {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              </button>
+            </div>
+          </div>
         </div>
 
         {/* In-Flow Full-Bleed Horizontal Blueprint Line 1 (Below Banner) */}
-        <div className="relative w-full h-[1px] z-20">
+        <div className="relative w-full h-[1px] z-10">
           <div
             className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
             style={dashedX}
@@ -486,123 +579,37 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
         </div>
 
-        {/* Architectural Dotted-Grid Profile Bar (Photo | Controls + Tommy Rail / Name | Location) */}
-        <div data-bp="profile" className="relative flex items-stretch">
-          {/* Left Avatar Cell — Separated by Vertical Dotted Line */}
-          <div className="relative w-[92px] sm:w-[114px] shrink-0 p-1.5 flex items-center justify-center">
-            <div
-              data-bp="avatar"
-              className="relative w-full aspect-square sm:h-full rounded-[12px] overflow-hidden block border border-neutral-300 dark:border-neutral-700 bg-white shadow-2xs select-none"
-            >
-              <img
-                src={withBase('images/ravael-profile.webp')}
-                alt="Muhammad Ravael Chessario Ramdoni"
-                draggable={false}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div
-              className="absolute top-0 bottom-0 right-0 w-[1px] pointer-events-none"
-              style={dashedY}
+        {/* Variant 2 Overlap Profile Row: Floating Pure-White Squircle Avatar + Tommy Roaming Balcony */}
+        <div
+          data-bp="profile"
+          className="relative z-20 px-4 sm:px-5 flex items-end justify-between gap-3 sm:gap-4"
+        >
+          <div
+            data-bp="avatar"
+            className="-mt-[42px] sm:-mt-[48px] w-[84px] h-[84px] sm:w-[96px] sm:h-[96px] rounded-[22px] overflow-hidden shrink-0 bg-white border-[4px] border-[var(--background)] shadow-[0_14px_32px_-12px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.08)] dark:shadow-[0_14px_32px_-12px_rgba(0,0,0,0.72),0_0_0_1px_rgba(255,255,255,0.14)] select-none"
+          >
+            <img
+              src={withBase('images/ravael-profile.webp')}
+              alt="Ravael"
+              draggable={false}
+              className="w-full h-full object-cover bg-white"
             />
           </div>
 
-          {/* Right Profile Cells: Controls + Tommy Dotted Rail + Name & Location */}
-          <div className="relative flex-1 flex flex-col justify-between min-w-0">
-            {/* Top Controls Row (Right-Aligned) */}
-            <div className="px-2.5 sm:px-4 pt-2 flex items-center justify-end">
-              <div data-bp="controls" className="flex items-center gap-1.5 shrink-0">
-                {/* ID / EN Switcher */}
-                <button
-                  type="button"
-                  onClick={toggleLang}
-                  aria-label="Switch Language ID / EN"
-                  className="inline-flex items-center gap-1 h-7 px-2 text-[10.5px] sm:text-[11px] font-mono rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
-                >
-                  <span
-                    className={
-                      lang === 'id' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-45'
-                    }
-                  >
-                    ID
-                  </span>
-                  <span className="opacity-35">/</span>
-                  <span
-                    className={
-                      lang === 'en' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-45'
-                    }
-                  >
-                    EN
-                  </span>
-                </button>
-
-                {/* Circular Search / Command Menu Trigger */}
-                <button
-                  type="button"
-                  onClick={() => setCmdOpen(true)}
-                  aria-label="Open Command Menu"
-                  title={lang === 'id' ? 'Cari / Menu Cepat (⌘K)' : 'Search / Command Menu (⌘K)'}
-                  className="w-7 h-7 rounded-full inline-flex items-center justify-center bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
-                >
-                  <Search className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Dark / Light Theme Toggle */}
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label="Toggle Theme"
-                  className="w-7 h-7 rounded-lg inline-flex items-center justify-center bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
-                >
-                  {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                </button>
-              </div>
-            </div>
-
-            {/* Interactive Roaming Pixel Cat ("Tommy") on Horizontal Dotted Divider */}
+          {/* Interactive Roaming Pixel Cat ("Tommy") on Dedicated Balcony Rail */}
+          <div className="flex-1 min-w-0 pt-1">
             <ProfileCatPet lang={lang} />
-
-            {/* Bottom Row: Full Name | Dotted Separator | Location */}
-            <div className="flex flex-col sm:flex-row sm:items-stretch min-w-0">
-              <div className="px-2.5 sm:px-4 py-1.5 sm:py-2 flex-1 min-w-0 flex items-center">
-                <h1
-                  onClick={() => navigateToView('home')}
-                  data-bp="title"
-                  className="text-[14px] sm:text-[16.5px] md:text-[18px] 2xl:text-[20px] font-bold tracking-tight text-neutral-950 dark:text-neutral-50 leading-snug cursor-pointer"
-                  style={{
-                    textShadow:
-                      '-0.4px 0 rgba(255,0,80,0.22), 0.4px 0 rgba(0,200,255,0.22)',
-                  }}
-                >
-                  Muhammad Ravael Chessario Ramdoni
-                </h1>
-              </div>
-
-              {/* Dotted Separator between Full Name and Location */}
-              <div className="block sm:hidden w-full h-[1px]" style={dashedX} />
-              <div className="hidden sm:block w-[1px] shrink-0" style={dashedY} />
-
-              <div className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 shrink-0 flex items-center">
-                <span
-                  data-bp="loc"
-                  className="text-[10.5px] sm:text-xs text-neutral-500 dark:text-neutral-400 font-medium tracking-wide whitespace-nowrap"
-                >
-                  Tangerang, Indonesia
-                </span>
-              </div>
-            </div>
           </div>
         </div>
 
-        {/* Full-Bleed Horizontal Blueprint Line 2 (Directly Below Dotted Profile Bar) */}
-        <div className="relative w-full h-[1px] z-20">
-          <div
-            className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
-            style={dashedX}
-          />
-          <div className="hidden md:block absolute left-0 top-0 w-[3px] h-[3px] -translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
-          <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
-        </div>
+        {view !== 'home' && (
+          <div className="relative w-full h-[1px] mt-4 z-20">
+            <div
+              className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
+              style={dashedX}
+            />
+          </div>
+        )}
 
         {/* ====================================================================
            SUB-VIEWS OR MAIN HOME VIEW
@@ -662,84 +669,163 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
         {view === 'home' && (
           <>
-            {/* INTRO TAGLINE, BIO, CTA BUTTONS & SOCIAL PILLS */}
-            <div className="pt-3.5 px-3.5 sm:px-5 pb-6">
-              <p
-                data-bp="tagline"
-                className="text-[11px] sm:text-xs font-mono font-bold text-neutral-900 dark:text-neutral-100 leading-relaxed"
-              >
-                {lang === 'id'
-                  ? 'Seorang Data dan Tech Enthusiast yang suka vibe coding'
-                  : 'A Data and Tech Enthusiast who loves vibe coding'}
-              </p>
-
-              <p
-                data-bp="bio"
-                className="mt-2 text-xs sm:text-[13.5px] md:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed"
-              >
-                {lang === 'id'
-                  ? 'Halo, aku Ravael. Aku terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu, magang, maupun proyek yang memungkinkan aku berkembang sebagai Data Analyst, Data Scientist, dan Tenaga IT.'
-                  : "Hi, I'm Ravael. I'm open to contributing through full-time roles, internships, or projects that allow me to grow as a Data Analyst, Data Scientist, and IT Staff."}
-              </p>
-
-              {/* CTA Buttons: Lihat Proyek + Hubungi Saya */}
-              <div data-bp="cta" className="mt-4 flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('projects')}
-                  className="px-4 py-2 rounded-[10px] text-xs sm:text-[13px] font-semibold bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:opacity-90 transition cursor-pointer"
+            {/* VARIANT 2 — TYPOGRAPHIC KINETIC POSTER HERO */}
+            <div className="pt-4 sm:pt-5 px-4 sm:px-5 pb-6">
+              {/* Minimalist Location Micro-Label (Full Name Intentionally Removed) */}
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  data-bp="loc"
+                  className="text-[10.5px] sm:text-[11px] font-mono uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400"
                 >
-                  {lang === 'id' ? 'Lihat Proyek' : 'View Projects'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigateToView('contact')}
-                  className="px-4 py-2 rounded-[10px] text-xs sm:text-[13px] font-medium bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer"
-                >
-                  {lang === 'id' ? 'Hubungi Saya' : 'Get in Touch'}
-                </button>
+                  Tangerang, Indonesia
+                </span>
               </div>
 
-              {/* Social & Resume Pills */}
-              <div data-bp="pills" className="mt-3 flex flex-wrap gap-2">
-                <a
-                  href="https://www.linkedin.com/in/ravaelchessario/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn Ravael Chessario"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
-                >
-                  <FaLinkedin className="w-3.5 h-3.5 shrink-0" />
-                  Ravael Chessario
-                </a>
+              {/* Kinetic Editorial Headline with Vertical Swipe-Up Role Animation */}
+              <h1
+                data-bp="title"
+                className="mt-2.5 sm:mt-3"
+                aria-label={
+                  lang === 'id'
+                    ? `Fresh Graduate & ${HERO_ROLES.id[roleAnim.idx]}`
+                    : `I'm a Fresh Graduate & ${HERO_ROLES.en[roleAnim.idx]}`
+                }
+              >
+                <span className="block text-[23px] sm:text-[28px] md:text-[31px] font-semibold tracking-[-0.035em] leading-[1.14] text-neutral-950 dark:text-neutral-50">
+                  {lang === 'id' ? 'Fresh Graduate &' : "I'm a Fresh Graduate &"}
+                </span>
 
-                <a
-                  href="https://www.instagram.com/ravaelchessario/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram ravaelchessario"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
+                <button
+                  type="button"
+                  data-bp="tagline"
+                  data-hero-role-rotator="true"
+                  onClick={advanceHeroRole}
+                  title={
+                    lang === 'id'
+                      ? 'Klik untuk mengganti role berikutnya'
+                      : 'Click to cycle to next role'
+                  }
+                  className="mt-0.5 block w-full text-left bg-transparent border-0 p-0 cursor-pointer focus:outline-none group"
                 >
-                  <FaInstagram className="w-3.5 h-3.5 shrink-0" />
-                  ravaelchessario
-                </a>
+                  <span className="hero-role-viewport hero-editorial-role h-[38px] sm:h-[46px] md:h-[50px] text-[31px] sm:text-[38px] md:text-[42px] leading-[1.1] text-neutral-950 dark:text-neutral-50 max-w-full">
+                    {roleAnim.prevIdx !== null && (
+                      <span
+                        key={`exit-${roleAnim.tick - 1}`}
+                        aria-hidden="true"
+                        className="hero-role-item hero-role-exit"
+                      >
+                        {HERO_ROLES[lang][roleAnim.prevIdx]}
+                      </span>
+                    )}
+                    <span
+                      key={`enter-${roleAnim.tick}`}
+                      data-active-role={HERO_ROLES[lang][roleAnim.idx]}
+                      className={`hero-role-item ${roleAnim.tick > 0 ? 'hero-role-enter' : ''}`}
+                    >
+                      {HERO_ROLES[lang][roleAnim.idx]}
+                    </span>
+                  </span>
+                </button>
+              </h1>
 
-                <a
-                  href="https://discord.com/users/1181626131166802054"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Discord"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
+              {/* Editorial Split Row: Bio with Bold Instrument Serif "Ravael" + Stacked Pill CTAs */}
+              <div className="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 sm:gap-6 items-end">
+                <p
+                  data-bp="bio"
+                  className="text-[13px] sm:text-[13.5px] md:text-sm text-neutral-600 dark:text-neutral-400 leading-[1.7] max-w-[44ch]"
                 >
-                  <FaDiscord className="w-3.5 h-3.5 shrink-0" />
-                  Discord
-                </a>
+                  {lang === 'id' ? (
+                    <>
+                      Halo, aku{' '}
+                      <span className="hero-ravael-serif pr-[1.5px] text-[1.45em] leading-none text-neutral-950 dark:text-white">
+                        Ravael
+                      </span>
+                      . Aku terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu,
+                      magang, maupun proyek yang memungkinkan aku berkembang sebagai Data Analyst,
+                      Data Scientist, dan Tenaga IT.
+                    </>
+                  ) : (
+                    <>
+                      Hi, I&apos;m{' '}
+                      <span className="hero-ravael-serif pr-[1.5px] text-[1.45em] leading-none text-neutral-950 dark:text-white">
+                        Ravael
+                      </span>
+                      . I&apos;m open to contributing through full-time roles, internships, or
+                      projects that allow me to grow as a Data Analyst, Data Scientist, and IT
+                      Staff.
+                    </>
+                  )}
+                </p>
+
+                {/* Primary & Secondary Pill CTAs */}
+                <div
+                  data-bp="cta"
+                  className="flex flex-row sm:flex-col gap-2 sm:min-w-[158px]"
+                >
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('projects')}
+                    className="group inline-flex items-center justify-between gap-2.5 h-[38px] px-4 rounded-full text-xs sm:text-[12.5px] font-semibold bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 hover:opacity-90 transition cursor-pointer"
+                  >
+                    <span>{lang === 'id' ? 'Lihat Proyek' : 'View Projects'}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigateToView('contact')}
+                    className="group inline-flex items-center justify-between gap-2.5 h-[38px] px-4 rounded-full text-xs sm:text-[12.5px] font-medium bg-transparent text-neutral-900 dark:text-neutral-100 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800/70 transition cursor-pointer"
+                  >
+                    <span>{lang === 'id' ? 'Hubungi Saya' : 'Get in Touch'}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Hairline-Separated Social & Resume Footer Strip */}
+              <div
+                data-bp="pills"
+                className="mt-5 pt-4 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <a
+                    href="https://www.linkedin.com/in/ravaelchessario/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn Ravael Chessario"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition"
+                  >
+                    <FaLinkedin className="w-3.5 h-3.5 shrink-0 text-neutral-800 dark:text-neutral-200" />
+                    <span className="text-neutral-900 dark:text-neutral-100">Ravael Chessario</span>
+                  </a>
+
+                  <a
+                    href="https://www.instagram.com/ravaelchessario/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Instagram ravaelchessario"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition"
+                  >
+                    <FaInstagram className="w-3.5 h-3.5 shrink-0 text-neutral-800 dark:text-neutral-200" />
+                    <span className="text-neutral-900 dark:text-neutral-100">ravaelchessario</span>
+                  </a>
+
+                  <a
+                    href="https://discord.com/users/1181626131166802054"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Discord"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition"
+                  >
+                    <FaDiscord className="w-3.5 h-3.5 shrink-0 text-neutral-800 dark:text-neutral-200" />
+                    <span className="text-neutral-900 dark:text-neutral-100">Discord</span>
+                  </a>
+                </div>
 
                 <a
                   href={withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
                 >
                   <FileText className="w-3.5 h-3.5 shrink-0" />
                   Resume
@@ -747,8 +833,15 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
               </div>
             </div>
 
-            {/* In-Column Horizontal Dotted Divider (Below Bio & CTA Block) */}
-            <div className="w-full h-[1px] mb-4" style={dashedX} />
+            {/* Full-Bleed Horizontal Dotted Divider (Below Hero) */}
+            <div className="relative w-full h-[1px] mb-4 z-20">
+              <div
+                className="absolute top-0 left-1/2 -translate-x-1/2 w-screen h-[1px]"
+                style={dashedX}
+              />
+              <div className="hidden md:block absolute left-0 top-0 w-[3px] h-[3px] -translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
+              <div className="hidden md:block absolute right-0 top-0 w-[3px] h-[3px] translate-x-[1px] -translate-y-[1px] bg-neutral-500/50 z-30" />
+            </div>
 
             {/* ================================================================
                1. EXPERIENCES SECTION
