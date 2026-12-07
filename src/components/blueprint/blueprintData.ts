@@ -26,6 +26,7 @@ import {
   SiStreamlit,
   SiGooglecolab,
   SiClaude,
+  SiGooglegemini,
   SiFastapi,
   SiNextdotjs,
   SiReact,
@@ -737,6 +738,7 @@ export const blueprintSkillGroups = [
           ),
       },
       { name: 'Claude', icon: SiClaude },
+      { name: 'Gemini', icon: SiGooglegemini },
     ],
   },
 ];

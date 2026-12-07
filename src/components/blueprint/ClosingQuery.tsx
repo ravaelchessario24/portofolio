@@ -184,12 +184,7 @@ export function ClosingQuery({ lang }: ClosingQueryProps) {
         ref={cardRef}
         className="mt-8 max-w-[720px] w-full mx-auto rounded-[16px] bg-[#0a0a0a] text-[#fafafa] overflow-hidden text-left border border-transparent dark:border-white/[0.12]"
       >
-        {/* 1. Card Header: only "kontak.sql" on the left */}
-        <div className="flex items-center px-[24px] py-[14px] font-mono text-[12px] text-[#a3a3a3] border-b border-[#262626]">
-          <span>{t.fileName}</span>
-        </div>
-
-        {/* 2. Static SQL Code */}
+        {/* Static SQL Code */}
         <pre className="m-0 p-[24px] font-mono text-[13px] sm:text-[14px] leading-[1.9] text-[#d4d4d4] overflow-x-auto">
           <code>
             <span className="text-white font-medium">SELECT</span> nama, bidang, tipe{'\n'}

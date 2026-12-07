@@ -23,6 +23,7 @@ import {
   Download,
   Play,
 } from 'lucide-react';
+import { FaDiscord, FaInstagram } from 'react-icons/fa6';
 import { triggerHapticAndSound } from '../../lib/feedback';
 import {
   type Lang,
@@ -1161,7 +1162,33 @@ export function ContactPageView({
           >
             <div className="text-xs font-mono text-neutral-500">LinkedIn</div>
             <div className="mt-1 text-sm font-medium flex items-center justify-between">
-              <span>Muhammad Ravael Chessario Ramdoni</span>
+              <span>Ravael Chessario</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0" />
+            </div>
+          </a>
+
+          <a
+            href="https://www.instagram.com/ravaelchessario/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
+          >
+            <div className="text-xs font-mono text-neutral-500">Instagram</div>
+            <div className="mt-1 text-sm font-medium flex items-center justify-between">
+              <span>@ravaelchessario</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0" />
+            </div>
+          </a>
+
+          <a
+            href="https://discord.com/users/1181626131166802054"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
+          >
+            <div className="text-xs font-mono text-neutral-500">Discord</div>
+            <div className="mt-1 text-sm font-medium flex items-center justify-between">
+              <span>Discord Profile</span>
               <ArrowUpRight className="w-4 h-4 shrink-0" />
             </div>
           </a>
@@ -1172,9 +1199,9 @@ export function ContactPageView({
             rel="noopener noreferrer"
             className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
           >
-            <div className="text-xs font-mono text-neutral-500">Curriculum Vitae</div>
+            <div className="text-xs font-mono text-neutral-500">Resume</div>
             <div className="mt-1 text-sm font-medium flex items-center justify-between">
-              <span>{lang === 'id' ? 'Unduh CV (PDF)' : 'Download Résumé (PDF)'}</span>
+              <span>{lang === 'id' ? 'Unduh Resume' : 'Download Resume'}</span>
               <FileText className="w-4 h-4 shrink-0" />
             </div>
           </a>
@@ -1327,6 +1354,24 @@ export function CommandMenuModal({
     },
     {
       group: lang === 'id' ? 'Kontak Langsung' : 'Direct Contact',
+      label: 'Instagram (@ravaelchessario)',
+      icon: <FaInstagram className="w-4 h-4" />,
+      action: () => {
+        window.open('https://www.instagram.com/ravaelchessario/', '_blank');
+        onClose();
+      },
+    },
+    {
+      group: lang === 'id' ? 'Kontak Langsung' : 'Direct Contact',
+      label: 'Discord',
+      icon: <FaDiscord className="w-4 h-4" />,
+      action: () => {
+        window.open('https://discord.com/users/1181626131166802054', '_blank');
+        onClose();
+      },
+    },
+    {
+      group: lang === 'id' ? 'Kontak Langsung' : 'Direct Contact',
       label: 'WhatsApp (+62 877-4441-5565)',
       icon: <Send className="w-4 h-4" />,
       action: () => {
@@ -1363,7 +1408,7 @@ export function CommandMenuModal({
     },
     {
       group: lang === 'id' ? 'Preferensi & Dokumen' : 'Preferences & Links',
-      label: lang === 'id' ? 'Unduh CV / Résumé (PDF)' : 'Download CV / Résumé (PDF)',
+      label: lang === 'id' ? 'Unduh Resume' : 'Download Resume',
       icon: <FileText className="w-4 h-4" />,
       action: () => {
         window.open(withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf'), '_blank');

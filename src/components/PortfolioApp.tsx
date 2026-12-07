@@ -6,14 +6,13 @@ import {
   Download,
   ExternalLink,
   FileText,
-  Mail,
   Moon,
   Play,
   Search,
   Sun,
   X,
 } from 'lucide-react';
-import { FaLinkedin } from 'react-icons/fa6';
+import { FaDiscord, FaInstagram, FaLinkedin } from 'react-icons/fa6';
 import { triggerHapticAndSound } from '../lib/feedback';
 import {
   dashedX,
@@ -701,34 +700,49 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 </button>
               </div>
 
-              {/* Social & CV Pills */}
+              {/* Social & Resume Pills */}
               <div data-bp="pills" className="mt-3 flex flex-wrap gap-2">
                 <a
                   href="https://www.linkedin.com/in/ravaelchessario/"
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label="LinkedIn Ravael Chessario"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
                 >
-                  <FaLinkedin className="w-3.5 h-3.5" />
-                  LinkedIn
+                  <FaLinkedin className="w-3.5 h-3.5 shrink-0" />
+                  Ravael Chessario
                 </a>
 
                 <a
-                  href="mailto:ravaelchessario@gmail.com"
+                  href="https://www.instagram.com/ravaelchessario/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram ravaelchessario"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
                 >
-                  <Mail className="w-3.5 h-3.5" />
-                  ravaelchessario@gmail.com
+                  <FaInstagram className="w-3.5 h-3.5 shrink-0" />
+                  ravaelchessario
+                </a>
+
+                <a
+                  href="https://discord.com/users/1181626131166802054"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Discord"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
+                >
+                  <FaDiscord className="w-3.5 h-3.5 shrink-0" />
+                  Discord
                 </a>
 
                 <a
                   href={withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900 hover:opacity-90 transition"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
                 >
-                  <FileText className="w-3.5 h-3.5" />
-                  {lang === 'id' ? 'Unduh CV (PDF)' : 'Résumé (PDF)'}
+                  <FileText className="w-3.5 h-3.5 shrink-0" />
+                  Resume
                 </a>
               </div>
             </div>
