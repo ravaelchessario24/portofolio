@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Lang } from './blueprintData';
 import { triggerHapticAndSound } from '../../lib/feedback';
+import { MobileScrambleText } from './MobileScrambleText';
 
 export interface Book3DItem {
   id: string;
@@ -393,7 +394,9 @@ export function Bookshelf3D({
     <div className="mt-7">
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-          {lang === 'id' ? 'BUKU YANG AKAN AKU BACA BERULANG KALI' : 'BOOKS I WOULD HAPPILY REREAD'}
+          <MobileScrambleText
+            text={lang === 'id' ? 'BUKU YANG AKAN AKU BACA BERULANG KALI' : 'BOOKS I WOULD HAPPILY REREAD'}
+          />
         </h3>
         {activeBook && (
           <span className="text-[11px] font-mono text-neutral-400">

@@ -6,6 +6,7 @@ import { dashedX } from './BlueprintHelpers';
 
 interface ProfileCatPetProps {
   lang: Lang;
+  introReady?: boolean;
 }
 
 type CatMode = 'home' | 'running' | 'sitting' | 'returning' | 'dizzy' | 'supersaiyan' | 'stealing';
@@ -1200,14 +1201,14 @@ function StealingTommySvg({
   );
 }
 
-export function ProfileCatPet({ lang }: ProfileCatPetProps) {
+export function ProfileCatPet({ lang, introReady = true }: ProfileCatPetProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const homeCatRef = useRef<HTMLButtonElement>(null);
   const roamWrapRef = useRef<HTMLDivElement>(null);
 
   const [mounted, setMounted] = useState(false);
   const [mode, setMode] = useState<CatMode>('home');
-  const [expression, setExpression] = useState<CatExpression>('happy');
+  const [expression, setExpression] = useState<CatExpression>(introReady ? 'happy' : 'neutral');
   const [facingLeft, setFacingLeft] = useState(false);
   const [runFrame, setRunFrame] = useState(0);
   const [tailUp, setTailUp] = useState(false);
@@ -1220,13 +1221,16 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
   const [stealSecsLeft, setStealSecsLeft] = useState(0);
 
   const [bubbleText, setBubbleText] = useState<string>(lang === 'id' ? 'Halo!' : 'Hi!');
-  const [showBubble, setShowBubble] = useState<boolean>(true);
+  const [showBubble, setShowBubble] = useState<boolean>(false);
   const [bubbleAlign, setBubbleAlign] = useState<'left' | 'center' | 'right'>('center');
   const [bubbleBelow, setBubbleBelow] = useState<boolean>(false);
   const [triviaStage, setTriviaStage] = useState<'idle' | 'prompt' | 'revealing'>('idle');
 
   const langRef = useRef<Lang>(lang);
   langRef.current = lang;
+  const introReadyRef = useRef<boolean>(introReady);
+  introReadyRef.current = introReady;
+  const hasWelcomedRef = useRef<boolean>(false);
 
   const modeRef = useRef<CatMode>('home');
   const triviaStageRef = useRef<'idle' | 'prompt' | 'revealing'>('idle');
@@ -1295,28 +1299,43 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
 
   useEffect(() => {
     setMounted(true);
-    const initCalmTimer = window.setTimeout(() => {
-      if (
-        modeRef.current !== 'dizzy' &&
-        modeRef.current !== 'supersaiyan' &&
-        modeRef.current !== 'stealing'
-      ) {
-        setExpression('neutral');
-      }
-    }, 3400);
     return () => {
-      window.clearTimeout(initCalmTimer);
       window.clearTimeout(bubbleHideTimerRef.current);
       window.clearTimeout(exprResetTimerRef.current);
       document.documentElement.classList.remove('tommy-cursor-stolen');
     };
   }, []);
 
-  // Context-aware spontaneous chat bubbles (asks first before revealing Ravael's daily life on click)
+  // Wait until the opening intro finishes revealing the portfolio before Tommy greets with "Hi!" & starts chatting
   useEffect(() => {
+    if (!introReady) return;
+
+    let welcomeTimer = 0;
+    let pounceEndTimer = 0;
+    let followUpTimer = 0;
+    let startLoopTimer = 0;
     let nextTimer = 0;
 
-    const introTimer = window.setTimeout(() => {
+    if (!hasWelcomedRef.current) {
+      hasWelcomedRef.current = true;
+      welcomeTimer = window.setTimeout(() => {
+        if (
+          modeRef.current === 'dizzy' ||
+          modeRef.current === 'supersaiyan' ||
+          modeRef.current === 'stealing'
+        ) {
+          return;
+        }
+        setPouncing(true);
+        pounceEndTimer = window.setTimeout(() => setPouncing(false), 280);
+        triggerDialogue(
+          { text: langRef.current === 'id' ? 'Halo!' : 'Hi!', expr: 'happy' },
+          3600,
+        );
+      }, 320);
+    }
+
+    followUpTimer = window.setTimeout(() => {
       if (
         modeRef.current === 'dizzy' ||
         modeRef.current === 'supersaiyan' ||
@@ -1334,7 +1353,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
         triggerDialogue(lines[0], 4400);
         homeIdxRef.current = 1;
       }
-    }, 4000);
+    }, 5200);
 
     const scheduleNext = () => {
       const delay = 6800 + Math.random() * 3400;
@@ -1369,14 +1388,16 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
       }, delay);
     };
 
-    const startLoopTimer = window.setTimeout(scheduleNext, 5000);
+    startLoopTimer = window.setTimeout(scheduleNext, 6600);
 
     return () => {
-      window.clearTimeout(introTimer);
+      window.clearTimeout(welcomeTimer);
+      window.clearTimeout(pounceEndTimer);
+      window.clearTimeout(followUpTimer);
       window.clearTimeout(startLoopTimer);
       window.clearTimeout(nextTimer);
     };
-  }, [triggerDialogue]);
+  }, [introReady, triggerDialogue]);
 
   // Natural blinking, gentle tail sway, pixel emote 2-frame bounce & aura/star tick
   useEffect(() => {
@@ -1481,6 +1502,7 @@ export function ProfileCatPet({ lang }: ProfileCatPetProps) {
     let nextDizzyAllowedAt = 0;
 
     const isOverlayBlocking = () =>
+      !introReadyRef.current ||
       Boolean(document.querySelector('[role="dialog"], .mem-overlay.is-open'));
 
     const getCatCenter = () => {

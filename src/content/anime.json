@@ -42,6 +42,20 @@
     "runtime": 152
   },
   {
+    "title": "F1: The Movie",
+    "section": "favorites",
+    "status": "Completed",
+    "episodes": 1,
+    "year": 2025,
+    "cover": "/movies/f1-the-movie.webp",
+    "url": "https://en.wikipedia.org/wiki/F1_(film)",
+    "synopsis": "Mantan pembalap Formula 1 legendaris Sonny Hayes (Brad Pitt) kembali ke lintasan balap untuk menyelamatkan tim APXGP yang terpuruk sekaligus membimbing pembalap muda berbakat dalam pertarungan penuh adrenalin di sirkuit dunia.",
+    "genres": ["Action", "Sports", "Drama"],
+    "score": 88,
+    "studio": "Apple Original Films · Joseph Kosinski",
+    "runtime": 155
+  },
+  {
     "title": "Sore: Istri dari Masa Depan",
     "section": "favorites",
     "status": "Completed",
@@ -167,20 +181,6 @@
     "score": 82,
     "studio": "20th Century Fox · Chris Columbus",
     "runtime": 103
-  },
-  {
-    "title": "Tunggu Aku Sukses Nanti",
-    "section": "favorites",
-    "status": "Completed",
-    "episodes": 1,
-    "year": 2026,
-    "cover": "/movies/tunggu-aku-sukses-nanti.webp",
-    "url": "https://id.wikipedia.org/wiki/Tunggu_Aku_Sukses_Nanti",
-    "synopsis": "Kisah perjuangan Arga menghadapi ekspektasi dan perbandingan hidup di tengah kumpul keluarga besar saat Lebaran sembari membuktikan jalannya sendiri menuju kesuksesan.",
-    "genres": ["Drama", "Family", "Comedy"],
-    "score": 84,
-    "studio": "Rapi Films · Naya Anindita",
-    "runtime": 110
   },
   {
     "title": "Weak Hero Class 1",

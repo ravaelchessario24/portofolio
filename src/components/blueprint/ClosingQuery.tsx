@@ -7,6 +7,7 @@ import {
   pick,
 } from './blueprintData';
 import { isSoundEnabled, triggerHapticAndSound } from '../../lib/feedback';
+import { MobileScrambleText } from './MobileScrambleText';
 
 type QueryState = 'idle' | 'running' | 'done';
 
@@ -176,7 +177,7 @@ export function ClosingQuery({ lang }: ClosingQueryProps) {
         id="closing-query-heading"
         className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.02em] leading-tight text-neutral-900 dark:text-neutral-100"
       >
-        {t.heading}
+        <MobileScrambleText text={t.heading} />
       </h2>
 
       {/* Monochrome SQL Card */}

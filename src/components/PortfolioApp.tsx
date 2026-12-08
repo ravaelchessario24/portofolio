@@ -22,6 +22,7 @@ import {
   PointText,
 } from './blueprint/BlueprintHelpers';
 import { LiquidGlassIntro } from './blueprint/LiquidGlassIntro';
+import { MobileScrambleText } from './blueprint/MobileScrambleText';
 import {
   LeftMarginCompanion,
   RightWaveWidget,
@@ -87,27 +88,14 @@ const NAV_ITEMS = [
 ];
 
 const HERO_ROLES: Record<Lang, string[]> = {
-  en: [
-    'a Part-Timer',
-    'a Freelancer',
-    'a Vibe Coder',
-    'Want to be a Data Analyst',
-    'Want to be a Data Scientist',
-    'Want to be an IT Staff',
-  ],
-  id: [
-    'Part-Timer',
-    'Freelancer',
-    'Vibe Coder',
-    'Ingin jadi Data Analyst',
-    'Ingin jadi Data Scientist',
-    'Ingin jadi Tenaga IT',
-  ],
+  en: ['a Developer', 'a Vibe Coder', 'a Freelancer', 'a Part-Timer'],
+  id: ['Developer', 'Vibe Coder', 'Freelancer', 'Part-Timer'],
 };
 
 export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const [lang, setLang] = useState<Lang>('en');
   const [isDark, setIsDark] = useState<boolean>(false);
+  const [introPhase, setIntroPhase] = useState<'locked' | 'revealing' | 'done'>('locked');
   const [view, setView] = useState<BlueprintView>('home');
   const [activeProjectSlug, setActiveProjectSlug] = useState<string>('mobile-jkn');
   const [projectCategory, setProjectCategory] = useState<ProjectCategory>('all');
@@ -371,7 +359,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   }, []);
 
   useEffect(() => {
-    if (view !== 'home') return;
+    if (view !== 'home' || introPhase !== 'done') return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia &&
@@ -385,7 +373,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
       }
     }, 2500);
     return () => window.clearInterval(timer);
-  }, [view, advanceHeroRole]);
+  }, [view, introPhase, advanceHeroRole]);
 
   const setThemeExplicit = useCallback((dark: boolean) => {
     setIsDark(dark);
@@ -479,9 +467,16 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const spotifyEmbedUrl = `https://open.spotify.com/embed/track/${nowPlaying.trackId}?utm_source=generator`;
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
-      {/* Liquid Glass Slide-to-Explore + Apple Hello Opening Sequence */}
-      <LiquidGlassIntro lang={lang} />
+    <div
+      data-intro-phase={introPhase}
+      className="relative min-h-screen w-full overflow-x-clip bg-[var(--background)] text-[var(--foreground)]"
+    >
+      {/* Liquid Glass Slide-to-Explore + Apple Hello + Editorial Curtain Lift Opening Sequence */}
+      <LiquidGlassIntro
+        lang={lang}
+        onRevealStart={() => setIntroPhase('revealing')}
+        onComplete={() => setIntroPhase('done')}
+      />
 
       {/* Left Fixed Blueprint Companion: Scroll Ruler + Personal Doodle Stickers */}
       {view === 'home' && <LeftMarginCompanion lang={lang} />}
@@ -548,7 +543,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         <div
           onClick={() => navigateToView('home')}
           data-bp="banner"
-          className="relative h-[19vh] sm:h-[22vh] min-h-[164px] sm:min-h-[196px] w-full overflow-hidden cursor-pointer bg-[var(--background)]"
+          data-step="1"
+          className="hero-stagger relative h-[19vh] sm:h-[22vh] min-h-[164px] sm:min-h-[196px] w-full overflow-hidden cursor-pointer bg-[var(--background)]"
         >
           <DitheredPixelBanner isDark={isDark} />
 
@@ -613,7 +609,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         {/* Overlap Profile Row: Circular Pure-White Avatar + Tommy Roaming Balcony */}
         <div
           data-bp="profile"
-          className="relative z-20 px-4 sm:px-5 flex items-end justify-between gap-3 sm:gap-4"
+          data-step="2"
+          className="hero-stagger relative z-20 px-4 sm:px-5 flex items-end justify-between gap-3 sm:gap-4"
         >
           <div
             data-bp="avatar"
@@ -629,7 +626,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
           {/* Interactive Roaming Pixel Cat ("Tommy") on Dedicated Balcony Rail */}
           <div className="flex-1 min-w-0 pt-1">
-            <ProfileCatPet lang={lang} />
+            <ProfileCatPet lang={lang} introReady={introPhase === 'done'} />
           </div>
         </div>
 
@@ -702,65 +699,70 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           <>
             {/* VARIANT 2 — TYPOGRAPHIC KINETIC POSTER HERO */}
             <div className="pt-4 sm:pt-5 px-4 sm:px-5 pb-6">
-              {/* Minimalist Location Micro-Label (Full Name Intentionally Removed) */}
-              <div className="flex items-center justify-between gap-2">
-                <span
-                  data-bp="loc"
-                  className="text-[10.5px] sm:text-[11px] font-mono uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400"
+              {/* Minimalist Location Micro-Label + Kinetic Headline (Stagger Beat 2) */}
+              <div data-step="2" className="hero-stagger">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    data-bp="loc"
+                    className="text-[10.5px] sm:text-[11px] font-mono uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400"
+                  >
+                    Tangerang, Indonesia
+                  </span>
+                </div>
+
+                {/* Kinetic Editorial Headline with Vertical Swipe-Up Role Animation */}
+                <h1
+                  data-bp="title"
+                  className="mt-2.5 sm:mt-3"
+                  aria-label={
+                    lang === 'id'
+                      ? `Fresh Graduate & ${HERO_ROLES.id[roleAnim.idx]}`
+                      : `I'm a Fresh Graduate & ${HERO_ROLES.en[roleAnim.idx]}`
+                  }
                 >
-                  Tangerang, Indonesia
-                </span>
+                  <span className="block text-[23px] sm:text-[28px] md:text-[31px] font-semibold tracking-[-0.035em] leading-[1.14] text-neutral-950 dark:text-neutral-50">
+                    {lang === 'id' ? 'Fresh Graduate &' : "I'm a Fresh Graduate &"}
+                  </span>
+
+                  <button
+                    type="button"
+                    data-bp="tagline"
+                    data-hero-role-rotator="true"
+                    onClick={advanceHeroRole}
+                    title={
+                      lang === 'id'
+                        ? 'Klik untuk mengganti role berikutnya'
+                        : 'Click to cycle to next role'
+                    }
+                    className="mt-0.5 block w-full text-left bg-transparent border-0 p-0 cursor-pointer focus:outline-none group"
+                  >
+                    <span className="hero-role-viewport hero-editorial-role h-[38px] sm:h-[46px] md:h-[50px] text-[31px] sm:text-[38px] md:text-[42px] leading-[1.1] text-neutral-950 dark:text-neutral-50 max-w-full">
+                      {roleAnim.prevIdx !== null && (
+                        <span
+                          key={`exit-${roleAnim.tick - 1}`}
+                          aria-hidden="true"
+                          className="hero-role-item hero-role-exit"
+                        >
+                          {HERO_ROLES[lang][roleAnim.prevIdx]}
+                        </span>
+                      )}
+                      <span
+                        key={`enter-${roleAnim.tick}`}
+                        data-active-role={HERO_ROLES[lang][roleAnim.idx]}
+                        className={`hero-role-item ${roleAnim.tick > 0 ? 'hero-role-enter' : ''}`}
+                      >
+                        {HERO_ROLES[lang][roleAnim.idx]}
+                      </span>
+                    </span>
+                  </button>
+                </h1>
               </div>
 
-              {/* Kinetic Editorial Headline with Vertical Swipe-Up Role Animation */}
-              <h1
-                data-bp="title"
-                className="mt-2.5 sm:mt-3"
-                aria-label={
-                  lang === 'id'
-                    ? `Fresh Graduate & ${HERO_ROLES.id[roleAnim.idx]}`
-                    : `I'm a Fresh Graduate & ${HERO_ROLES.en[roleAnim.idx]}`
-                }
+              {/* Editorial Split Row: Bio + Stacked Pill CTAs (Stagger Beat 3) */}
+              <div
+                data-step="3"
+                className="hero-stagger mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 sm:gap-6 items-end"
               >
-                <span className="block text-[23px] sm:text-[28px] md:text-[31px] font-semibold tracking-[-0.035em] leading-[1.14] text-neutral-950 dark:text-neutral-50">
-                  {lang === 'id' ? 'Fresh Graduate &' : "I'm a Fresh Graduate &"}
-                </span>
-
-                <button
-                  type="button"
-                  data-bp="tagline"
-                  data-hero-role-rotator="true"
-                  onClick={advanceHeroRole}
-                  title={
-                    lang === 'id'
-                      ? 'Klik untuk mengganti role berikutnya'
-                      : 'Click to cycle to next role'
-                  }
-                  className="mt-0.5 block w-full text-left bg-transparent border-0 p-0 cursor-pointer focus:outline-none group"
-                >
-                  <span className="hero-role-viewport hero-editorial-role h-[38px] sm:h-[46px] md:h-[50px] text-[31px] sm:text-[38px] md:text-[42px] leading-[1.1] text-neutral-950 dark:text-neutral-50 max-w-full">
-                    {roleAnim.prevIdx !== null && (
-                      <span
-                        key={`exit-${roleAnim.tick - 1}`}
-                        aria-hidden="true"
-                        className="hero-role-item hero-role-exit"
-                      >
-                        {HERO_ROLES[lang][roleAnim.prevIdx]}
-                      </span>
-                    )}
-                    <span
-                      key={`enter-${roleAnim.tick}`}
-                      data-active-role={HERO_ROLES[lang][roleAnim.idx]}
-                      className={`hero-role-item ${roleAnim.tick > 0 ? 'hero-role-enter' : ''}`}
-                    >
-                      {HERO_ROLES[lang][roleAnim.idx]}
-                    </span>
-                  </span>
-                </button>
-              </h1>
-
-              {/* Editorial Split Row: Bio with Bold Instrument Serif "Ravael" & Hand-Drawn Keyword Underlines + Stacked Pill CTAs */}
-              <div className="mt-4 sm:mt-5 grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 sm:gap-6 items-end">
                 <p
                   data-bp="bio"
                   className="text-[13px] sm:text-[13.5px] md:text-sm text-neutral-600 dark:text-neutral-400 leading-[1.78] max-w-[44ch]"
@@ -812,10 +814,11 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 </div>
               </div>
 
-              {/* Hairline-Separated Social & Resume Footer Strip */}
+              {/* Hairline-Separated Social & Resume Footer Strip (Stagger Beat 4) */}
               <div
                 data-bp="pills"
-                className="mt-5 pt-4 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3"
+                data-step="4"
+                className="hero-stagger mt-5 pt-4 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <a
@@ -877,10 +880,10 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             {/* ================================================================
                1. EXPERIENCES SECTION
                ================================================================ */}
-            <section id="experience" className="w-full py-2 scroll-mt-16">
+            <section id="experience" data-step="4" className="hero-stagger w-full py-2 scroll-mt-16">
               <div className="px-4">
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  {lang === 'id' ? 'Pengalaman' : 'Experience'}
+                  <MobileScrambleText text={lang === 'id' ? 'Pengalaman' : 'Experience'} />
                 </h2>
 
                 <div className="mt-4 space-y-4">
@@ -1052,7 +1055,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 <section id="projects" className="bp-reveal w-full py-2 scroll-mt-16">
                   <div className="px-4 pb-3.5 flex flex-col gap-3">
                     <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                      {lang === 'id' ? 'Proyek' : 'Projects'}
+                      <MobileScrambleText text={lang === 'id' ? 'Proyek' : 'Projects'} />
                     </h2>
 
                     {/* Category Filter Buttons */}
@@ -1261,14 +1264,16 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <section id="skills" className="bp-reveal w-full py-2 scroll-mt-16">
               <div className="px-4">
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  {lang === 'id' ? 'Keahlian & Teknologi' : 'Skills & Technologies'}
+                  <MobileScrambleText
+                    text={lang === 'id' ? 'Keahlian & Teknologi' : 'Skills & Technologies'}
+                  />
                 </h2>
 
                 <div className="mt-4 space-y-4">
                   {blueprintSkillGroups.map((grp, idx) => (
                     <div key={idx}>
                       <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500 mb-2">
-                        {pick(grp.group, lang)}
+                        <MobileScrambleText text={pick(grp.group, lang)} delayMs={idx * 45} />
                       </h3>
                       <div className="flex flex-wrap gap-2">
                         {grp.skills.map((skill) => {
@@ -1300,7 +1305,9 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <section id="education" className="bp-reveal w-full py-2 scroll-mt-16">
               <div className="px-4">
                 <h2 className="text-xl md:text-2xl font-bold tracking-tight">
-                  {lang === 'id' ? 'Pendidikan & Sertifikasi' : 'Education & Certifications'}
+                  <MobileScrambleText
+                    text={lang === 'id' ? 'Pendidikan & Sertifikasi' : 'Education & Certifications'}
+                  />
                 </h2>
 
                 <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1309,7 +1316,10 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                          {lang === 'id' ? 'Pendidikan Tinggi' : 'Higher Education'}
+                          <MobileScrambleText
+                            text={lang === 'id' ? 'Pendidikan Tinggi' : 'Higher Education'}
+                            delayMs={70}
+                          />
                         </h3>
                         <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
                           Cum Laude
@@ -1365,7 +1375,10 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   {/* Right Card: Strictly 2 Professional Certifications (Text Only — No Duplicate Cert Image) */}
                   <div className="p-4 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700">
                     <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                      {lang === 'id' ? 'Sertifikasi Pelatihan' : 'Training Certifications'}
+                      <MobileScrambleText
+                        text={lang === 'id' ? 'Sertifikasi Pelatihan' : 'Training Certifications'}
+                        delayMs={80}
+                      />
                     </h3>
 
                     <div className="mt-3 space-y-3 text-xs text-neutral-600 dark:text-neutral-400">
@@ -1405,7 +1418,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <section id="highlights" className="bp-reveal w-full py-2 scroll-mt-16">
               <div className="px-4">
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  Highlights
+                  <MobileScrambleText text="Highlights" />
                 </h2>
 
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1451,14 +1464,17 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   lenisRef={lenisRef}
                 />
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  {lang === 'id' ? 'Tentang Diriku' : 'About Me'}
+                  <MobileScrambleText text={lang === 'id' ? 'Tentang Diriku' : 'About Me'} />
                 </h2>
 
                 {/* 1. Movies Poster Grid (Top) */}
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-2.5">
                     <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                      {lang === 'id' ? 'Film & Serial Favorit' : 'Favorite Films & Series'}
+                      <MobileScrambleText
+                        text={lang === 'id' ? 'Film & Serial Favorit' : 'Favorite Films & Series'}
+                        delayMs={80}
+                      />
                     </h3>
                     <button
                       type="button"
@@ -1510,7 +1526,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 <div className="mt-7">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                      {lang === 'id' ? 'Musik' : 'Music'}
+                      <MobileScrambleText text={lang === 'id' ? 'Musik' : 'Music'} />
                     </h3>
                   </div>
 
@@ -1620,18 +1636,18 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
               <p className="mt-4 text-[24px] sm:text-[32px] font-semibold tracking-[-0.03em] leading-[1.15] text-neutral-950 dark:text-neutral-50">
                 {lang === 'id' ? (
                   <>
-                    Makasih udah mampir,
+                    <MobileScrambleText text="Makasih udah mampir," />
                     <br />
                     <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
-                      yuk bikin sesuatu yang seru.
+                      <MobileScrambleText text="yuk bikin sesuatu yang seru." delayMs={140} />
                     </span>
                   </>
                 ) : (
                   <>
-                    Thanks for scrolling,
+                    <MobileScrambleText text="Thanks for scrolling," />
                     <br />
                     <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
-                      let&apos;s build something fun.
+                      <MobileScrambleText text="let's build something fun." delayMs={140} />
                     </span>
                   </>
                 )}
