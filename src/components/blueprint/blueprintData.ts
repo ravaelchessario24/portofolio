@@ -396,6 +396,7 @@ export const projectCategoryLabels: Record<
 export interface BlueprintProject {
   slug: string;
   category: Exclude<ProjectCategory, 'all'>;
+  year: string;
   title: { id: string; en: string };
   imageTitle: string;
   src: string;
@@ -420,6 +421,7 @@ export const blueprintProjects: BlueprintProject[] = [
   {
     slug: 'mobile-jkn',
     category: 'machine-learning',
+    year: '2026',
     title: {
       id: 'Analisis Sentimen & Dashboard Interaktif Mobile JKN',
       en: 'Mobile JKN Sentiment Analysis & Interactive Dashboard',
@@ -502,6 +504,7 @@ export const blueprintProjects: BlueprintProject[] = [
   {
     slug: 'klinik-medinara',
     category: 'data-analytics',
+    year: '2026',
     title: {
       id: 'Analisis Operasional, Finansial & Audit Data Klinik Medinara',
       en: 'Klinik Medinara Operations, Financial & Medical Data Quality Dashboard',
@@ -590,6 +593,7 @@ export const blueprintProjects: BlueprintProject[] = [
   {
     slug: 'cleanflow',
     category: 'full-stack',
+    year: '2026',
     title: {
       id: 'CleanFlow: Profiling, Pembersihan Data & Prapemrosesan NLP',
       en: 'CleanFlow: Data Profiling, Cleaning & NLP Preprocessing',

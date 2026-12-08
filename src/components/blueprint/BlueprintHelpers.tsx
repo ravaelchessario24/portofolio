@@ -470,7 +470,7 @@ export function SoftPillButton({
   const isPrimary = variant === 'primary';
   return (
     <Comp
-      className={`group relative inline-block rounded-[6px] text-center px-3.5 py-1.5 text-[12px] font-medium tracking-tight transition-[transform] duration-200 active:scale-[0.99] cursor-pointer [backdrop-filter:blur(6px)] ${
+      className={`group relative inline-block rounded-[6px] text-center px-3.5 py-1.5 text-[12px] font-medium tracking-tight transition-[transform] duration-200 active:scale-[0.99] cursor-pointer ${
         isPrimary
           ? 'text-neutral-50 dark:text-neutral-950'
           : 'text-neutral-900 dark:text-neutral-200'
@@ -487,6 +487,73 @@ export function SoftPillButton({
       />
       <span className="relative">{children}</span>
     </Comp>
+  );
+}
+
+export function LazyLoopVideo({
+  src,
+  poster,
+  ariaLabel,
+  className = '',
+}: {
+  src: string;
+  poster: string;
+  ariaLabel: string;
+  className?: string;
+}) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const prefersReduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    const tryPlay = () => {
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      tryPlay();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries[0]?.isIntersecting ?? false;
+        if (visible) {
+          tryPlay();
+        } else if (!video.paused) {
+          video.pause();
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0.05 },
+    );
+
+    observer.observe(video);
+    return () => {
+      observer.disconnect();
+      video.pause();
+    };
+  }, [src]);
+
+  return (
+    <video
+      ref={videoRef}
+      src={src}
+      poster={poster}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label={ariaLabel}
+      className={className}
+    />
   );
 }
 
@@ -530,383 +597,6 @@ export function FlipCoverButton({
   );
 }
 
-/* ==========================================================================
-   5. ARCHITECTURAL BLUEPRINT LOADER (Exact 1:1 Geometry Match to Screenshot & Video)
-   ========================================================================== */
-const hatchStyle: React.CSSProperties = {
-  backgroundImage:
-    'repeating-linear-gradient(-45deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 1px, transparent 1px, transparent 6px)',
-};
-
-const blueprintGridStyle: React.CSSProperties = {
-  backgroundColor: '#2355B8',
-  backgroundImage: `
-    linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,0.2) 1px, transparent 1px),
-    linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px)
-  `,
-  backgroundSize: '80px 80px, 80px 80px, 16px 16px, 16px 16px',
-};
-
-function BpTag({
-  children,
-  className = '',
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <span
-      className={`inline-block px-1.5 py-[1px] bg-white text-[#1D47A0] font-mono text-[8.5px] sm:text-[9px] font-bold tracking-wider uppercase leading-tight select-none shadow-xs ${className}`}
-    >
-      {children}
-    </span>
-  );
-}
-
 export function PointText({ text }: { text: string }) {
   return <>{text}</>;
-}
-
-/* ==========================================================================
-   BLUEPRINT LOADER (responsif)
-   Kotak-kotak blueprint TIDAK lagi memakai ukuran tetap. Setiap elemen asli yang
-   ditandai atribut data-bp="..." diukur lewat getBoundingClientRect(), lalu
-   kerangkanya digambar tepat di atasnya. Hasilnya sejajar 1:1 di semua ukuran
-   layar, dari ponsel kecil sampai monitor lebar.
-   ========================================================================== */
-type BpTagPos = 'inside' | 'center' | 'above' | 'above-right';
-
-type BpBox = {
-  key: string;
-  tag: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  group: 1 | 2;
-  strong?: boolean;
-  dot?: boolean;
-  round?: boolean;
-  pill?: boolean;
-  circle?: boolean;
-  tagPos?: BpTagPos;
-};
-
-type BpLayout = {
-  boxes: BpBox[];
-  marginW: number;
-  banner: { y: number; h: number; bottom: number } | null;
-  heroEndY: number | null;
-  indexAt: { x: number; y: number } | null;
-};
-
-type BpSpec = {
-  tag: string;
-  group: 1 | 2;
-  strong?: boolean;
-  dot?: boolean;
-  round?: boolean;
-  pill?: boolean;
-  circle?: boolean;
-  children?: boolean;
-  tagPos?: BpTagPos;
-};
-
-const BP_SPEC: Record<string, BpSpec> = {
-  banner: { tag: 'PIXEL HEADER · ID', group: 1, tagPos: 'center' },
-  clock: { tag: 'CLOCK · WIB', group: 1, pill: true },
-  controls: { tag: 'CONTROLS', group: 1, pill: true },
-  avatar: { tag: 'AVATAR', group: 1, circle: true, strong: true },
-  cat: { tag: 'PET · TOMMY', group: 1, round: true, tagPos: 'above' },
-  'left-rail': { tag: 'RULER · VIBES', group: 1, round: true, tagPos: 'above-right' },
-  loc: { tag: 'LOC', group: 1 },
-  title: { tag: 'HEADLINE', group: 1 },
-  tagline: { tag: 'ROLE · SWIPE', group: 2 },
-  bio: { tag: 'BIO', group: 2 },
-  bullet: { tag: 'BULLET', group: 2, dot: true },
-  cta: { tag: 'CTA', group: 2, strong: true, pill: true, children: true },
-  pills: { tag: 'SOCIAL', group: 2, round: true, children: true },
-  navitem: { tag: 'NAV', group: 1 },
-  wave: { tag: 'SAY HI', group: 2, pill: true },
-  mobilenav: { tag: 'NAV PILL', group: 1, strong: true, pill: true },
-  searchorb: { tag: 'FIND', group: 1, strong: true, circle: true },
-  section: { tag: 'SECTION', group: 2 },
-  card: { tag: 'CARD', group: 2, round: true },
-};
-
-function measureBlueprint(): BpLayout {
-  const vh = window.innerHeight;
-  const boxes: BpBox[] = [];
-  const counters: Record<string, number> = {};
-
-  const push = (key: string, el: Element, tag: string) => {
-    const spec = BP_SPEC[key];
-    const r = el.getBoundingClientRect();
-    if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > vh) return;
-    boxes.push({
-      key: `${key}-${boxes.length}`,
-      tag,
-      x: r.left,
-      y: r.top,
-      w: r.width,
-      h: r.height,
-      group: spec.group,
-      strong: spec.strong,
-      dot: spec.dot,
-      round: spec.round,
-      pill: spec.pill,
-      circle: spec.circle,
-      tagPos: spec.tagPos,
-    });
-  };
-
-  document.querySelectorAll<HTMLElement>('[data-bp]').forEach((el) => {
-    const key = el.dataset.bp || '';
-    const spec = BP_SPEC[key];
-    if (!spec) return;
-    if (spec.children) {
-      Array.from(el.children).forEach((child) => {
-        counters[key] = (counters[key] || 0) + 1;
-        push(key, child, `${spec.tag} 0${counters[key]}`);
-      });
-      return;
-    }
-    if (key === 'navitem') {
-      push(key, el, (el.textContent || '').trim() || spec.tag);
-      return;
-    }
-    if (key === 'bullet' || key === 'section' || key === 'card') {
-      counters[key] = (counters[key] || 0) + 1;
-      const num = String(counters[key]).padStart(2, '0');
-      push(key, el, `${spec.tag} ${num}`);
-      return;
-    }
-    push(key, el, spec.tag);
-  });
-
-  const rectOf = (k: string) => {
-    const el = document.querySelector<HTMLElement>(`[data-bp="${k}"]`);
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return r.width < 4 || r.height < 1 ? null : r;
-  };
-  const col = rectOf('column');
-  const banner = rectOf('banner');
-  const heroEnd = rectOf('hero-end');
-  const index = rectOf('index');
-
-  return {
-    boxes,
-    marginW: col ? col.left : 0,
-    banner: banner ? { y: banner.top, h: banner.height, bottom: banner.bottom } : null,
-    heroEndY: heroEnd ? heroEnd.top : null,
-    indexAt: index ? { x: index.left, y: index.top } : null,
-  };
-}
-
-export function BlueprintLoader() {
-  // phase 0: blue CAD grid + column guidelines
-  // phase 1: pixel header, circular avatar, Tommy pet, left ruler/vibes, INDEX & mobile split dock traced 1:1
-  // phase 2: kinetic role headline, bio, pill CTAs, social links, Say Hi & cards traced 1:1
-  // phase 3: overlay becomes semi-transparent over live page (1:1 aligned)
-  // phase 4: top-to-bottom wipe reveal
-  // phase 5: unmounted
-  const [phase, setPhase] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
-  const [layout, setLayout] = useState<BpLayout | null>(null);
-  const done = phase === 5;
-
-  useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReduced) {
-      setPhase(5);
-      return;
-    }
-
-    const t1 = window.setTimeout(() => setPhase(1), 120);
-    const t2 = window.setTimeout(() => setPhase(2), 520);
-    const t3 = window.setTimeout(() => setPhase(3), 1150);
-    const t4 = window.setTimeout(() => setPhase(4), 1580);
-    const t5 = window.setTimeout(() => setPhase(5), 2320);
-
-    return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
-      window.clearTimeout(t4);
-      window.clearTimeout(t5);
-    };
-  }, []);
-
-  // Re-measure on resize, scroll, font load, or layout height shifts
-  useEffect(() => {
-    if (done) return;
-    let raf = 0;
-    const run = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => setLayout(measureBlueprint()));
-    };
-    run();
-    window.addEventListener('resize', run);
-    window.addEventListener('scroll', run, { passive: true });
-    const fonts = (document as Document & { fonts?: { ready?: Promise<unknown> } }).fonts;
-    fonts?.ready?.then(run);
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(run) : null;
-    const col = document.querySelector('[data-bp="column"]');
-    if (col && ro) ro.observe(col);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', run);
-      window.removeEventListener('scroll', run);
-      ro?.disconnect();
-    };
-  }, [done]);
-
-  if (done) return null;
-
-  const L = layout;
-
-  return (
-    <div
-      data-blueprint-loader="true"
-      aria-hidden="true"
-      className="fixed inset-0 z-[100] pointer-events-none overflow-hidden select-none"
-      style={{
-        ...blueprintGridStyle,
-        backgroundColor: phase >= 3 ? 'rgba(35, 85, 184, 0.78)' : '#2355B8',
-        clipPath: phase === 4 ? 'inset(100% 0 0 0)' : 'inset(0% 0 0 0)',
-        transition:
-          'clip-path 720ms cubic-bezier(0.65, 0, 0.35, 1), background-color 360ms ease',
-      }}
-    >
-      {/* Top wipe scanline */}
-      <div className="absolute top-0 left-0 right-0 h-[2px] bg-white shadow-[0_0_12px_rgba(255,255,255,0.95)]" />
-
-      {/* Vertical Blueprint Column Lines matching PortfolioApp breakpoints */}
-      <div className="absolute top-0 bottom-0 left-2.5 sm:left-4 md:left-[15%] lg:left-[18%] xl:left-[26%] w-[1px] bg-white/50" />
-      <div className="absolute top-0 bottom-0 right-2.5 sm:right-4 md:right-[15%] lg:right-[18%] xl:right-[26%] w-[1px] bg-white/50" />
-
-      {/* Full-width horizontal datum lines matching below Pixel Header & below Hero */}
-      {L?.banner && (
-        <div
-          className="absolute left-0 right-0 h-[1px] bg-white/50"
-          style={{ top: L.banner.bottom }}
-        />
-      )}
-      {L?.heroEndY != null && (
-        <div
-          className="absolute left-0 right-0 h-[1px] bg-white/50"
-          style={{ top: L.heroEndY }}
-        />
-      )}
-
-      {/* Left-margin CAD dimension callout anchored cleanly beside Pixel Header (no overlap with RULER·VIBES) */}
-      {L && L.banner && L.marginW >= 96 && (
-        <div
-          className="absolute flex flex-col items-end justify-center pr-2 font-mono text-[9px] text-white/75 transition-opacity duration-300"
-          style={{
-            left: 0,
-            width: L.marginW - 4,
-            top: L.banner.y,
-            height: L.banner.h,
-            opacity: phase >= 1 ? 1 : 0,
-          }}
-        >
-          <span>┬ {Math.round(L.banner.h)}px</span>
-          <span className="my-1 h-10 w-[1px] bg-white/35 mr-2" />
-          <span>┴ PIXEL HEADER</span>
-        </div>
-      )}
-
-      {/* INDEX label above right desktop navigation */}
-      {L?.indexAt && (
-        <div
-          className="absolute transition-opacity duration-300"
-          style={{ left: L.indexAt.x, top: L.indexAt.y, opacity: phase >= 1 ? 1 : 0 }}
-        >
-          <BpTag>INDEX</BpTag>
-        </div>
-      )}
-
-      {/* CAD Wireframe Boxes measured 1:1 from live redesigned DOM */}
-      {L?.boxes.map((b, i) => {
-        const shown = b.group === 1 ? phase >= 1 : phase >= 2;
-        const isExternalTag = b.tagPos === 'above' || b.tagPos === 'above-right';
-        const showTag = !b.circle && (isExternalTag || (b.w >= 56 && b.h >= 12));
-        const showSize = !b.circle && b.w >= 120 && b.h >= 30;
-        const isSolidDock = b.pill || b.circle;
-        return (
-          <div
-            key={b.key}
-            className={`absolute box-border ${
-              b.strong ? 'border-2 border-white' : 'border border-white/75'
-            }`}
-            style={{
-              ...hatchStyle,
-              ...(isSolidDock
-                ? {
-                    backgroundColor: phase >= 3 ? 'rgba(29, 71, 160, 0.92)' : '#1D47A0',
-                    zIndex: b.circle && b.tag === 'AVATAR' ? 25 : 20,
-                  }
-                : {}),
-              left: b.x,
-              top: b.y,
-              width: b.w,
-              height: b.h,
-              borderRadius: b.circle || b.pill ? 9999 : b.round ? 8 : 0,
-              opacity: shown ? 1 : 0,
-              transform: shown ? 'translateY(0)' : 'translateY(6px)',
-              transition: 'opacity 300ms ease, transform 300ms ease',
-              transitionDelay: shown ? `${Math.min(i, 10) * 30}ms` : '0ms',
-            }}
-          >
-            {/* Subtle CAD Center Crosshairs + Centered Label for Circular Elements (Avatar & Mobile Search Orb) */}
-            {b.circle && (
-              <>
-                <span className="absolute left-1/2 top-1.5 bottom-1.5 w-[1px] -translate-x-1/2 bg-white/35" />
-                <span className="absolute top-1/2 left-1.5 right-1.5 h-[1px] -translate-y-1/2 bg-white/35" />
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <BpTag>{b.tag}</BpTag>
-                </span>
-              </>
-            )}
-            {b.dot && (
-              <span className="absolute -left-3 top-2 w-1.5 h-1.5 rounded-full bg-white/80" />
-            )}
-            {showTag && (
-              <div
-                className={
-                  b.tagPos === 'center'
-                    ? 'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap'
-                    : b.tagPos === 'above'
-                    ? 'absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap'
-                    : b.tagPos === 'above-right'
-                    ? 'absolute -top-4 right-0 whitespace-nowrap'
-                    : `absolute top-0.5 max-w-full overflow-hidden ${
-                        b.pill ? 'left-3.5' : 'left-0.5'
-                      }`
-                }
-              >
-                <BpTag>{b.tag}</BpTag>
-              </div>
-            )}
-            {showSize && (
-              <span
-                className={`absolute bottom-0.5 font-mono text-[8px] text-white/85 ${
-                  b.pill ? 'right-3.5' : 'right-1'
-                }`}
-              >
-                {Math.round(b.w)} × {Math.round(b.h)}
-              </span>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
 }

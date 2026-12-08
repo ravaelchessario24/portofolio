@@ -15,7 +15,6 @@ import {
   Award,
   Tv,
   Download,
-  Play,
   Mail,
 } from 'lucide-react';
 import { FaDiscord, FaInstagram, FaLinkedin } from 'react-icons/fa6';
@@ -40,7 +39,7 @@ import {
   iconMap,
   pick,
 } from './blueprintData';
-import { dashedX, dashedY, PointText } from './BlueprintHelpers';
+import { dashedX, dashedY, LazyLoopVideo, PointText } from './BlueprintHelpers';
 import {
   IconAbout,
   IconContact,
@@ -120,9 +119,7 @@ export function ProjectDetailView({
                 {categoryLabel}
               </span>
               <span className="text-xs font-mono text-neutral-500">
-                {project.videoSrc
-                  ? 'Video Demo'
-                  : `${slides.length} ${lang === 'id' ? 'Tangkapan Layar' : 'Screenshots'}`}
+                {project.year}
               </span>
             </div>
             <h1 className="mt-2 text-xl md:text-2xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
@@ -456,15 +453,10 @@ export function AllProjectsView({
             >
               <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 mb-4">
                 {project.videoSrc ? (
-                  <video
+                  <LazyLoopVideo
                     src={withBase(project.videoSrc)}
                     poster={withBase(project.src)}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    preload="metadata"
-                    aria-label={pick(project.title, lang)}
+                    ariaLabel={pick(project.title, lang)}
                     className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
                   />
                 ) : (
@@ -488,17 +480,8 @@ export function AllProjectsView({
                     {categoryLabel}
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-400">
-                  {project.videoSrc ? (
-                    <>
-                      <Play className="w-2.5 h-2.5 fill-current" />
-                      <span>Video Demo</span>
-                    </>
-                  ) : (
-                    <>
-                      {project.gallery.length} {lang === 'id' ? 'Layar' : 'Slides'}
-                    </>
-                  )}
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-400 tabular-nums">
+                  {project.year}
                 </span>
               </div>
               <h2 className="mt-1.5 text-base font-semibold text-neutral-900 dark:text-neutral-100 group-hover:underline">

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
+import { GlassButton, GlassLayer, GlassLens, GlassTabs } from '@/components/liquid-glass';
 import { triggerHapticAndSound } from '../../lib/feedback';
 import type { Lang } from './blueprintData';
 import type { BlueprintView } from './BlueprintSubViews';
@@ -47,9 +48,25 @@ export function MobileNavDock({
   onOpenSearch,
   withBase,
 }: MobileNavDockProps) {
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [sheetMounted, setSheetMounted] = useState(false);
   const [sheetVisible, setSheetVisible] = useState(false);
+
+  // Only mount the WebGL2 Liquid Glass mobile dock below `lg` (< 1024px) so desktop scroll has zero hidden WebGL2 overhead
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const sync = () => {
+      setIsMobileViewport(mq.matches);
+      if (!mq.matches) {
+        setMenuOpen(false);
+      }
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Live finger-tracked drag-to-dismiss state for the floating drawer
   const [sheetDragY, setSheetDragY] = useState(0);
@@ -58,41 +75,23 @@ export function MobileNavDock({
   const sheetTouchStartTimeRef = useRef<number>(0);
   const sheetExitTimerRef = useRef<number>(0);
 
-  // Continuous horizontal finger-scrubbing across the 4 primary pill tabs
-  const navRef = useRef<HTMLElement>(null);
-  const [scrubIndex, setScrubIndex] = useState<number | null>(null);
-  const [scrubOffsetPct, setScrubOffsetPct] = useState<number | null>(null);
-  const [isScrubbing, setIsScrubbing] = useState(false);
-  const suppressClickUntilRef = useRef<number>(0);
-  const dockPointerRef = useRef<{
-    pointerId: number | null;
-    startX: number;
-    startY: number;
-    moved: boolean;
-    lastHoverIdx: number;
-  }>({
-    pointerId: null,
-    startX: 0,
-    startY: 0,
-    moved: false,
-    lastHoverIdx: -1,
-  });
-
   useEffect(() => {
     window.clearTimeout(sheetExitTimerRef.current);
     if (menuOpen) {
       setSheetMounted(true);
       setSheetDragY(0);
       setIsDraggingSheet(false);
-      let raf2 = 0;
-      const raf1 = window.requestAnimationFrame(() => {
-        raf2 = window.requestAnimationFrame(() => {
-          setSheetVisible(true);
-        });
-      });
+      let done = false;
+      const reveal = () => {
+        if (done) return;
+        done = true;
+        setSheetVisible(true);
+      };
+      const raf1 = window.requestAnimationFrame(reveal);
+      const fallback = window.setTimeout(reveal, 32);
       return () => {
         window.cancelAnimationFrame(raf1);
-        window.cancelAnimationFrame(raf2);
+        window.clearTimeout(fallback);
       };
     }
 
@@ -143,7 +142,7 @@ export function MobileNavDock({
   const dockTabs = useMemo(
     () => [
       {
-        key: 'home',
+        key: 'home' as const,
         label: lang === 'id' ? 'Beranda' : 'Home',
         icon: IconHome,
         active: !menuOpen && view === 'home' && isAtTop,
@@ -154,7 +153,7 @@ export function MobileNavDock({
         },
       },
       {
-        key: 'work',
+        key: 'work' as const,
         label: lang === 'id' ? 'Kerja' : 'Work',
         icon: IconWork,
         active:
@@ -168,7 +167,7 @@ export function MobileNavDock({
         },
       },
       {
-        key: 'projects',
+        key: 'projects' as const,
         label: lang === 'id' ? 'Proyek' : 'Projects',
         icon: IconProjects,
         active:
@@ -183,7 +182,7 @@ export function MobileNavDock({
         },
       },
       {
-        key: 'menu',
+        key: 'menu' as const,
         label: 'Menu',
         icon: IconMenu,
         active: menuOpen || isMenuSectionActive,
@@ -206,83 +205,10 @@ export function MobileNavDock({
     ],
   );
 
-  const activeTabIndex = useMemo(() => {
-    const found = dockTabs.findIndex((t) => t.active);
-    return found >= 0 ? found : 0;
+  const activeTabKey = useMemo(() => {
+    const found = dockTabs.find((t) => t.active);
+    return found ? found.key : 'home';
   }, [dockTabs]);
-
-  const computeScrubFromClientX = useCallback((clientX: number) => {
-    const nav = navRef.current;
-    if (!nav) return { idx: 0, pct: 0 };
-    const rect = nav.getBoundingClientRect();
-    const innerPad = 5;
-    const innerW = Math.max(1, rect.width - innerPad * 2);
-    const slotW = innerW / 4;
-    const relX = clientX - rect.left - innerPad;
-    const clampedCenter = Math.max(slotW / 2, Math.min(innerW - slotW / 2, relX));
-    const idx = Math.max(0, Math.min(3, Math.floor(relX / slotW)));
-    const pct = ((clampedCenter - slotW / 2) / slotW) * 100;
-    return { idx, pct };
-  }, []);
-
-  const handleDockPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    const { idx } = computeScrubFromClientX(e.clientX);
-    dockPointerRef.current = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      moved: false,
-      lastHoverIdx: idx,
-    };
-  };
-
-  const handleDockPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const meta = dockPointerRef.current;
-    if (meta.pointerId !== e.pointerId) return;
-
-    const dx = Math.abs(e.clientX - meta.startX);
-    const dy = Math.abs(e.clientY - meta.startY);
-    if (!meta.moved) {
-      if (dx > 8 && dx > dy * 1.15) {
-        meta.moved = true;
-        setIsScrubbing(true);
-        try {
-          navRef.current?.setPointerCapture(e.pointerId);
-        } catch {}
-      } else {
-        return;
-      }
-    }
-
-    const { idx, pct } = computeScrubFromClientX(e.clientX);
-    setScrubOffsetPct(pct);
-    if (idx !== meta.lastHoverIdx) {
-      meta.lastHoverIdx = idx;
-      setScrubIndex(idx);
-      triggerHapticAndSound('hover');
-    }
-  };
-
-  const finishDockScrub = (e: React.PointerEvent<HTMLElement>, canceled = false) => {
-    const meta = dockPointerRef.current;
-    if (meta.pointerId !== e.pointerId) return;
-    const wasScrubbing = meta.moved;
-    const targetIdx = meta.lastHoverIdx;
-
-    meta.pointerId = null;
-    meta.moved = false;
-    setIsScrubbing(false);
-    setScrubIndex(null);
-    setScrubOffsetPct(null);
-
-    if (wasScrubbing) {
-      suppressClickUntilRef.current = performance.now() + 260;
-      if (!canceled && targetIdx >= 0 && dockTabs[targetIdx]) {
-        dockTabs[targetIdx].onSelect();
-      }
-    }
-  };
 
   const menuBentoCards = [
     {
@@ -372,9 +298,7 @@ export function MobileNavDock({
     setSheetDragY(0);
   };
 
-  const displayedIndex = isScrubbing && scrubIndex !== null ? scrubIndex : activeTabIndex;
-  const lensTranslatePct =
-    isScrubbing && scrubOffsetPct !== null ? scrubOffsetPct : activeTabIndex * 100;
+  if (!isMobileViewport) return null;
 
   const backdropProgress = sheetVisible
     ? Math.max(0, 1 - Math.max(0, sheetDragY) / 320)
@@ -382,7 +306,7 @@ export function MobileNavDock({
 
   return (
     <>
-      {/* Redesigned Tactile Editorial Quick-Menu Bottom Sheet (< lg / < 1024px) */}
+      {/* Tactile Editorial Quick-Menu Bottom Sheet (< lg / < 1024px) */}
       {sheetMounted && (
         <div
           role="dialog"
@@ -456,7 +380,7 @@ export function MobileNavDock({
               </button>
             </div>
 
-            {/* 2x2 Tactile Bento Cards with Bespoke Tinted Icon Badges */}
+            {/* 2x2 Minimalist Monochrome Tactile Cards */}
             <div className="mt-3.5 grid grid-cols-2 gap-2.5">
               {menuBentoCards.map((card) => {
                 const CardIcon = card.icon;
@@ -537,123 +461,68 @@ export function MobileNavDock({
               </a>
             </div>
 
-            {/* Preferences: Compact Unified Language + Theme Bar */}
+            {/* Preferences: Liquid Glass Segmented Controls (GlassTabs) for Language & Theme */}
             <div className="mt-3 rounded-2xl bg-neutral-50/95 dark:bg-neutral-900/95 border border-neutral-200/90 dark:border-neutral-800 px-3.5 py-1">
-              <div className="flex items-center justify-between py-2.5">
+              <div className="flex items-center justify-between py-2">
                 <span className="text-[12.5px] font-semibold text-neutral-800 dark:text-neutral-100">
                   {lang === 'id' ? 'Bahasa' : 'Language'}
                 </span>
-                <div
-                  role="group"
+                <GlassTabs
                   aria-label={lang === 'id' ? 'Pilih Bahasa' : 'Select Language'}
-                  className="ios-seg-track w-[112px]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="ios-seg-thumb"
-                    style={{
-                      transform: `translate3d(${lang === 'id' ? '0%' : '100%'}, 0, 0)`,
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (lang !== 'id') {
-                        triggerHapticAndSound('switch');
-                        onSetLang('id');
-                      }
-                    }}
-                    aria-pressed={lang === 'id'}
-                    className={`relative z-10 py-1.5 rounded-full text-[11px] font-mono font-semibold leading-none transition-colors duration-200 cursor-pointer border-0 bg-transparent ${
-                      lang === 'id'
-                        ? 'text-neutral-950 dark:text-white'
-                        : 'text-neutral-500 dark:text-neutral-400'
-                    }`}
-                  >
-                    ID
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (lang !== 'en') {
-                        triggerHapticAndSound('switch');
-                        onSetLang('en');
-                      }
-                    }}
-                    aria-pressed={lang === 'en'}
-                    className={`relative z-10 py-1.5 rounded-full text-[11px] font-mono font-semibold leading-none transition-colors duration-200 cursor-pointer border-0 bg-transparent ${
-                      lang === 'en'
-                        ? 'text-neutral-950 dark:text-white'
-                        : 'text-neutral-500 dark:text-neutral-400'
-                    }`}
-                  >
-                    EN
-                  </button>
-                </div>
+                  size="sm"
+                  value={lang}
+                  onValueChange={(next) => {
+                    if (next !== lang) {
+                      triggerHapticAndSound('switch');
+                      onSetLang(next);
+                    }
+                  }}
+                  highlightClassName="bg-white dark:bg-neutral-800 shadow-xs"
+                  options={[
+                    { value: 'id', label: 'ID' },
+                    { value: 'en', label: 'EN' },
+                  ]}
+                />
               </div>
 
               <div className="h-[1px] w-full bg-neutral-200/80 dark:bg-neutral-800" />
 
-              <div className="flex items-center justify-between py-2.5">
+              <div className="flex items-center justify-between py-2">
                 <span className="text-[12.5px] font-semibold text-neutral-800 dark:text-neutral-100">
                   {lang === 'id' ? 'Tema' : 'Theme'}
                 </span>
-                <div
-                  role="group"
+                <GlassTabs
                   aria-label={lang === 'id' ? 'Pilih Tema' : 'Select Theme'}
-                  className="ios-seg-track w-[144px]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="ios-seg-thumb"
-                    style={{
-                      transform: `translate3d(${isDark ? '100%' : '0%'}, 0, 0)`,
-                    }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isDark) {
-                        triggerHapticAndSound('switch');
-                        onSetTheme(false);
-                      }
-                    }}
-                    aria-pressed={!isDark}
-                    className={`relative z-10 inline-flex items-center justify-center gap-1 py-1.5 rounded-full text-[11px] font-semibold leading-none transition-colors duration-200 cursor-pointer border-0 bg-transparent ${
-                      !isDark
-                        ? 'text-neutral-950 dark:text-white'
-                        : 'text-neutral-500 dark:text-neutral-400'
-                    }`}
-                  >
-                    <IconSun className="w-3.5 h-3.5" />
-                    {lang === 'id' ? 'Terang' : 'Light'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!isDark) {
-                        triggerHapticAndSound('switch');
-                        onSetTheme(true);
-                      }
-                    }}
-                    aria-pressed={isDark}
-                    className={`relative z-10 inline-flex items-center justify-center gap-1 py-1.5 rounded-full text-[11px] font-semibold leading-none transition-colors duration-200 cursor-pointer border-0 bg-transparent ${
-                      isDark
-                        ? 'text-neutral-950 dark:text-white'
-                        : 'text-neutral-500 dark:text-neutral-400'
-                    }`}
-                  >
-                    <IconMoon className="w-3.5 h-3.5" />
-                    {lang === 'id' ? 'Gelap' : 'Dark'}
-                  </button>
-                </div>
+                  size="sm"
+                  value={isDark ? 'dark' : 'light'}
+                  onValueChange={(next) => {
+                    const wantDark = next === 'dark';
+                    if (wantDark !== isDark) {
+                      triggerHapticAndSound('switch');
+                      onSetTheme(wantDark);
+                    }
+                  }}
+                  highlightClassName="bg-white dark:bg-neutral-800 shadow-xs"
+                  options={[
+                    {
+                      value: 'light',
+                      label: lang === 'id' ? 'Terang' : 'Light',
+                      icon: <IconSun />,
+                    },
+                    {
+                      value: 'dark',
+                      label: lang === 'id' ? 'Gelap' : 'Dark',
+                      icon: <IconMoon />,
+                    },
+                  ]}
+                />
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Redesigned Split Floating Mobile Dock: 4-Tab Editorial Pill + Detached Search Action Orb (< lg / < 1024px) */}
+      {/* Liquid Glass Split Floating Mobile Navbar: 48px Glass Bar + Travelling GlassLens + 48px GlassButton Orb (< lg / < 1024px) */}
       <div
         className={`fixed inset-x-0 bottom-3.5 z-40 flex justify-center px-3 pointer-events-none lg:hidden transition-all duration-300 ${
           menuOpen ? 'opacity-0 translate-y-3 scale-95' : 'opacity-100 translate-y-0 scale-100'
@@ -661,86 +530,88 @@ export function MobileNavDock({
         style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <div className="w-full max-w-[368px] flex items-center gap-2.5">
-          {/* Primary 4-Tab Tactile Sliding Ink Pill */}
-          <nav
-            ref={navRef}
-            data-bp="mobilenav"
-            data-mobile-dock-v2="true"
-            data-ios-active-index={activeTabIndex}
-            data-ios-scrubbing={isScrubbing ? 'true' : 'false'}
-            aria-label={lang === 'id' ? 'Navigasi Utama' : 'Primary Navigation'}
-            onPointerDown={handleDockPointerDown}
-            onPointerMove={handleDockPointerMove}
-            onPointerUp={(e) => finishDockScrub(e, false)}
-            onPointerCancel={(e) => finishDockScrub(e, true)}
-            className={`mob-dock-pill ${
+          {/* Primary 4-Tab Liquid Glass Bar (WebGL2 GlassLayer shell + WebGL2 GlassLens selection) */}
+          <div
+            data-glass-host=""
+            data-mobile-dock-liquid="true"
+            className={`relative flex-1 h-12 rounded-full border border-black/10 bg-white/70 shadow-[0_10px_28px_-10px_rgba(0,0,0,0.22)] backdrop-blur-xl dark:border-white/15 dark:bg-neutral-900/75 ${
               menuOpen ? 'pointer-events-none' : 'pointer-events-auto'
-            } flex-1 grid grid-cols-4 p-[5px] select-none`}
+            }`}
           >
-            {/* High-Contrast Sliding Editorial Ink Pill */}
-            <span
-              aria-hidden="true"
-              data-scrubbing={isScrubbing ? 'true' : 'false'}
-              className="mob-dock-indicator"
-              style={{
-                width: 'calc((100% - 10px) / 4)',
-                transform: `translate3d(${lensTranslatePct.toFixed(2)}%, 0, 0) scale(${
-                  isScrubbing ? '1.04, 1.06' : '1, 1'
-                })`,
+            <GlassLayer
+              material="clear"
+              swell={false}
+              pull={false}
+              blur={8}
+              tint={0.34}
+              optics={{
+                borderColor: '#ffffff',
+                borderAlpha: 0.45,
+                dark: { tint: 0.48, borderColor: '#ffffff', borderAlpha: 0.14 },
               }}
             />
 
-            {dockTabs.map((tab, idx) => {
-              const Icon = tab.icon;
-              const isHighlighted = idx === displayedIndex;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  data-mob-tab={tab.key}
-                  data-active={isHighlighted ? 'true' : 'false'}
-                  onClick={() => {
-                    if (performance.now() < suppressClickUntilRef.current) return;
-                    tab.onSelect();
-                  }}
-                  aria-label={tab.label}
-                  aria-current={tab.active && tab.key !== 'menu' ? 'location' : undefined}
-                  aria-expanded={tab.key === 'menu' ? menuOpen : undefined}
-                  className={`ios-dock-tab h-[46px] rounded-[23px] flex flex-col items-center justify-center gap-[3px] cursor-pointer border-0 bg-transparent px-1 focus:outline-none ${
-                    isHighlighted
-                      ? 'text-white dark:text-neutral-950 font-semibold'
-                      : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white font-medium'
-                  }`}
-                >
-                  <Icon
-                    className="ios-dock-tab-icon w-[18px] h-[18px] shrink-0"
-                    filled={isHighlighted}
-                  />
-                  <span className="text-[9.5px] leading-none tracking-[0.01em] whitespace-nowrap">
-                    {tab.label}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
+            <nav
+              role="radiogroup"
+              aria-label={lang === 'id' ? 'Navigasi Utama' : 'Primary Navigation'}
+              className="relative z-10 isolate grid h-full w-full grid-cols-4 p-1 select-none"
+            >
+              <GlassLens value={activeTabKey} />
 
-          {/* Detached Circular Floating Search Orb */}
-          <button
-            type="button"
-            data-bp="searchorb"
+              {dockTabs.map((tab) => {
+                const Icon = tab.icon;
+                const isSelected = tab.key === activeTabKey;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={isSelected}
+                    data-mob-tab={tab.key}
+                    data-active={isSelected ? 'true' : 'false'}
+                    onClick={tab.onSelect}
+                    aria-label={tab.label}
+                    aria-expanded={tab.key === 'menu' ? menuOpen : undefined}
+                    className={`relative flex h-10 flex-col items-center justify-center gap-[2px] rounded-full border-0 bg-transparent px-1 cursor-pointer outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] ${
+                      isSelected
+                        ? 'text-neutral-950 dark:text-white font-semibold [[data-glass-traveling]_&]:text-neutral-500 dark:[[data-glass-traveling]_&]:text-neutral-400'
+                        : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white font-medium'
+                    }`}
+                  >
+                    {isSelected && (
+                      <span
+                        aria-hidden="true"
+                        data-glass-highlight=""
+                        className="absolute inset-0 rounded-full bg-white shadow-[0_1px_5px_rgba(0,0,0,0.12)] dark:bg-neutral-800 [[data-glass-moving]_&]:opacity-0"
+                      />
+                    )}
+                    <span className="relative z-20 flex items-center justify-center">
+                      <Icon className="w-[17px] h-[17px] shrink-0" filled={isSelected} />
+                    </span>
+                    <span className="relative z-20 text-[9px] leading-none tracking-[0.01em] whitespace-nowrap">
+                      {tab.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Detached Circular 48px Liquid Glass Search Orb (matching 48px row height, 10px gap >= 8px) */}
+          <GlassButton
+            size="lg"
+            material="clear"
+            tint={0.34}
             data-mob-search-orb="true"
+            aria-label={lang === 'id' ? 'Buka Pencarian Cepat' : 'Open Quick Search'}
             onClick={() => {
               triggerHapticAndSound('tap');
               closeSheet();
               onOpenSearch();
             }}
-            aria-label={lang === 'id' ? 'Buka Pencarian Cepat' : 'Open Quick Search'}
-            className={`mob-search-orb ${
-              menuOpen ? 'pointer-events-none' : 'pointer-events-auto'
-            } w-[56px] h-[56px] rounded-full shrink-0 inline-flex items-center justify-center text-neutral-900 dark:text-neutral-100 active:scale-90 transition-transform duration-200 cursor-pointer`}
-          >
-            <IconSearch className="w-[20px] h-[20px]" />
-          </button>
+            icon={<IconSearch />}
+            className={`w-12 !px-0 ${menuOpen ? 'pointer-events-none' : 'pointer-events-auto'}`}
+          />
         </div>
       </div>
     </>

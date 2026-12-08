@@ -46,20 +46,25 @@ export function DitheredPixelBanner({ isDark }: { isDark: boolean }) {
       rows = Math.ceil(h / CELL);
       canvas.width = cols;
       canvas.height = rows;
+      imgData = ctx.createImageData(cols, rows);
     };
 
+    let imgData: ImageData | null = null;
+
+    // Indonesian Flag ("Merah Putih") Bayer-Dithered Wave RGB Palette
+    const cRedDeep: [number, number, number] = [153, 27, 27];
+    const cRedMid: [number, number, number] = [220, 38, 38];
+    const cRedBright: [number, number, number] = [239, 68, 68];
+
+    // White band ("Putih"): luminous snow-white on dark mode, crisp architectural pearl/silver-white on light mode
+    const cWhiteCore: [number, number, number] = isDark ? [255, 255, 255] : [203, 213, 225];
+    const cWhiteMid: [number, number, number] = isDark ? [226, 232, 240] : [148, 163, 184];
+    const cWhiteSoft: [number, number, number] = isDark ? [148, 163, 184] : [226, 232, 240];
+
     const draw = (phase: number) => {
-      ctx.clearRect(0, 0, cols, rows);
-
-      // Indonesian Flag ("Merah Putih") Bayer-Dithered Wave Palette
-      const cRedDeep = isDark ? '#991b1b' : '#991b1b';
-      const cRedMid = isDark ? '#dc2626' : '#dc2626';
-      const cRedBright = isDark ? '#ef4444' : '#ef4444';
-
-      // White band ("Putih"): luminous snow-white on dark mode, crisp architectural pearl/silver-white on light mode so the white wave reads clearly against #FFFFFF
-      const cWhiteCore = isDark ? '#ffffff' : '#cbd5e1';
-      const cWhiteMid = isDark ? '#e2e8f0' : '#94a3b8';
-      const cWhiteSoft = isDark ? '#94a3b8' : '#e2e8f0';
+      if (!imgData || cols <= 0 || rows <= 0) return;
+      const data = imgData.data;
+      data.fill(0);
 
       const ptr = pointerRef.current;
 
@@ -75,8 +80,7 @@ export function DitheredPixelBanner({ isDark }: { isDark: boolean }) {
         // Subtle pointer ripple when hovering the header
         let ptrBoost = 0;
         if (ptr.active) {
-          const dx = nx - ptr.x;
-          const dist = Math.abs(dx);
+          const dist = Math.abs(nx - ptr.x);
           if (dist < 0.18) {
             ptrBoost = Math.cos((dist / 0.18) * (Math.PI / 2)) * 0.1;
           }
@@ -85,44 +89,50 @@ export function DitheredPixelBanner({ isDark }: { isDark: boolean }) {
         // Flowing Merah -> Putih seam + trailing Putih wave fringe
         const redBoundary = 0.34 + w1 * 0.85 + w2 * 0.7 + w3 * 0.5 + ptrBoost * 0.65;
         const whiteBoundary = 0.62 + w1 + w2 + w3 + w4 + ptrBoost;
+        const gx3 = gx & 3;
+        const nx20 = nx * 20.0 + phase * 0.7;
 
         for (let gy = 0; gy < rows; gy++) {
           const ny = gy / rows;
-          const micro = Math.sin(nx * 20.0 + ny * 8.5 + phase * 0.7) * 0.035;
-          const threshold = BAYER4[gy & 3][gx & 3];
+          const micro = Math.sin(nx20 + ny * 8.5) * 0.035;
+          const threshold = BAYER4[gy & 3][gx3];
 
           // 1. Upper Band: MERAH (Deep Crimson -> Vibrant Indonesian Red)
           const redDensity = Math.max(0, Math.min(1, (redBoundary + micro - ny) / 0.34));
           if (redDensity > threshold + 0.02) {
-            let fill: string;
-            if (redDensity > 0.74 + (threshold - 0.5) * 0.24) {
-              fill = cRedDeep;
-            } else if (redDensity > 0.38 + (threshold - 0.5) * 0.26) {
-              fill = cRedMid;
-            } else {
-              fill = cRedBright;
-            }
-            ctx.fillStyle = fill;
-            ctx.fillRect(gx, gy, 1, 1);
+            const rgb =
+              redDensity > 0.74 + (threshold - 0.5) * 0.24
+                ? cRedDeep
+                : redDensity > 0.38 + (threshold - 0.5) * 0.26
+                  ? cRedMid
+                  : cRedBright;
+            const off = (gy * cols + gx) * 4;
+            data[off] = rgb[0];
+            data[off + 1] = rgb[1];
+            data[off + 2] = rgb[2];
+            data[off + 3] = 255;
             continue;
           }
 
           // 2. Lower Band: PUTIH (Crisp Rippling White/Pearl Dither beneath the Red wave)
           const whiteDensity = Math.max(0, Math.min(1, (whiteBoundary + micro - ny) / 0.36));
           if (whiteDensity > threshold + 0.04) {
-            let fill: string;
-            if (whiteDensity > 0.68 + (threshold - 0.5) * 0.24) {
-              fill = cWhiteCore;
-            } else if (whiteDensity > 0.34 + (threshold - 0.5) * 0.26) {
-              fill = cWhiteMid;
-            } else {
-              fill = cWhiteSoft;
-            }
-            ctx.fillStyle = fill;
-            ctx.fillRect(gx, gy, 1, 1);
+            const rgb =
+              whiteDensity > 0.68 + (threshold - 0.5) * 0.24
+                ? cWhiteCore
+                : whiteDensity > 0.34 + (threshold - 0.5) * 0.26
+                  ? cWhiteMid
+                  : cWhiteSoft;
+            const off = (gy * cols + gx) * 4;
+            data[off] = rgb[0];
+            data[off + 1] = rgb[1];
+            data[off + 2] = rgb[2];
+            data[off + 3] = 255;
           }
         }
       }
+
+      ctx.putImageData(imgData, 0, 0);
     };
 
     resize();
@@ -130,32 +140,70 @@ export function DitheredPixelBanner({ isDark }: { isDark: boolean }) {
 
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      window.addEventListener('resize', () => {
-        resize();
-        draw(t);
-      });
-      return;
-    }
 
     const onResize = () => {
       resize();
       draw(t);
     };
 
+    if (prefersReduced) {
+      window.addEventListener('resize', onResize, { passive: true });
+      return () => window.removeEventListener('resize', onResize);
+    }
+
+    let isInView = true;
+    let isDocVisible = typeof document === 'undefined' ? true : !document.hidden;
+
     const loop = (ts: number) => {
+      if (!isInView || !isDocVisible) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(loop);
       if (ts - lastTs < 65) return; // Smooth crisp ~15fps retro pixel motion
       lastTs = ts;
       t += 0.042;
       draw(t);
     };
-    rafId = requestAnimationFrame(loop);
-    window.addEventListener('resize', onResize);
+
+    const syncRunning = () => {
+      if (isInView && isDocVisible) {
+        if (!rafId) {
+          lastTs = 0;
+          rafId = requestAnimationFrame(loop);
+        }
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const onVisChange = () => {
+      isDocVisible = !document.hidden;
+      syncRunning();
+    };
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              isInView = entries[0]?.isIntersecting ?? true;
+              syncRunning();
+            },
+            { rootMargin: '100px 0px' },
+          )
+        : null;
+    io?.observe(canvas);
+
+    syncRunning();
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('visibilitychange', onVisChange);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      io?.disconnect();
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [isDark]);
 
@@ -195,7 +243,7 @@ interface GeoShape {
 
 // Tuned geographic ellipses giving unmistakable silhouettes of Sumatra, Java, Kalimantan,
 // Sulawesi, Bali/Nusa Tenggara, Maluku, Papua + surrounding Asia/Australia/Global landmasses
-const GEO_SHAPES: GeoShape[] = [
+const RAW_GEO_SHAPES: GeoShape[] = [
   // === INDONESIAN ARCHIPELAGO (High precision!) ===
   // Sumatra (NW -> SE elongated island)
   { cx: 100.8, cy: -0.2, rx: 6.4, ry: 2.1, rot: -0.78, kind: 'id' },
@@ -245,6 +293,24 @@ const GEO_SHAPES: GeoShape[] = [
   { cx: -68.0, cy: -38.0, rx: 6.5, ry: 14.0, rot: 0.1, kind: 'world' },
 ];
 
+// Precompute rotation trig, inverse squared radii, and bounding boxes once at load for 10x faster sampling
+const GEO_SHAPES = RAW_GEO_SHAPES.map((s) => {
+  const cos = s.rot ? Math.cos(s.rot) : 1;
+  const sin = s.rot ? Math.sin(s.rot) : 0;
+  const maxR = Math.max(s.rx, s.ry) + 0.5;
+  return {
+    cx: s.cx,
+    cy: s.cy,
+    invRx2: 1 / (s.rx * s.rx),
+    invRy2: 1 / (s.ry * s.ry),
+    cos,
+    sin,
+    hasRot: Boolean(s.rot),
+    maxR,
+    code: (s.kind === 'id' ? 2 : 1) as 1 | 2,
+  };
+});
+
 function sampleEarth(lon: number, lat: number): 0 | 1 | 2 | 3 {
   // Tangerang / West Java pin (~106.6E, -6.2S)
   const dLonTng = lon - 106.6;
@@ -255,21 +321,21 @@ function sampleEarth(lon: number, lat: number): 0 | 1 | 2 | 3 {
 
   for (let i = 0; i < GEO_SHAPES.length; i++) {
     const s = GEO_SHAPES[i];
+    const dy = lat - s.cy;
+    if (dy > s.maxR || dy < -s.maxR) continue;
     let dx = lon - s.cx;
     if (dx > 180) dx -= 360;
-    if (dx < -180) dx += 360;
-    const dy = lat - s.cy;
+    else if (dx < -180) dx += 360;
+    if (dx > s.maxR || dx < -s.maxR) continue;
+
     let ux = dx;
     let uy = dy;
-    if (s.rot) {
-      const c = Math.cos(s.rot);
-      const sn = Math.sin(s.rot);
-      ux = dx * c - dy * sn;
-      uy = dx * sn + dy * c;
+    if (s.hasRot) {
+      ux = dx * s.cos - dy * s.sin;
+      uy = dx * s.sin + dy * s.cos;
     }
-    const q = (ux * ux) / (s.rx * s.rx) + (uy * uy) / (s.ry * s.ry);
-    if (q <= 1.0) {
-      return s.kind === 'id' ? 2 : 1;
+    if (ux * ux * s.invRx2 + uy * uy * s.invRy2 <= 1.0) {
+      return s.code;
     }
   }
   return 0;
@@ -398,9 +464,14 @@ export function IndonesiaHorizonGlobe({
     const CELL = 3; // Ultra-crisp 3px Bayer-dithered planet horizon
     const INDONESIA_LON = 117.5; // Frames Sumatra (95E) -> Java -> Kalimantan -> Sulawesi -> Papua (141E) cleanly edge-to-edge!
     const INDONESIA_TILT_DEG = 53.5; // Tilts equatorial Indonesia (-2deg lat) directly onto the rising sunlit dome crest!
+    const RAD_TO_DEG = 180 / Math.PI;
+    const tiltRad = (INDONESIA_TILT_DEG * Math.PI) / 180;
+    const cosT = Math.cos(tiltRad);
+    const sinT = Math.sin(tiltRad);
 
     let cols = 0;
     let rows = 0;
+    let imgData: ImageData | null = null;
     let rotDeg = INDONESIA_LON;
     let tick = 0;
     let rafId = 0;
@@ -415,129 +486,176 @@ export function IndonesiaHorizonGlobe({
       rows = Math.ceil(h / CELL);
       canvas.width = cols;
       canvas.height = rows;
+      imgData = ctx.createImageData(cols, rows);
     };
 
     const drawHorizon = (lonCenter: number, pulseOn: boolean) => {
-      ctx.clearRect(0, 0, cols, rows);
+      if (!imgData || cols <= 0 || rows <= 0) return;
+      const data = imgData.data;
+      data.fill(0);
 
       const cx = cols * 0.5;
       // Giant rising dome: crest starts around ~18% from top, sweeping cleanly edge-to-edge
       const R = Math.max(cols * 0.66, rows * 2.15);
+      const R2 = R * R;
+      const invR = 1 / R;
       const cy = rows * 0.18 + R;
-
-      const tiltRad = (INDONESIA_TILT_DEG * Math.PI) / 180;
-      const cosT = Math.cos(tiltRad);
-      const sinT = Math.sin(tiltRad);
+      const sideDenom = cols * 0.13;
 
       for (let py = 0; py < rows; py++) {
         // Gentle bottom fade so the globe melts softly into page bottom on tall screens
         const bottomFade = py > rows * 0.88 ? 1 - (py - rows * 0.88) / (rows * 0.14) : 1;
+        const dy = py - cy;
+        const dy2 = dy * dy;
+        const ny = dy * invR;
+        const bayerRow = BAYER4[py & 3];
+        const rowOff = py * cols;
 
         for (let px = 0; px < cols; px++) {
           const dx = px - cx;
-          const dy = py - cy;
-          const distSq = dx * dx + dy * dy;
-          if (distSq > R * R) continue;
+          const distSq = dx * dx + dy2;
+          if (distSq > R2) continue;
+
+          const bayer = bayerRow[px & 3];
+
+          // Soft corner fade at far left & right horizon edges so it blends airily into the column
+          const sideFade = Math.min(1, Math.min(px, cols - 1 - px) / sideDenom);
+          if (sideFade * bottomFade < bayer * 0.82) continue;
 
           const dist = Math.sqrt(distSq);
-          const nx = dx / R;
-          const ny = dy / R;
+          const nx = dx * invR;
           const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+          const edgeRatio = dist * invR;
+          const off = (rowOff + px) * 4;
+
+          // Crisp limb horizon outline pixels (dark slate/blue stippled rim)
+          if (edgeRatio > 0.985) {
+            if (bayer < 0.72) {
+              if (isDark) {
+                data[off] = 56;
+                data[off + 1] = 189;
+                data[off + 2] = 248;
+              } else {
+                data[off] = 30;
+                data[off + 1] = 58;
+                data[off + 2] = 138;
+              }
+              data[off + 3] = 255;
+            }
+            continue;
+          }
 
           // Rotate around X-axis so equatorial Indonesian archipelago sits dead-center on the visible dome
           const ry = ny * cosT + nz * sinT;
           const rz = -ny * sinT + nz * cosT;
 
           const lon =
-            ((((lonCenter + (Math.atan2(nx, Math.max(0.0001, rz)) * 180) / Math.PI) % 360) + 540) %
+            ((((lonCenter + Math.atan2(nx, Math.max(0.0001, rz)) * RAD_TO_DEG) % 360) + 540) %
               360) -
             180;
-          const lat = -(Math.asin(Math.max(-1, Math.min(1, ry))) * 180) / Math.PI;
-
-          // Edge & atmospheric lighting gradient (bright sunlit upper-left, deeper cobalt lower-right like reference)
-          const edgeRatio = dist / R;
-          const sunShade = Math.max(0, Math.min(1, nx * 0.5 + ny * 0.25 + (1 - nz) * 0.5 + 0.24));
-          const bayer = BAYER4[py & 3][px & 3];
-
-          // Soft corner fade at far left & right horizon edges so it blends airily into the column
-          const sideFade = Math.min(1, Math.min(px, cols - 1 - px) / (cols * 0.13));
-          const alphaMask = sideFade * bottomFade;
-          if (alphaMask < bayer * 0.82) continue;
+          const lat = -Math.asin(Math.max(-1, Math.min(1, ry))) * RAD_TO_DEG;
 
           const sample = sampleEarth(lon, lat);
 
-          // Crisp limb horizon outline pixels (dark slate/blue stippled rim)
-          if (edgeRatio > 0.985) {
-            if (bayer < 0.72) {
-              ctx.fillStyle = isDark ? '#38bdf8' : '#1e3a8a';
-              ctx.fillRect(px, py, 1, 1);
-            }
+          if (sample === 3) {
+            // Tangerang / West Java pulsing Indonesian Red beacon
+            data[off] = pulseOn ? 239 : 252;
+            data[off + 1] = pulseOn ? 68 : 165;
+            data[off + 2] = pulseOn ? 68 : 165;
+            data[off + 3] = 255;
             continue;
           }
 
-          if (sample === 3) {
-            // Tangerang / West Java pulsing Indonesian Red beacon
-            ctx.fillStyle = pulseOn ? '#ef4444' : '#fca5a5';
-            ctx.fillRect(px, py, 1, 1);
-            continue;
-          }
+          const sunShade = Math.max(0, Math.min(1, nx * 0.5 + ny * 0.25 + (1 - nz) * 0.5 + 0.24));
 
           if (sample === 2 || sample === 1) {
             // Indonesian Archipelago & Landmasses sculpted cleanly out of the dithered blue sea!
             if (isDark) {
               const landDensity = sample === 2 ? 0.96 : 0.72;
               if (landDensity > bayer) {
-                ctx.fillStyle = sample === 2 ? '#ffffff' : '#94a3b8';
-                ctx.fillRect(px, py, 1, 1);
+                if (sample === 2) {
+                  data[off] = 255;
+                  data[off + 1] = 255;
+                  data[off + 2] = 255;
+                } else {
+                  data[off] = 148;
+                  data[off + 1] = 163;
+                  data[off + 2] = 184;
+                }
+                data[off + 3] = 255;
               }
             } else {
               if (sample === 2) {
-                // Indonesian islands crisp bright white with faint sunlit sheen
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(px, py, 1, 1);
+                data[off] = 255;
+                data[off + 1] = 255;
+                data[off + 2] = 255;
               } else if (sunShade > 0.7 && bayer < 0.25) {
-                ctx.fillStyle = '#bfdbfe';
-                ctx.fillRect(px, py, 1, 1);
+                data[off] = 191;
+                data[off + 1] = 219;
+                data[off + 2] = 254;
               } else {
-                ctx.fillStyle = '#f8fafc';
-                ctx.fillRect(px, py, 1, 1);
+                data[off] = 248;
+                data[off + 1] = 250;
+                data[off + 2] = 252;
               }
+              data[off + 3] = 255;
             }
             continue;
           }
 
           // Ocean: Bayer-dithered cerulean / cobalt sky-blue gradient
-          const oceanIntensity = Math.max(0.22, Math.min(0.98, sunShade * 0.95 + (edgeRatio > 0.93 ? 0.22 : 0)));
+          const oceanIntensity = Math.max(
+            0.22,
+            Math.min(0.98, sunShade * 0.95 + (edgeRatio > 0.93 ? 0.22 : 0)),
+          );
           if (oceanIntensity < bayer * 0.65) {
             if (!isDark) {
-              ctx.fillStyle = '#eff6ff';
-              ctx.fillRect(px, py, 1, 1);
+              data[off] = 239;
+              data[off + 1] = 246;
+              data[off + 2] = 255;
+              data[off + 3] = 255;
             }
             continue;
           }
 
           if (isDark) {
             if (oceanIntensity > 0.76 + (bayer - 0.5) * 0.25) {
-              ctx.fillStyle = '#1d4ed8';
+              data[off] = 29;
+              data[off + 1] = 78;
+              data[off + 2] = 216;
             } else if (oceanIntensity > 0.45 + (bayer - 0.5) * 0.25) {
-              ctx.fillStyle = '#2563eb';
+              data[off] = 37;
+              data[off + 1] = 99;
+              data[off + 2] = 235;
             } else {
-              ctx.fillStyle = '#60a5fa';
+              data[off] = 96;
+              data[off + 1] = 165;
+              data[off + 2] = 250;
             }
           } else {
             if (oceanIntensity > 0.76 + (bayer - 0.5) * 0.22) {
-              ctx.fillStyle = '#1d4ed8';
+              data[off] = 29;
+              data[off + 1] = 78;
+              data[off + 2] = 216;
             } else if (oceanIntensity > 0.46 + (bayer - 0.5) * 0.24) {
-              ctx.fillStyle = '#3b82f6';
+              data[off] = 59;
+              data[off + 1] = 130;
+              data[off + 2] = 246;
             } else if (oceanIntensity > 0.24 + (bayer - 0.5) * 0.24) {
-              ctx.fillStyle = '#60a5fa';
+              data[off] = 96;
+              data[off + 1] = 165;
+              data[off + 2] = 250;
             } else {
-              ctx.fillStyle = '#bfdbfe';
+              data[off] = 191;
+              data[off + 1] = 219;
+              data[off + 2] = 254;
             }
           }
-          ctx.fillRect(px, py, 1, 1);
+          data[off + 3] = 255;
         }
       }
+
+      ctx.putImageData(imgData, 0, 0);
     };
 
     resize();
@@ -545,21 +663,25 @@ export function IndonesiaHorizonGlobe({
 
     const prefersReduced =
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      const onR = () => {
-        resize();
-        drawHorizon(INDONESIA_LON, true);
-      };
-      window.addEventListener('resize', onR);
-      return () => window.removeEventListener('resize', onR);
-    }
 
     const onResize = () => {
       resize();
       drawHorizon(rotDeg, true);
     };
 
+    if (prefersReduced) {
+      window.addEventListener('resize', onResize, { passive: true });
+      return () => window.removeEventListener('resize', onResize);
+    }
+
+    let isInView = false;
+    let isDocVisible = typeof document === 'undefined' ? true : !document.hidden;
+
     const loop = (ts: number) => {
+      if (!isInView || !isDocVisible) {
+        rafId = 0;
+        return;
+      }
       rafId = requestAnimationFrame(loop);
       if (ts - lastDraw < 95) return; // Smooth crisp ~10fps retro globe rotation
       lastDraw = ts;
@@ -573,12 +695,50 @@ export function IndonesiaHorizonGlobe({
       }
       drawHorizon(rotDeg, tick % 8 < 5);
     };
-    rafId = requestAnimationFrame(loop);
-    window.addEventListener('resize', onResize);
+
+    const syncRunning = () => {
+      if (isInView && isDocVisible) {
+        if (!rafId) {
+          lastDraw = 0;
+          rafId = requestAnimationFrame(loop);
+        }
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const onVisChange = () => {
+      isDocVisible = !document.hidden;
+      syncRunning();
+    };
+
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              isInView = entries[0]?.isIntersecting ?? false;
+              syncRunning();
+            },
+            { rootMargin: '220px 0px' },
+          )
+        : null;
+
+    if (io) {
+      io.observe(canvas);
+    } else {
+      isInView = true;
+      syncRunning();
+    }
+
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('visibilitychange', onVisChange);
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      io?.disconnect();
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisChange);
     };
   }, [isDark]);
 

@@ -198,14 +198,16 @@ const PERSONAL_STICKERS: StickerItem[] = [
 ];
 
 export function LeftMarginCompanion({ lang }: { lang: Lang }) {
-  const [scrollPct, setScrollPct] = useState(0);
   const [nearMemories, setNearMemories] = useState(false);
   const [activeSticker, setActiveSticker] = useState<string | null>(null);
   const [poppedSticker, setPoppedSticker] = useState<string | null>(null);
   const hideTimerRef = useRef<number>(0);
+  const pctRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let rafId = 0;
+    let lastPct = -1;
 
     const update = () => {
       const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
@@ -213,27 +215,40 @@ export function LeftMarginCompanion({ lang }: { lang: Lang }) {
         1,
         document.documentElement.scrollHeight - window.innerHeight,
       );
-      setScrollPct(Math.max(0, Math.min(100, Math.round((scrollY / maxScroll) * 100))));
+      const pct = Math.max(0, Math.min(100, Math.round((scrollY / maxScroll) * 100)));
+
+      if (pct !== lastPct) {
+        lastPct = pct;
+        if (pctRef.current) {
+          pctRef.current.textContent = `${String(pct).padStart(2, '0')}%`;
+        }
+        if (barRef.current) {
+          barRef.current.style.transform = `scaleY(${Math.max(0.08, pct / 100).toFixed(3)})`;
+        }
+      }
 
       // Hide gracefully when #movies (MemoriesFolder left margin anchor) is in view
       const moviesEl = document.getElementById('movies');
       if (moviesEl) {
         const rect = moviesEl.getBoundingClientRect();
         const overlapsLeftRail = rect.top < window.innerHeight * 0.72 && rect.bottom > 110;
-        setNearMemories(overlapsLeftRail);
+        setNearMemories((prev) => (prev === overlapsLeftRail ? prev : overlapsLeftRail));
       } else {
-        setNearMemories(false);
+        setNearMemories((prev) => (prev ? false : prev));
       }
     };
 
     const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(update);
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        update();
+      });
     };
 
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
@@ -271,8 +286,11 @@ export function LeftMarginCompanion({ lang }: { lang: Lang }) {
           aria-label={lang === 'id' ? 'Progres gulir halaman' : 'Page scroll progress'}
           className="flex flex-col items-end gap-2 select-none"
         >
-          <span className="text-[10px] font-mono font-semibold tracking-[0.16em] text-zinc-500 dark:text-zinc-500 tabular-nums">
-            {String(scrollPct).padStart(2, '0')}%
+          <span
+            ref={pctRef}
+            className="text-[10px] font-mono font-semibold tracking-[0.16em] text-zinc-500 dark:text-zinc-500 tabular-nums"
+          >
+            00%
           </span>
 
           <div className="relative flex items-center gap-1.5 pr-0.5">
@@ -288,11 +306,12 @@ export function LeftMarginCompanion({ lang }: { lang: Lang }) {
               ))}
             </div>
 
-            {/* Vertical Track + Sliding Dot */}
+            {/* Vertical Track + GPU-Composited Progress Fill */}
             <div className="relative w-[3px] h-[76px] rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
               <div
-                className="absolute top-0 left-0 right-0 rounded-full bg-neutral-900 dark:bg-neutral-100 transition-[height] duration-150 ease-out"
-                style={{ height: `${Math.max(8, scrollPct)}%` }}
+                ref={barRef}
+                className="absolute inset-0 rounded-full bg-neutral-900 dark:bg-neutral-100 origin-top will-change-transform"
+                style={{ transform: 'scaleY(0.08)' }}
               />
             </div>
           </div>

@@ -8,7 +8,6 @@ import {
   Copy,
   Download,
   ExternalLink,
-  Play,
   X,
 } from 'lucide-react';
 import { FaDiscord, FaInstagram, FaLinkedin } from 'react-icons/fa6';
@@ -18,10 +17,11 @@ import {
   dashedY,
   CurrentTime,
   FooterBackground,
+  LazyLoopVideo,
   SoftPillButton,
-  BlueprintLoader,
   PointText,
 } from './blueprint/BlueprintHelpers';
+import { LiquidGlassIntro } from './blueprint/LiquidGlassIntro';
 import {
   LeftMarginCompanion,
   RightWaveWidget,
@@ -133,7 +133,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const scrollLockUntilRef = useRef<number>(0);
   const lenisRef = useRef<Lenis | null>(null);
 
-  // Initialize Lenis smooth scrolling (respecting prefers-reduced-motion)
+  // Initialize Lenis smooth scrolling with crisp, frame-rate-independent lerp for high-FPS desktop smoothness
   useEffect(() => {
     if (
       typeof window === 'undefined' ||
@@ -143,8 +143,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     }
 
     const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.12,
       smoothWheel: true,
       wheelMultiplier: 1,
       touchMultiplier: 1.5,
@@ -195,60 +194,75 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     } catch {}
   }, []);
 
-  // Smooth Scroll-Spy for RightNavbar INDEX (works seamlessly scrolling down & up)
+  // Unified passive scroll listener (RightNavbar INDEX scroll-spy + top/bottom edge detection in a single RAF)
   useEffect(() => {
-    if (view !== 'home') return;
     const ids = NAV_ITEMS.map((item) => item.href);
+    const sectionPairs =
+      view === 'home'
+        ? ids
+            .map((id) => ({ id, el: document.getElementById(id) }))
+            .filter((pair): pair is { id: string; el: HTMLElement } => Boolean(pair.el))
+        : [];
     let rafId = 0;
 
-    const computeActive = () => {
-      const vh = window.innerHeight;
-      const scrollY = window.scrollY;
-      setIsAtTop(scrollY < 160);
+    const computeScrollState = () => {
+      const vh = window.visualViewport?.height || window.innerHeight;
+      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight,
+      );
 
+      const nextTop = scrollY < 160;
+      const nextBottom = docHeight - (scrollY + vh) <= 28;
+      setIsAtTop((prev) => (prev === nextTop ? prev : nextTop));
+      setIsAtBottom((prev) => (prev === nextBottom ? prev : nextBottom));
+
+      if (view !== 'home' || sectionPairs.length === 0) return;
       if (Date.now() < scrollLockUntilRef.current) return;
 
-      const docHeight = document.documentElement.scrollHeight;
-
       if (scrollY < 80) {
-        setActiveSection(ids[0]);
+        const firstId = ids[0];
+        setActiveSection((prev) => (prev === firstId ? prev : firstId));
         return;
       }
 
       if (vh + scrollY >= docHeight - 100) {
-        const lastEl = document.getElementById(ids[ids.length - 1]);
-        if (lastEl && lastEl.getBoundingClientRect().top < vh * 0.8) {
-          setActiveSection(ids[ids.length - 1]);
+        const lastPair = sectionPairs[sectionPairs.length - 1];
+        if (lastPair && lastPair.el.getBoundingClientRect().top < vh * 0.8) {
+          setActiveSection((prev) => (prev === lastPair.id ? prev : lastPair.id));
           return;
         }
       }
 
       const threshold = Math.max(160, vh * 0.34);
       let current: string = ids[0];
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= threshold) {
-            current = id;
-          }
+      for (let i = 0; i < sectionPairs.length; i++) {
+        const pair = sectionPairs[i];
+        if (pair.el.getBoundingClientRect().top <= threshold) {
+          current = pair.id;
         }
       }
-      setActiveSection(current);
+      setActiveSection((prev) => (prev === current ? prev : current));
     };
 
     const onScrollOrResize = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(computeActive);
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        computeScrollState();
+      });
     };
 
-    computeActive();
+    computeScrollState();
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize);
+    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.visualViewport?.addEventListener('resize', onScrollOrResize);
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScrollOrResize);
       window.removeEventListener('resize', onScrollOrResize);
+      window.visualViewport?.removeEventListener('resize', onScrollOrResize);
     };
   }, [view]);
 
@@ -287,41 +301,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     });
 
     return () => observer.disconnect();
-  }, [view]);
-
-  // Hide progressive bottom blur when scrolled to the very bottom (all devices & subviews)
-  useEffect(() => {
-    let rafId = 0;
-
-    const checkBottom = () => {
-      const vh = window.visualViewport?.height || window.innerHeight;
-      const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
-      const docHeight = Math.max(
-        document.body.scrollHeight,
-        document.documentElement.scrollHeight,
-      );
-      setIsAtBottom(docHeight - (scrollY + vh) <= 28);
-    };
-
-    const onUpdate = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(checkBottom);
-    };
-
-    checkBottom();
-    window.addEventListener('scroll', onUpdate, { passive: true });
-    window.addEventListener('resize', onUpdate);
-    window.visualViewport?.addEventListener('resize', onUpdate);
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onUpdate) : null;
-    ro?.observe(document.body);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onUpdate);
-      window.removeEventListener('resize', onUpdate);
-      window.visualViewport?.removeEventListener('resize', onUpdate);
-      ro?.disconnect();
-    };
   }, [view]);
 
   // Global default interactive sound effects on every button / href / interactive element
@@ -501,8 +480,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
-      {/* Architectural Blueprint Loading Overlay */}
-      <BlueprintLoader />
+      {/* Liquid Glass Slide-to-Explore + Apple Hello Opening Sequence */}
+      <LiquidGlassIntro lang={lang} />
 
       {/* Left Fixed Blueprint Companion: Scroll Ruler + Personal Doodle Stickers */}
       {view === 'home' && <LeftMarginCompanion lang={lang} />}
@@ -1161,57 +1140,35 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                               data-bp="card"
                               className="relative aspect-[15/10] w-full rounded-2xl border border-neutral-200 dark:border-neutral-800 p-1.5 bg-neutral-100/60 dark:bg-neutral-900/40"
                             >
-                              <div className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-950">
-                                <img
-                                  src={withBase('banner-light.jpg')}
-                                  alt=""
-                                  className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 block dark:hidden"
-                                />
-                                <img
-                                  src={withBase('banner-dark.jpg')}
-                                  alt=""
-                                  className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 hidden dark:block"
-                                />
-                                <div className="absolute inset-0 bg-neutral-100 dark:bg-neutral-900 group-hover:bg-black/15 dark:group-hover:bg-black/30 transition-colors duration-300" />
-
+                              <div className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-950 transition-colors duration-300 group-hover:bg-neutral-200/70 dark:group-hover:bg-neutral-900">
                                 {/* Category Pill (Top-Left) */}
-                                <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/88 dark:bg-neutral-950/80 text-neutral-800 dark:text-neutral-200 border border-black/10 dark:border-white/15 backdrop-blur-sm">
+                                <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/92 dark:bg-neutral-950/88 text-neutral-800 dark:text-neutral-200 border border-black/10 dark:border-white/15">
                                   {categoryLabel}
                                 </span>
 
-                                {/* Video / Slide Count Pill (Top-Right) */}
-                                <span className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-black/75 text-white backdrop-blur-sm">
-                                  {project.videoSrc ? (
-                                    <>
-                                      <Play className="w-2.5 h-2.5 fill-current" />
-                                      <span>Video Demo</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      {project.gallery.length}{' '}
-                                      {lang === 'id' ? 'Tangkapan Layar' : 'Screenshots'}
-                                    </>
-                                  )}
+                                {/* Completion Year Pill (Top-Right) */}
+                                <span
+                                  data-project-year={project.year}
+                                  className="absolute top-2.5 right-2.5 z-10 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-neutral-900/85 dark:bg-neutral-100/90 text-white dark:text-neutral-950"
+                                >
+                                  {project.year}
                                 </span>
 
                                 {/* Floating Bottom Preview Card (Video or Screenshot) */}
-                                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-all duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900">
+                                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900">
                                   {project.videoSrc ? (
-                                    <video
+                                    <LazyLoopVideo
                                       src={withBase(project.videoSrc)}
                                       poster={withBase(project.src)}
-                                      autoPlay
-                                      muted
-                                      loop
-                                      playsInline
-                                      preload="metadata"
-                                      aria-label={pick(project.title, lang)}
+                                      ariaLabel={pick(project.title, lang)}
                                       className="w-full h-full object-cover object-center"
                                     />
                                   ) : (
                                     <img
                                       src={withBase(project.src)}
                                       alt={pick(project.title, lang)}
+                                      loading="lazy"
+                                      decoding="async"
                                       className="w-full h-full object-cover object-top"
                                     />
                                   )}
@@ -1817,17 +1774,12 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         </FooterBackground>
       </div>
 
-      {/* Progressive Bottom Blur (Fixed Viewport Bottom Edge, Pointer-Events-None, Hides at Page Bottom) */}
+      {/* Soft Bottom Viewport Fade (Fixed Viewport Bottom Edge, Pointer-Events-None, Hides at Page Bottom) */}
       <div
         aria-hidden="true"
         data-hidden={isAtBottom ? 'true' : 'false'}
         className="bp-bottom-blur"
-      >
-        <div className="bp-bottom-blur-layer" data-step="1" />
-        <div className="bp-bottom-blur-layer" data-step="2" />
-        <div className="bp-bottom-blur-layer" data-step="3" />
-        <div className="bp-bottom-blur-layer" data-step="4" />
-      </div>
+      />
 
       {/* Redesigned Split Floating Mobile Pill Navbar + Detached Search Orb */}
       <MobileNavDock
