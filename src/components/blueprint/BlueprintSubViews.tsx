@@ -56,7 +56,6 @@ import {
   IconWork,
 } from './BlueprintIcons';
 import { Bookshelf3D } from './Bookshelf3D';
-import { RavaelPixelArt } from './RavaelPixelArt';
 
 export type BlueprintView =
   | 'home'
@@ -1201,10 +1200,6 @@ export function ContactPageView({
           </a>
         </div>
       </div>
-
-      <div className="w-full h-[1px] mt-2" style={dashedX} />
-
-      <RavaelPixelArt />
     </div>
   );
 }

@@ -136,16 +136,25 @@
   },
   {
     "name": "Troubleshooting",
-    "group": "Tenaga IT",
+    "group": "IT Support",
     "tool": false,
     "usedIn": {
-      "id": "Google IT Support Professional Certificate",
-      "en": "Google IT Support Professional Certificate"
+      "id": "Diagnosis & Penanganan Masalah Perangkat Keras / Lunak",
+      "en": "Hardware & Software Issue Diagnostics and Resolution"
+    }
+  },
+  {
+    "name": "Hardware & OS Support",
+    "group": "IT Support",
+    "tool": false,
+    "usedIn": {
+      "id": "Intake Servis Komputer & Laptop di Donshiro · Instalasi OS",
+      "en": "Computer & Laptop Service Intake at Donshiro · OS Setup"
     }
   },
   {
     "name": "System Administration",
-    "group": "Tenaga IT",
+    "group": "IT Support",
     "tool": false,
     "usedIn": {
       "id": "Administrasi Sistem & Infrastruktur Layanan TI",
@@ -153,12 +162,30 @@
     }
   },
   {
-    "name": "IT Support",
-    "group": "Tenaga IT",
+    "name": "Networking Basics",
+    "group": "IT Support",
     "tool": false,
     "usedIn": {
-      "id": "Dukungan Teknis Pengguna, Jaringan & Perangkat",
-      "en": "End-User Technical, Network & Hardware Support"
+      "id": "Google IT Support Professional Certificate · Jaringan Dasar",
+      "en": "Google IT Support Professional Certificate · Core Networking"
+    }
+  },
+  {
+    "name": "IT Security Basics",
+    "group": "IT Support",
+    "tool": false,
+    "usedIn": {
+      "id": "Google IT Support Professional Certificate · Dasar Keamanan TI",
+      "en": "Google IT Support Professional Certificate · IT Security Fundamentals"
+    }
+  },
+  {
+    "name": "Helpdesk & Client Support",
+    "group": "IT Support",
+    "tool": false,
+    "usedIn": {
+      "id": "Komunikasi Teknis Klien & Dokumentasi Tiket Servis (20+ Klien)",
+      "en": "Client Technical Communication & Service Ticket Records (20+ Clients)"
     }
   },
   {

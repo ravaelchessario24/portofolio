@@ -775,7 +775,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                       </span>
                       . Aku terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu,
                       magang, maupun proyek yang memungkinkan aku berkembang sebagai Data Analyst,
-                      Data Scientist, dan Tenaga IT.
+                      Data Scientist, dan IT Support.
                     </>
                   ) : (
                     <>
@@ -785,7 +785,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                       </span>
                       . I&apos;m open to contributing through full-time roles, internships, or
                       projects that allow me to grow as a Data Analyst, Data Scientist, and IT
-                      Staff.
+                      Support.
                     </>
                   )}
                 </p>
@@ -1612,29 +1612,58 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             className="footer-wave-trigger w-full pt-12 pb-16 lg:pb-0 text-xs text-neutral-500"
           >
             <div className="px-4 sm:px-6 flex flex-col items-center text-center">
-              {/* Cheerful Kicker with Animated Waving Hand Doodle */}
+              {/* Cheerful Kicker */}
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100/80 dark:bg-neutral-900/80 border border-neutral-200 dark:border-neutral-800 text-[10.5px] font-mono uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
-                <svg
-                  viewBox="0 0 20 20"
-                  className="footer-wave-hand w-3.5 h-3.5 text-amber-500 origin-bottom-right"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12.5 5.5V3.8a1.2 1.2 0 1 1 2.4 0v5.7" />
-                  <path d="M10.1 5V2.8a1.2 1.2 0 1 1 2.4 0v4.2" />
-                  <path d="M7.7 6V4.2a1.2 1.2 0 1 1 2.4 0v3.3" />
-                  <path d="M7.7 9.5V7.8a1.2 1.2 0 1 0-2.4 0v4.1c0 3 2.3 5.3 5.2 5.3 2.8 0 4.8-2.1 4.8-5.1V8.4a1.2 1.2 0 1 0-2.4 0" />
-                </svg>
-                <span>{lang === 'id' ? 'AKHIR HALAMAN' : 'END OF PAGE'}</span>
+                {view === 'contact' ? (
+                  <>
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <span>
+                      {lang === 'id' ? 'TERBUKA UNTUK PELUANG' : 'OPEN FOR OPPORTUNITIES'}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <svg
+                      viewBox="0 0 20 20"
+                      className="footer-wave-hand w-3.5 h-3.5 text-amber-500 origin-bottom-right"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12.5 5.5V3.8a1.2 1.2 0 1 1 2.4 0v5.7" />
+                      <path d="M10.1 5V2.8a1.2 1.2 0 1 1 2.4 0v4.2" />
+                      <path d="M7.7 6V4.2a1.2 1.2 0 1 1 2.4 0v3.3" />
+                      <path d="M7.7 9.5V7.8a1.2 1.2 0 1 0-2.4 0v4.1c0 3 2.3 5.3 5.2 5.3 2.8 0 4.8-2.1 4.8-5.1V8.4a1.2 1.2 0 1 0-2.4 0" />
+                    </svg>
+                    <span>{lang === 'id' ? 'AKHIR HALAMAN' : 'END OF PAGE'}</span>
+                  </>
+                )}
               </div>
 
-              {/* Editorial Display Closing Statement */}
+              {/* Editorial Display Closing Statement (Context-Aware for Contact Page vs Portfolio Views) */}
               <p className="mt-4 text-[24px] sm:text-[32px] font-semibold tracking-[-0.03em] leading-[1.15] text-neutral-950 dark:text-neutral-50">
-                {lang === 'id' ? (
+                {view === 'contact' ? (
+                  lang === 'id' ? (
+                    <>
+                      Senang bisa terhubung,
+                      <br />
+                      <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
+                        mari mulai obrolan yang seru.
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      Looking forward to hearing from you,
+                      <br />
+                      <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
+                        let&apos;s start a conversation.
+                      </span>
+                    </>
+                  )
+                ) : lang === 'id' ? (
                   <>
                     <MobileScrambleText text="Makasih udah mampir," />
                     <br />
@@ -1653,45 +1682,69 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 )}
               </p>
 
-              {/* Interactive Utility Row: 1-Click Copy Email + Elastic Back to Top */}
+              {/* Interactive Utility Row (Contextual Navigation on Contact Page; Copy Email + Back to Top elsewhere) */}
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  data-footer-copy-email="true"
-                  onClick={copyFooterEmail}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs font-mono text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition active:scale-[0.97] cursor-pointer shadow-2xs"
-                >
-                  {copiedFooterEmail ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                        {lang === 'id' ? 'Email tersalin!' : 'Email copied!'}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                      <span>ravaelchessario@gmail.com</span>
-                    </>
-                  )}
-                </button>
+                {view === 'contact' ? (
+                  <>
+                    <button
+                      type="button"
+                      data-contact-footer-projects="true"
+                      onClick={() => navigateToView('projects')}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition active:scale-[0.97] cursor-pointer shadow-2xs"
+                    >
+                      <span>{lang === 'id' ? 'Lihat Proyek' : 'View Projects'}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                    </button>
+                    <button
+                      type="button"
+                      data-contact-footer-home="true"
+                      onClick={() => navigateToView('home')}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-medium hover:opacity-90 transition active:scale-[0.96] cursor-pointer"
+                    >
+                      <span>{lang === 'id' ? 'Kembali ke Beranda' : 'Back to Home'}</span>
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      data-footer-copy-email="true"
+                      onClick={copyFooterEmail}
+                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs font-mono text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition active:scale-[0.97] cursor-pointer shadow-2xs"
+                    >
+                      {copiedFooterEmail ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                            {lang === 'id' ? 'Email tersalin!' : 'Email copied!'}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                          <span>ravaelchessario@gmail.com</span>
+                        </>
+                      )}
+                    </button>
 
-                <button
-                  type="button"
-                  data-back-to-top="true"
-                  onClick={() => {
-                    triggerHapticAndSound('tap');
-                    if (lenisRef.current) {
-                      lenisRef.current.scrollTo(0, { duration: 1.1 });
-                    } else {
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }
-                  }}
-                  className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-medium hover:opacity-90 transition active:scale-[0.96] cursor-pointer"
-                >
-                  <ArrowUp className="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" />
-                  <span>{lang === 'id' ? 'Ke atas' : 'Back to top'}</span>
-                </button>
+                    <button
+                      type="button"
+                      data-back-to-top="true"
+                      onClick={() => {
+                        triggerHapticAndSound('tap');
+                        if (lenisRef.current) {
+                          lenisRef.current.scrollTo(0, { duration: 1.1 });
+                        } else {
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                      }}
+                      className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-medium hover:opacity-90 transition active:scale-[0.96] cursor-pointer"
+                    >
+                      <ArrowUp className="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                      <span>{lang === 'id' ? 'Ke atas' : 'Back to top'}</span>
+                    </button>
+                  </>
+                )}
               </div>
 
               {/* Divider */}

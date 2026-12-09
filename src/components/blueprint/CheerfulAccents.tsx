@@ -198,7 +198,6 @@ const PERSONAL_STICKERS: StickerItem[] = [
 ];
 
 export function LeftMarginCompanion({ lang }: { lang: Lang }) {
-  const [nearMemories, setNearMemories] = useState(false);
   const [activeSticker, setActiveSticker] = useState<string | null>(null);
   const [poppedSticker, setPoppedSticker] = useState<string | null>(null);
   const hideTimerRef = useRef<number>(0);
@@ -225,16 +224,6 @@ export function LeftMarginCompanion({ lang }: { lang: Lang }) {
         if (barRef.current) {
           barRef.current.style.transform = `scaleY(${Math.max(0.08, pct / 100).toFixed(3)})`;
         }
-      }
-
-      // Hide gracefully when #movies (MemoriesFolder left margin anchor) is in view
-      const moviesEl = document.getElementById('movies');
-      if (moviesEl) {
-        const rect = moviesEl.getBoundingClientRect();
-        const overlapsLeftRail = rect.top < window.innerHeight * 0.72 && rect.bottom > 110;
-        setNearMemories((prev) => (prev === overlapsLeftRail ? prev : overlapsLeftRail));
-      } else {
-        setNearMemories((prev) => (prev ? false : prev));
       }
     };
 
@@ -270,16 +259,11 @@ export function LeftMarginCompanion({ lang }: { lang: Lang }) {
   return (
     <div
       data-left-companion="true"
-      aria-hidden={nearMemories}
-      className={`fixed inset-0 z-30 pointer-events-none hidden lg:block transition-opacity duration-300 ${
-        nearMemories ? 'opacity-0' : 'opacity-100'
-      }`}
+      className="fixed inset-0 z-30 pointer-events-none hidden lg:block"
     >
       <div
         data-bp="left-rail"
-        className={`absolute top-[22vh] right-[calc(82%+24px)] xl:right-[calc(74%+32px)] flex flex-col items-end gap-5 mt-3 ${
-          nearMemories ? 'pointer-events-none' : 'pointer-events-auto'
-        }`}
+        className="absolute top-[22vh] right-[calc(82%+24px)] xl:right-[calc(74%+32px)] flex flex-col items-end gap-5 mt-3 pointer-events-auto"
       >
         {/* 1. Architectural Scroll Progress Ruler */}
         <div

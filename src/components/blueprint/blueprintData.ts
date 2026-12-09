@@ -715,11 +715,14 @@ export const blueprintSkillGroups = [
     ],
   },
   {
-    group: { id: 'Tenaga IT', en: 'IT Staff' },
+    group: { id: 'IT Support', en: 'IT Support' },
     skills: [
       { name: 'Troubleshooting', icon: Wrench },
+      { name: 'Hardware & OS Support', icon: HardDrive },
       { name: 'System Administration', icon: ServerCog },
-      { name: 'IT Support', icon: Headset },
+      { name: 'Networking Basics', icon: Globe },
+      { name: 'IT Security Basics', icon: ShieldCheck },
+      { name: 'Helpdesk & Client Support', icon: Headset },
     ],
   },
   {
@@ -900,8 +903,8 @@ export const albums = (
 export const blueprintProfileMeta = {
   shortName: 'Ravael',
   openFields: {
-    id: 'Data Analyst, Data Science, IT Staff',
-    en: 'Data Analyst, Data Science, IT Staff',
+    id: 'Data Analyst, Data Science, IT Support',
+    en: 'Data Analyst, Data Science, IT Support',
   },
   openTypes: {
     id: 'Full-Time, Internship',

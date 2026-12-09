@@ -1,5 +1,5 @@
-// Minimalist Organic Web Audio Synthesizer & Tactile Haptic Suite
-// Tailored for Ravael's calm, nature-infused minimalist portfolio
+// Minimalist Tactile Web Audio Synthesizer & Haptic Suite
+// Tuned for crisp, balanced audibility on both laptop/phone speakers and earbuds
 
 export const feedbackState = {
   enabled: true,
@@ -24,7 +24,9 @@ export type SoundVariant =
   | 'flip';
 
 let audioCtx: AudioContext | null = null;
+let masterOut: AudioNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
+let clickNoiseBuffer: AudioBuffer | null = null;
 let iosSwitchLabel: HTMLLabelElement | null = null;
 let lastGrassSoundAt = 0;
 let lastHoverSoundAt = 0;
@@ -46,7 +48,7 @@ function ensureIosSwitch(): HTMLLabelElement | null {
   return iosSwitchLabel;
 }
 
-function getAudioContext(): AudioContext | null {
+function getAudioEngine(): { ctx: AudioContext; out: AudioNode } | null {
   if (typeof window === 'undefined') return null;
   const AudioContextClass =
     window.AudioContext ||
@@ -54,11 +56,20 @@ function getAudioContext(): AudioContext | null {
   if (!AudioContextClass) return null;
   if (!audioCtx) {
     audioCtx = new AudioContextClass();
+    // Soft master limiter so rapid interactions stay crisp and never clip on speakers or earbuds
+    const limiter = audioCtx.createDynamicsCompressor();
+    limiter.threshold.setValueAtTime(-10, audioCtx.currentTime);
+    limiter.knee.setValueAtTime(12, audioCtx.currentTime);
+    limiter.ratio.setValueAtTime(6, audioCtx.currentTime);
+    limiter.attack.setValueAtTime(0.002, audioCtx.currentTime);
+    limiter.release.setValueAtTime(0.08, audioCtx.currentTime);
+    limiter.connect(audioCtx.destination);
+    masterOut = limiter;
   }
   if (audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
   }
-  return audioCtx;
+  return { ctx: audioCtx, out: masterOut || audioCtx.destination };
 }
 
 function getSoftNoiseBuffer(ctx: AudioContext): AudioBuffer {
@@ -77,9 +88,24 @@ function getSoftNoiseBuffer(ctx: AudioContext): AudioBuffer {
     b0 = 0.99765 * b0 + white * 0.099046;
     b1 = 0.963 * b1 + white * 0.2965164;
     b2 = 0.57 * b2 + white * 1.0526913;
-    data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.12;
+    data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.14;
   }
   noiseBuffer = buffer;
+  return buffer;
+}
+
+function getClickTransientBuffer(ctx: AudioContext): AudioBuffer {
+  if (clickNoiseBuffer && clickNoiseBuffer.sampleRate === ctx.sampleRate) {
+    return clickNoiseBuffer;
+  }
+  const length = Math.floor(ctx.sampleRate * 0.018);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < length; i++) {
+    const env = Math.pow(1 - i / length, 2.2);
+    data[i] = (Math.random() * 2 - 1) * env;
+  }
+  clickNoiseBuffer = buffer;
   return buffer;
 }
 
@@ -115,32 +141,32 @@ export function triggerHapticAndSound(variant: SoundVariant = 'tap'): void {
     } catch {}
   }
 
-  // 2. Synthesized Organic Audio
+  // 2. Synthesized Speaker-Clear Organic Audio
   try {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+    const engine = getAudioEngine();
+    if (!engine) return;
+    const { ctx, out } = engine;
     const now = ctx.currentTime;
 
     if (variant === 'grass') {
-      // Soft organic leaf/grass rustle using bandpass-filtered pink noise
       const src = ctx.createBufferSource();
       src.buffer = getSoftNoiseBuffer(ctx);
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      const centerFreq = 950 + Math.random() * 550;
+      const centerFreq = 1200 + Math.random() * 600;
       filter.frequency.setValueAtTime(centerFreq, now);
-      filter.frequency.exponentialRampToValueAtTime(centerFreq * 1.25, now + 0.085);
-      filter.Q.setValueAtTime(3.2, now);
+      filter.frequency.exponentialRampToValueAtTime(centerFreq * 1.22, now + 0.085);
+      filter.Q.setValueAtTime(2.6, now);
 
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.055, now + 0.015);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
 
       src.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
 
       src.start(now);
       src.stop(now + 0.1);
@@ -148,121 +174,140 @@ export function triggerHapticAndSound(variant: SoundVariant = 'tap'): void {
     }
 
     if (variant === 'hover') {
-      // Ultra-delicate airy micro-tick
+      // Crisp, delicate mid-range micro-tick audible on laptop speakers yet gentle on earbuds
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(480, now);
-      osc.frequency.exponentialRampToValueAtTime(210, now + 0.028);
+      osc.frequency.setValueAtTime(980, now);
+      osc.frequency.exponentialRampToValueAtTime(640, now + 0.024);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.032, now + 0.003);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+      gain.gain.linearRampToValueAtTime(0.085, now + 0.0025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(out);
       osc.start(now);
-      osc.stop(now + 0.035);
+      osc.stop(now + 0.032);
       return;
     }
 
     if (variant === 'expand' || variant === 'collapse') {
-      // Warm two-note wooden marimba interval (rising for expand, falling for collapse)
-      const f1 = variant === 'expand' ? 311.13 : 415.3; // D#4 / G#4
-      const f2 = variant === 'expand' ? 415.3 : 311.13;
+      // Warm speaker-clear two-note wooden marimba interval (C5 <-> F5)
+      const f1 = variant === 'expand' ? 523.25 : 698.46;
+      const f2 = variant === 'expand' ? 698.46 : 523.25;
 
       [f1, f2].forEach((freq, idx) => {
         const t0 = now + idx * 0.045;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'sine';
+        osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, t0);
-        osc.frequency.exponentialRampToValueAtTime(freq * 0.98, t0 + 0.11);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.985, t0 + 0.1);
 
         gain.gain.setValueAtTime(0.0001, t0);
-        gain.gain.linearRampToValueAtTime(0.11, t0 + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+        gain.gain.linearRampToValueAtTime(0.24, t0 + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.115);
 
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(out);
         osc.start(t0);
-        osc.stop(t0 + 0.13);
+        osc.stop(t0 + 0.125);
       });
       return;
     }
 
     if (variant === 'switch') {
-      // Crystalline two-tone toggle chime (G4 -> C5)
-      [392.0, 523.25].forEach((freq, idx) => {
-        const t0 = now + idx * 0.05;
+      // Crystalline two-tone toggle chime (D5 -> A5)
+      [587.33, 880.0].forEach((freq, idx) => {
+        const t0 = now + idx * 0.048;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, t0);
 
         gain.gain.setValueAtTime(0.0001, t0);
-        gain.gain.linearRampToValueAtTime(0.12, t0 + 0.005);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+        gain.gain.linearRampToValueAtTime(0.26, t0 + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.125);
 
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(out);
         osc.start(t0);
-        osc.stop(t0 + 0.15);
+        osc.stop(t0 + 0.135);
       });
       return;
     }
 
     if (variant === 'copy') {
-      // Warm pleasant major chord shimmer (A4 + C#5 + E5)
-      [440.0, 554.37, 659.25].forEach((freq, idx) => {
-        const t0 = now + idx * 0.035;
+      // Crisp major triad chime (D5 + F#5 + A5)
+      [587.33, 739.99, 880.0].forEach((freq, idx) => {
+        const t0 = now + idx * 0.032;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, t0);
 
         gain.gain.setValueAtTime(0.0001, t0);
-        gain.gain.linearRampToValueAtTime(0.095, t0 + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+        gain.gain.linearRampToValueAtTime(0.22, t0 + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
 
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(out);
         osc.start(t0);
-        osc.stop(t0 + 0.19);
+        osc.stop(t0 + 0.17);
       });
       return;
     }
 
-    // Default 'tap' / 'flip': warm wooden droplet pop
-    const duration = 0.075;
+    // Default 'tap' / 'flip': crisp tactile wooden-mechanical click tuned for speaker & earbud clarity
+    const duration = 0.062;
+
+    // 1. Mid-band tactile body (520Hz -> 220Hz — well above laptop/phone speaker bass roll-off)
     const oscFund = ctx.createOscillator();
     const gainFund = ctx.createGain();
     oscFund.type = 'sine';
-    oscFund.frequency.setValueAtTime(215, now);
-    oscFund.frequency.exponentialRampToValueAtTime(72, now + duration);
+    oscFund.frequency.setValueAtTime(variant === 'flip' ? 620 : 520, now);
+    oscFund.frequency.exponentialRampToValueAtTime(variant === 'flip' ? 280 : 220, now + duration);
 
     gainFund.gain.setValueAtTime(0.0001, now);
-    gainFund.gain.linearRampToValueAtTime(0.18, now + 0.005);
-    gainFund.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.02);
+    gainFund.gain.linearRampToValueAtTime(0.36, now + 0.003);
+    gainFund.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.015);
 
+    // 2. Crisp harmonic snap (1220Hz -> 680Hz triangle) for clear articulation on built-in speakers
     const oscHarm = ctx.createOscillator();
     const gainHarm = ctx.createGain();
     oscHarm.type = 'triangle';
-    oscHarm.frequency.setValueAtTime(340, now);
-    oscHarm.frequency.exponentialRampToValueAtTime(130, now + duration * 0.8);
+    oscHarm.frequency.setValueAtTime(variant === 'flip' ? 1420 : 1220, now);
+    oscHarm.frequency.exponentialRampToValueAtTime(680, now + 0.032);
 
     gainHarm.gain.setValueAtTime(0.0001, now);
-    gainHarm.gain.linearRampToValueAtTime(0.045, now + 0.003);
-    gainHarm.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    gainHarm.gain.linearRampToValueAtTime(0.2, now + 0.002);
+    gainHarm.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
+
+    // 3. Micro filtered noise transient (~2.2kHz, 12ms) for natural physical keycap/tactile feel
+    const transientSrc = ctx.createBufferSource();
+    transientSrc.buffer = getClickTransientBuffer(ctx);
+    const transientFilter = ctx.createBiquadFilter();
+    transientFilter.type = 'bandpass';
+    transientFilter.frequency.setValueAtTime(2200, now);
+    transientFilter.Q.setValueAtTime(1.8, now);
+    const transientGain = ctx.createGain();
+    transientGain.gain.setValueAtTime(0.22, now);
+    transientGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
 
     oscFund.connect(gainFund);
-    gainFund.connect(ctx.destination);
+    gainFund.connect(out);
     oscHarm.connect(gainHarm);
-    gainHarm.connect(ctx.destination);
+    gainHarm.connect(out);
+    transientSrc.connect(transientFilter);
+    transientFilter.connect(transientGain);
+    transientGain.connect(out);
 
     oscFund.start(now);
     oscHarm.start(now);
-    oscFund.stop(now + duration + 0.025);
-    oscHarm.stop(now + duration + 0.01);
+    transientSrc.start(now);
+    oscFund.stop(now + duration + 0.02);
+    oscHarm.stop(now + 0.045);
+    transientSrc.stop(now + 0.02);
   } catch {}
 }

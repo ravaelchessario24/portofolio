@@ -1,12 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { GlassSlideToConfirm } from '@/components/liquid-glass';
 import helloAppleData from '@/content/hello-apple.json';
 import { triggerHapticAndSound } from '@/lib/feedback';
 import type { Lang } from './blueprintData';
 
-type IntroStage = 'slide' | 'leaving-slide' | 'hello' | 'curtain-lift' | 'done';
-
-const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+type IntroStage = 'hello' | 'curtain-lift' | 'done';
 
 export function LiquidGlassIntro({
   lang = 'en',
@@ -17,7 +14,7 @@ export function LiquidGlassIntro({
   onRevealStart?: () => void;
   onComplete?: () => void;
 }) {
-  const [stage, setStage] = useState<IntroStage>('slide');
+  const [stage, setStage] = useState<IntroStage>('hello');
   const lottieContainerRef = useRef<HTMLDivElement>(null);
   const timersRef = useRef<number[]>([]);
   const finishedRef = useRef(false);
@@ -69,7 +66,7 @@ export function LiquidGlassIntro({
   // Cleanup any pending timeouts on unmount
   useEffect(() => () => clearTimers(), [clearTimers]);
 
-  // Play Apple's calligraphic "hello" Lottie SVG animation once Stage 2 starts
+  // Play Apple's calligraphic "hello" Lottie SVG animation immediately on load
   useEffect(() => {
     if (stage !== 'hello') return;
     const container = lottieContainerRef.current;
@@ -107,7 +104,7 @@ export function LiquidGlassIntro({
         }
 
         // Start right before the first pen stroke (frame 20 of 720) at graceful Apple pace
-        instance.setSpeed(1.18);
+        instance.setSpeed(1.22);
         instance.goToAndPlay(20, true);
 
         instance.addEventListener('enterFrame', (e) => {
@@ -124,7 +121,7 @@ export function LiquidGlassIntro({
       });
 
     // Safety ceiling so the user is never stuck even if a frame callback is throttled
-    const safetyTimer = schedule(() => startCurtainLift(), 6500);
+    const safetyTimer = schedule(() => startCurtainLift(), 6200);
 
     return () => {
       destroyed = true;
@@ -133,28 +130,9 @@ export function LiquidGlassIntro({
     };
   }, [stage, startCurtainLift, schedule]);
 
-  const handleConfirm = useCallback(async () => {
-    triggerHapticAndSound('tap');
-    await wait(1400);
-    if (finishedRef.current) return;
-    triggerHapticAndSound('switch');
-    // Hold the confirmed checkmark state cleanly before transitioning into Apple Hello
-    schedule(() => {
-      if (finishedRef.current) return;
-      setStage('leaving-slide');
-      schedule(() => {
-        if (finishedRef.current) return;
-        setStage('hello');
-      }, 360);
-    }, 1050);
-  }, [schedule]);
-
   if (stage === 'done') return null;
 
   const isLifting = stage === 'curtain-lift';
-  const showSlider = stage === 'slide' || stage === 'leaving-slide';
-  const sliderFadingOut = stage === 'leaving-slide';
-  const showHello = stage === 'hello' || stage === 'curtain-lift';
 
   return (
     <div
@@ -167,53 +145,24 @@ export function LiquidGlassIntro({
         isLifting ? 'is-lifting' : ''
       }`}
     >
-      {/* Stage 1: Pure Clean Canvas + Chunky XL Liquid Glass Slide-to-Explore */}
-      {showSlider && (
+      {/* Apple Calligraphic "hello" Lottie Animation directly on clean canvas */}
+      <div
+        data-intro-hello="true"
+        className="relative z-10 flex items-center justify-center"
+        style={{
+          opacity: isLifting ? 0 : 1,
+          transform: isLifting ? 'scale(1.04) translateY(-20px)' : 'scale(1) translateY(0)',
+          filter: isLifting ? 'blur(4px)' : 'blur(0px)',
+          transition:
+            'opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 460ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease',
+        }}
+      >
         <div
-          className="relative z-10 flex w-full max-w-[360px] flex-col items-center"
-          style={{
-            opacity: sliderFadingOut ? 0 : 1,
-            transform: sliderFadingOut ? 'scale(0.94) translateY(-4px)' : 'scale(1) translateY(0)',
-            filter: sliderFadingOut ? 'blur(6px)' : 'blur(0px)',
-            transition:
-              'opacity 340ms cubic-bezier(0.22, 1, 0.36, 1), transform 360ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease',
-          }}
-        >
-          <GlassSlideToConfirm
-            className="w-full max-w-[332px] sm:max-w-[356px]"
-            size="xl"
-            fill={false}
-            pendingLabel="Opening"
-            successLabel=" "
-            fillClassName="bg-neutral-950 text-white dark:bg-white dark:text-neutral-950"
-            resetAfter={0}
-            onConfirm={handleConfirm}
-          >
-            Slide to explore
-          </GlassSlideToConfirm>
-        </div>
-      )}
-
-      {/* Stage 2: Pure Clean Canvas + Apple Calligraphic "hello" Lottie Animation */}
-      {showHello && (
-        <div
-          data-intro-hello="true"
-          className="relative z-10 flex items-center justify-center"
-          style={{
-            opacity: isLifting ? 0 : 1,
-            transform: isLifting ? 'scale(1.04) translateY(-20px)' : 'scale(1) translateY(0)',
-            filter: isLifting ? 'blur(4px)' : 'blur(0px)',
-            transition:
-              'opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 460ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease',
-          }}
-        >
-          <div
-            ref={lottieContainerRef}
-            aria-label="Hello"
-            className="w-[290px] h-[290px] sm:w-[370px] sm:h-[370px] md:w-[420px] md:h-[420px] dark:invert"
-          />
-        </div>
-      )}
+          ref={lottieContainerRef}
+          aria-label="Hello"
+          className="w-[290px] h-[290px] sm:w-[370px] sm:h-[370px] md:w-[420px] md:h-[420px] dark:invert"
+        />
+      </div>
 
       {/* Subtle architectural bottom hairline riding up with the curtain */}
       <div
@@ -225,7 +174,7 @@ export function LiquidGlassIntro({
         }}
       />
 
-      {/* Quiet accessible skip affordance during Slider & Hello stages */}
+      {/* Quiet accessible skip affordance during Hello stage */}
       {!isLifting && (
         <button
           type="button"

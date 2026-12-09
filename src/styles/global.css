@@ -354,18 +354,12 @@
   width: 150px;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1280px) {
   .mem-folder-anchor {
     position: absolute;
     top: 8px;
-    right: calc(100% + max(12px, (18vw - 150px) / 2));
+    right: calc(100% + max(108px, (26vw - 230px) / 2 + 86px));
     margin: 0;
-  }
-}
-
-@media (min-width: 1280px) {
-  .mem-folder-anchor {
-    right: calc(100% + (26vw - 150px) / 2);
   }
 }
 
