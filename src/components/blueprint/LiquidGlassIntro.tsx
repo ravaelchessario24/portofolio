@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import helloAppleData from '@/content/hello-apple.json';
-import { triggerHapticAndSound } from '@/lib/feedback';
 import type { Lang } from './blueprintData';
 
 type IntroStage = 'hello' | 'curtain-lift' | 'done';
@@ -173,21 +172,6 @@ export function LiquidGlassIntro({
           transition: 'opacity 180ms ease',
         }}
       />
-
-      {/* Quiet accessible skip affordance during Hello stage */}
-      {!isLifting && (
-        <button
-          type="button"
-          data-intro-skip="true"
-          onClick={() => {
-            triggerHapticAndSound('tap');
-            startCurtainLift();
-          }}
-          className="absolute bottom-7 sm:bottom-9 z-20 px-3 py-1.5 rounded-full text-[10.5px] font-mono uppercase tracking-[0.18em] text-neutral-400 hover:text-neutral-900 dark:text-neutral-500 dark:hover:text-neutral-200 transition-colors cursor-pointer bg-transparent border-0"
-        >
-          {lang === 'id' ? 'Lewati' : 'Skip'}
-        </button>
-      )}
     </div>
   );
 }
