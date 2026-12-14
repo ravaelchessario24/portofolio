@@ -1,5 +1,5 @@
 {
-  "_comment": "Music rotation & Spotify track configuration for Muhammad Ravael Chessario Ramdoni.",
+  "_comment": "Music rotation & Apple Music track/album configuration for Muhammad Ravael Chessario Ramdoni.",
   "scenes": [
     {
       "scene": "Indonesian Pop / Indie",
@@ -36,111 +36,125 @@
     }
   ],
   "nowPlaying": {
-    "trackId": "41jLKrK1nJisuz8JJ2t09Y",
     "title": "Sekian, Terima Kasih",
-    "artist": "Lealona & The Jeblogs"
+    "artist": "Lealona & The Jeblogs",
+    "appleMusicUrl": "https://music.apple.com/id/album/sekian-terima-kasih-single/1825800645?i=1825800650",
+    "embedUrl": "https://embed.music.apple.com/id/album/sekian-terima-kasih-single/1825800645?i=1825800650"
   },
   "aboutNowPlaying": {
-    "trackId": "0GfWxo8gFJKgQ96tBrq3qo",
     "title": "Stuck",
-    "artist": "LANY"
+    "artist": "LANY",
+    "appleMusicUrl": "https://music.apple.com/id/album/soft/1828560356?i=1828560360",
+    "embedUrl": "https://embed.music.apple.com/id/album/soft/1828560356?i=1828560360"
   },
   "albums": [
     {
-      "id": "5K79FLRUCSysQnVESLcTdb",
+      "id": "1787022393",
       "artist": "Bad Bunny",
       "year": 2025,
       "scene": "Pop",
       "title": "DeBÍ TiRAR MáS FOToS",
-      "cover": "/music/bad-bunny-debi-tirar-mas-fotos.webp"
+      "cover": "/music/bad-bunny-debi-tirar-mas-fotos.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/deb%C3%AD-tirar-m%C3%A1s-fotos/1787022393"
     },
     {
-      "id": "perunggu-dalam-dinamika",
+      "id": "1830230456",
       "artist": "Perunggu",
       "year": 2025,
       "scene": "Indonesian Pop / Indie",
       "title": "Dalam Dinamika",
-      "cover": "/music/perunggu-dalam-dinamika.webp"
+      "cover": "/music/perunggu-dalam-dinamika.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/dalam-dinamika/1830230456"
     },
     {
-      "id": "0y9i2KHDYh2gKfbpUNiM86",
+      "id": "1760138595",
       "artist": ".Feast",
       "year": 2024,
       "scene": "Indonesian Pop / Indie",
       "title": "Membangun & Menghancurkan",
-      "cover": "/music/feast-membangun-menghancurkan.webp"
+      "cover": "/music/feast-membangun-menghancurkan.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/membangun-menghancurkan/1760138595"
     },
     {
-      "id": "2kgo1jbmAmaANgE8EaIrKX",
+      "id": "1694217169",
       "artist": "Hindia",
       "year": 2023,
       "scene": "Indonesian Pop / Indie",
       "title": "Lagipula Hidup Akan Berakhir",
-      "cover": "/music/hindia-lagipula-hidup-akan-berakhir.webp"
+      "cover": "/music/hindia-lagipula-hidup-akan-berakhir.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/lagipula-hidup-akan-berakhir/1694217169"
     },
     {
-      "id": "3R4IAF9ApqYeUQrv1ddyoR",
+      "id": "1612163750",
       "artist": "Tulus",
       "year": 2022,
       "scene": "Indonesian Pop / Indie",
       "title": "Manusia",
-      "cover": "/music/tulus-manusia.webp"
+      "cover": "/music/tulus-manusia.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/manusia/1612163750"
     },
     {
-      "id": "raim-laode-iqro",
+      "id": "1895102029",
       "artist": "Raim Laode",
       "year": 2026,
       "scene": "Indonesian Pop / Indie",
       "title": "Iqro'",
-      "cover": "/music/raim-laode-iqro.webp"
+      "cover": "/music/raim-laode-iqro.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/iqro/1895102029"
     },
     {
-      "id": "lany-soft",
+      "id": "1828560356",
       "artist": "LANY",
       "year": 2025,
       "scene": "Pop",
       "title": "Soft",
-      "cover": "/music/lany-soft.webp"
+      "cover": "/music/lany-soft.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/soft/1828560356"
     },
     {
-      "id": "5dGWwsZ9iB2Xc3UKR0gif2",
+      "id": "1556175419",
       "artist": "Justin Bieber",
       "year": 2021,
       "scene": "Pop",
       "title": "Justice",
-      "cover": "/music/justin-bieber-justice.webp"
+      "cover": "/music/justin-bieber-justice.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/justice/1556175419"
     },
     {
-      "id": "rex-orange-county-dream-fatigue",
+      "id": "6806315557",
       "artist": "Rex Orange County",
       "year": 2026,
       "scene": "Pop",
       "title": "Dream Fatigue",
-      "cover": "/music/rex-orange-county-dream-fatigue.webp"
+      "cover": "/music/rex-orange-county-dream-fatigue.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/dream-fatigue/6806315557"
     },
     {
-      "id": "0S0r2RFucaW9kVjBtcBOV1",
+      "id": "1611637679",
       "artist": "Bruno Mars & Silk Sonic",
       "year": 2021,
       "scene": "Pop",
       "title": "An Evening With Silk Sonic",
-      "cover": "/music/bruno-mars-silk-sonic.webp"
+      "cover": "/music/bruno-mars-silk-sonic.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/an-evening-with-silk-sonic/1611637679"
     },
     {
-      "id": "4eLPsYPBmXABThSJ821sqY",
+      "id": "1440881047",
       "artist": "Kendrick Lamar",
       "year": 2017,
       "scene": "Hip-Hop & R&B",
       "title": "DAMN.",
-      "cover": "/music/kendrick-lamar-damn.webp"
+      "cover": "/music/kendrick-lamar-damn.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/damn/1440881047"
     },
     {
-      "id": "3WZZF72ihlKPZBS4zSsNHl",
+      "id": "1889992111",
       "artist": "Olivia Rodrigo",
       "year": 2026,
       "scene": "Pop",
       "title": "you seem pretty sad for a girl so in love",
-      "cover": "/music/olivia-rodrigo-girl-so-in-love.webp"
+      "cover": "/music/olivia-rodrigo-girl-so-in-love.webp",
+      "appleMusicUrl": "https://music.apple.com/id/album/you-seem-pretty-sad-for-a-girl-so-in-love/1889992111"
     }
   ]
 }

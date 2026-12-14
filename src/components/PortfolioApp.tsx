@@ -22,7 +22,7 @@ import {
   PointText,
 } from './blueprint/BlueprintHelpers';
 import { LiquidGlassIntro } from './blueprint/LiquidGlassIntro';
-import { MobileScrambleText } from './blueprint/MobileScrambleText';
+import { MobileCurtainReveal } from './blueprint/MobileCurtainReveal';
 import {
   LeftMarginCompanion,
   RightWaveWidget,
@@ -464,7 +464,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
   const displayedMovies = showAllMovies ? animeWithCovers : animeWithCovers.slice(0, 8);
   const visibleArtists = showAllMusicArtists ? allArtists : featuredArtists;
-  const spotifyEmbedUrl = `https://open.spotify.com/embed/track/${nowPlaying.trackId}?utm_source=generator`;
+  const appleMusicEmbedUrl = `${nowPlaying.embedUrl}&theme=${isDark ? 'dark' : 'light'}`;
 
   return (
     <div
@@ -683,6 +683,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           <AllAnimeMusicView
             lang={lang}
             withBase={withBase}
+            isDark={isDark}
             onBack={() => navigateToView('home')}
           />
         )}
@@ -775,7 +776,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                       </span>
                       . Aku terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu,
                       magang, maupun proyek yang memungkinkan aku berkembang sebagai Data Analyst,
-                      Data Scientist, dan IT Support.
+                      Data Scientist, Administrasi &amp; Operasional, dan IT Support.
                     </>
                   ) : (
                     <>
@@ -784,8 +785,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                         Ravael
                       </span>
                       . I&apos;m open to contributing through full-time roles, internships, or
-                      projects that allow me to grow as a Data Analyst, Data Scientist, and IT
-                      Support.
+                      projects that allow me to grow as a Data Analyst, Data Scientist,
+                      Administration &amp; Operations, and IT Support.
                     </>
                   )}
                 </p>
@@ -856,7 +857,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 </div>
 
                 <a
-                  href={withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf')}
+                  href={withBase('files/CV_Ravael_Chessario.pdf')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
@@ -883,7 +884,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <section id="experience" data-step="4" className="hero-stagger w-full py-2 scroll-mt-16">
               <div className="px-4">
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  <MobileScrambleText text={lang === 'id' ? 'Pengalaman' : 'Experience'} />
+                  <MobileCurtainReveal text={lang === 'id' ? 'Pengalaman' : 'Experience'} />
                 </h2>
 
                 <div className="mt-4 space-y-4">
@@ -1055,7 +1056,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 <section id="projects" className="bp-reveal w-full py-2 scroll-mt-16">
                   <div className="px-4 pb-3.5 flex flex-col gap-3">
                     <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                      <MobileScrambleText text={lang === 'id' ? 'Proyek' : 'Projects'} />
+                      <MobileCurtainReveal text={lang === 'id' ? 'Proyek' : 'Projects'} />
                     </h2>
 
                     {/* Category Filter Buttons */}
@@ -1264,7 +1265,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <section id="skills" className="bp-reveal w-full py-2 scroll-mt-16">
               <div className="px-4">
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  <MobileScrambleText
+                  <MobileCurtainReveal
                     text={lang === 'id' ? 'Keahlian & Teknologi' : 'Skills & Technologies'}
                   />
                 </h2>
@@ -1273,7 +1274,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   {blueprintSkillGroups.map((grp, idx) => (
                     <div key={idx}>
                       <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500 mb-2">
-                        <MobileScrambleText text={pick(grp.group, lang)} delayMs={idx * 45} />
+                        <MobileCurtainReveal text={pick(grp.group, lang)} delayMs={idx * 45} />
                       </h3>
                       <div className="flex flex-wrap gap-2">
                         {grp.skills.map((skill) => {
@@ -1305,7 +1306,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <section id="education" className="bp-reveal w-full py-2 scroll-mt-16">
               <div className="px-4">
                 <h2 className="text-xl md:text-2xl font-bold tracking-tight">
-                  <MobileScrambleText
+                  <MobileCurtainReveal
                     text={lang === 'id' ? 'Pendidikan & Sertifikasi' : 'Education & Certifications'}
                   />
                 </h2>
@@ -1316,7 +1317,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                          <MobileScrambleText
+                          <MobileCurtainReveal
                             text={lang === 'id' ? 'Pendidikan Tinggi' : 'Higher Education'}
                             delayMs={70}
                           />
@@ -1375,7 +1376,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   {/* Right Card: Strictly 2 Professional Certifications (Text Only — No Duplicate Cert Image) */}
                   <div className="p-4 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700">
                     <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                      <MobileScrambleText
+                      <MobileCurtainReveal
                         text={lang === 'id' ? 'Sertifikasi Pelatihan' : 'Training Certifications'}
                         delayMs={80}
                       />
@@ -1418,7 +1419,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <section id="highlights" className="bp-reveal w-full py-2 scroll-mt-16">
               <div className="px-4">
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  <MobileScrambleText text="Highlights" />
+                  <MobileCurtainReveal text="Highlights" />
                 </h2>
 
                 <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1464,14 +1465,14 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   lenisRef={lenisRef}
                 />
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  <MobileScrambleText text={lang === 'id' ? 'Tentang Diriku' : 'About Me'} />
+                  <MobileCurtainReveal text={lang === 'id' ? 'Tentang Diriku' : 'About Me'} />
                 </h2>
 
                 {/* 1. Movies Poster Grid (Top) */}
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-2.5">
                     <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                      <MobileScrambleText
+                      <MobileCurtainReveal
                         text={lang === 'id' ? 'Film & Serial Favorit' : 'Favorite Films & Series'}
                         delayMs={80}
                       />
@@ -1522,12 +1523,20 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 {/* 2. Interactive 3D Bookshelf (Middle — Between Movies and Music) */}
                 <Bookshelf3D lang={lang} withBase={withBase} />
 
-                {/* 3. Music + Playable Spotify Embed (Bottom) */}
+                {/* 3. Music + Playable Apple Music Embed (Bottom) */}
                 <div className="mt-7">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                      <MobileScrambleText text={lang === 'id' ? 'Musik' : 'Music'} />
+                      <MobileCurtainReveal text={lang === 'id' ? 'Musik' : 'Music'} />
                     </h3>
+                    <a
+                      href={nowPlaying.appleMusicUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition"
+                    >
+                      Apple Music <ArrowUpRight className="w-3 h-3" />
+                    </a>
                   </div>
 
                   <div className="p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 space-y-3">
@@ -1571,13 +1580,14 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     <div className="pt-1">
                       <div className="rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800">
                         <iframe
-                          src={spotifyEmbedUrl}
+                          src={appleMusicEmbedUrl}
                           width="100%"
-                          height="152"
-                          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                          height="175"
+                          allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+                          sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
                           loading="lazy"
                           title={`${nowPlaying.title} · ${nowPlaying.artist}`}
-                          className="block border-0"
+                          className="block w-full border-0 bg-transparent"
                         />
                       </div>
                     </div>
@@ -1665,18 +1675,18 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   )
                 ) : lang === 'id' ? (
                   <>
-                    <MobileScrambleText text="Makasih udah mampir," />
+                    <MobileCurtainReveal text="Makasih udah mampir," />
                     <br />
                     <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
-                      <MobileScrambleText text="yuk bikin sesuatu yang seru." delayMs={140} />
+                      <MobileCurtainReveal text="yuk bikin sesuatu yang seru." delayMs={140} />
                     </span>
                   </>
                 ) : (
                   <>
-                    <MobileScrambleText text="Thanks for scrolling," />
+                    <MobileCurtainReveal text="Thanks for scrolling," />
                     <br />
                     <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
-                      <MobileScrambleText text="let's build something fun." delayMs={140} />
+                      <MobileCurtainReveal text="let's build something fun." delayMs={140} />
                     </span>
                   </>
                 )}

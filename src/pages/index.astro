@@ -4,7 +4,7 @@ import PortfolioApp from '../components/PortfolioApp';
 import { profile, about, education, contact } from '../lib/content';
 
 const baseUrl = import.meta.env.BASE_URL || '/';
-const pageTitle = `${profile.name} | Data Analyst, Data Science & IT Portfolio`;
+const pageTitle = `${profile.name} | Data Analyst, Operations & IT Support Portfolio`;
 const pageDescription =
   typeof about.profile === 'string' ? about.profile : about.profile.en;
 
@@ -13,7 +13,7 @@ const personJsonLd = {
   '@type': 'Person',
   name: profile.name,
   alternateName: 'Ravael Chessario',
-  jobTitle: 'Data Analyst, Data Science & IT Enthusiast',
+  jobTitle: 'Data Analyst, Data Science, Administration & Operations, and IT Support',
   email: 'mailto:ravaelchessario@gmail.com',
   url: 'https://ravaelchessario24.github.io/portofolio/',
   sameAs: [

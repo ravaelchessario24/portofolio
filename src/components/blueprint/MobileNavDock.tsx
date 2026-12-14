@@ -444,7 +444,7 @@ export function MobileNavDock({
               </button>
 
               <a
-                href={withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf')}
+                href={withBase('files/CV_Ravael_Chessario.pdf')}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => {

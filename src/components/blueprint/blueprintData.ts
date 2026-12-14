@@ -880,14 +880,16 @@ export const musicScenes = rawMusic.scenes as { scene: string; artists: string[]
 export const allArtists = musicScenes.flatMap((s) => s.artists);
 export const featuredArtists = musicScenes.flatMap((s) => s.artists.slice(0, 4));
 export const nowPlaying = rawMusic.nowPlaying as {
-  trackId: string;
   title: string;
   artist: string;
+  appleMusicUrl: string;
+  embedUrl: string;
 };
 export const aboutNowPlaying = rawMusic.aboutNowPlaying as {
-  trackId: string;
   title: string;
   artist: string;
+  appleMusicUrl: string;
+  embedUrl: string;
 };
 export const albums = (
   rawMusic.albums as {
@@ -897,14 +899,15 @@ export const albums = (
     scene: string;
     title: string;
     cover: string;
+    appleMusicUrl?: string;
   }[]
 ).filter((a) => a.cover);
 
 export const blueprintProfileMeta = {
   shortName: 'Ravael',
   openFields: {
-    id: 'Data Analyst, Data Science, IT Support',
-    en: 'Data Analyst, Data Science, IT Support',
+    id: 'Data Analyst, Data Science, Administrasi & Operasional, IT Support',
+    en: 'Data Analyst, Data Science, Administration & Operations, IT Support',
   },
   openTypes: {
     id: 'Full-Time, Internship',

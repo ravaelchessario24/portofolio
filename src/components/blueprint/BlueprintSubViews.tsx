@@ -733,14 +733,16 @@ export function AllHighlightsView({
 export function AllAnimeMusicView({
   lang,
   withBase,
+  isDark = false,
   onBack,
 }: {
   lang: Lang;
   withBase: (p: string) => string;
+  isDark?: boolean;
   onBack: () => void;
 }) {
   const [selectedAnime, setSelectedAnime] = useState<AnimeItem | null>(null);
-  const spotifyEmbedUrl = `https://open.spotify.com/embed/track/${aboutNowPlaying.trackId}?utm_source=generator`;
+  const appleMusicEmbedUrl = `${aboutNowPlaying.embedUrl}&theme=${isDark ? 'dark' : 'light'}`;
 
   return (
     <div className="w-full pb-20">
@@ -835,7 +837,7 @@ export function AllAnimeMusicView({
 
       <div className="w-full h-[1px] my-4" style={dashedX} />
 
-      {/* Music Rotation & Spotify Embed */}
+      {/* Music Rotation & Apple Music Embed */}
       <div className="px-4 md:px-6 py-4 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -844,12 +846,12 @@ export function AllAnimeMusicView({
             </h2>
           </div>
           <a
-            href={`https://open.spotify.com/track/${aboutNowPlaying.trackId}`}
+            href={aboutNowPlaying.appleMusicUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-500 transition"
           >
-            Spotify <ArrowUpRight className="w-3.5 h-3.5" />
+            Apple Music <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
         </div>
 
@@ -866,13 +868,14 @@ export function AllAnimeMusicView({
 
         <div className="rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800">
           <iframe
-            src={spotifyEmbedUrl}
+            src={appleMusicEmbedUrl}
             width="100%"
-            height="152"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            height="175"
+            allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+            sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
             loading="lazy"
             title={`${aboutNowPlaying.title} · ${aboutNowPlaying.artist}`}
-            className="block border-0"
+            className="block w-full border-0 bg-transparent"
           />
         </div>
 
@@ -883,10 +886,9 @@ export function AllAnimeMusicView({
           </h3>
           <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
             {albums.map((alb) => {
-              const isSpotifyId = /^[A-Za-z0-9]{22}$/.test(alb.id);
-              const albumHref = isSpotifyId
-                ? `https://open.spotify.com/album/${alb.id}`
-                : `https://open.spotify.com/search/${encodeURIComponent(`${alb.title} ${alb.artist}`)}`;
+              const albumHref =
+                alb.appleMusicUrl ||
+                `https://music.apple.com/id/search?term=${encodeURIComponent(`${alb.title} ${alb.artist}`)}`;
               return (
                 <a
                   key={alb.id}
@@ -1187,7 +1189,7 @@ export function ContactPageView({
           </a>
 
           <a
-            href={withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf')}
+            href={withBase('files/CV_Ravael_Chessario.pdf')}
             target="_blank"
             rel="noopener noreferrer"
             className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
@@ -1438,7 +1440,7 @@ export function CommandMenuModal({
         icon: <IconResume className="w-[17px] h-[17px]" />,
         external: true,
         action: () => {
-          window.open(withBase('files/CV_Muhammad%20Ravael%20Chessario%20Ramdoni.pdf'), '_blank');
+          window.open(withBase('files/CV_Ravael_Chessario.pdf'), '_blank');
           onClose();
         },
       },
