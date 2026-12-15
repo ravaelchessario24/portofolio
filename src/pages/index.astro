@@ -89,15 +89,14 @@ const personJsonLd = {
       rel="stylesheet"
     />
 
-    <!-- Instant Theme & Language Initialization before First Paint (Default: Light Mode + English) -->
+    <!-- Instant Theme & Language Initialization before First Paint (Always start in Light Mode + English on every entry) -->
     <script is:inline>
       try {
-        const savedTheme = localStorage.getItem('theme');
-        const resolved = savedTheme === 'dark' ? 'dark' : 'light';
-        document.documentElement.dataset.theme = resolved;
-        document.documentElement.classList.toggle('dark', resolved === 'dark');
-        const savedLang = localStorage.getItem('lang');
-        document.documentElement.lang = savedLang === 'id' ? 'id' : 'en';
+        document.documentElement.dataset.theme = 'light';
+        document.documentElement.classList.remove('dark');
+        document.documentElement.lang = 'en';
+        localStorage.removeItem('theme');
+        localStorage.removeItem('lang');
       } catch {}
     </script>
 

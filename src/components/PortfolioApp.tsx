@@ -201,19 +201,16 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     [normalizedBase],
   );
 
-  // Sync initial theme & language (Default: Light Mode + English, honoring saved user toggles)
+  // Always start every fresh entry in Light Mode (white background) + English on desktop & mobile
   useEffect(() => {
+    setIsDark(false);
+    document.documentElement.classList.remove('dark');
+    document.documentElement.dataset.theme = 'light';
+    setLang('en');
+    document.documentElement.lang = 'en';
     try {
-      const savedTheme = localStorage.getItem('theme');
-      const dark = savedTheme === 'dark';
-      setIsDark(dark);
-      document.documentElement.classList.toggle('dark', dark);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-
-      const savedLang = localStorage.getItem('lang');
-      const resolvedLang: Lang = savedLang === 'id' ? 'id' : 'en';
-      setLang(resolvedLang);
-      document.documentElement.lang = resolvedLang;
+      localStorage.removeItem('theme');
+      localStorage.removeItem('lang');
     } catch {}
   }, []);
 
@@ -483,9 +480,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     const nextTheme = dark ? 'dark' : 'light';
     document.documentElement.classList.toggle('dark', dark);
     document.documentElement.dataset.theme = nextTheme;
-    try {
-      localStorage.setItem('theme', nextTheme);
-    } catch {}
   }, []);
 
   const toggleTheme = useCallback(() => {
@@ -495,9 +489,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
       const nextTheme = next ? 'dark' : 'light';
       document.documentElement.classList.toggle('dark', next);
       document.documentElement.dataset.theme = nextTheme;
-      try {
-        localStorage.setItem('theme', nextTheme);
-      } catch {}
       return next;
     });
   }, []);
@@ -505,18 +496,12 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const setLangExplicit = useCallback((next: Lang) => {
     setLang(next);
     document.documentElement.lang = next;
-    try {
-      localStorage.setItem('lang', next);
-    } catch {}
   }, []);
 
   const toggleLang = useCallback(() => {
     setLang((prev) => {
       const next: Lang = prev === 'id' ? 'en' : 'id';
       document.documentElement.lang = next;
-      try {
-        localStorage.setItem('lang', next);
-      } catch {}
       return next;
     });
   }, []);
@@ -642,12 +627,12 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
       )}
 
       {/* Center Architectural Column (Borderless Apple Margins for Left VIBES & Right INDEX/Say Hi) */}
-      <div data-bp="column" className="mx-2.5 sm:mx-4 md:mx-[15%] lg:mx-[18%] xl:mx-[26%]">
+      <div data-bp="column" className="mx-2.5 sm:mx-4 md:mx-[15%] lg:mx-[18%] xl:mx-[26%] pt-2.5 sm:pt-3">
         {/* Top Utility Bar -> Smoothly becomes a Frosted Floating Navbar at Top When Scrolling Down */}
         <div
           data-step="1"
           data-floating-topbar={hasScrolledTop ? 'true' : 'false'}
-          className="hero-stagger sticky top-2.5 sm:top-3 z-40 px-2 sm:px-3 pt-2 pb-1.5"
+          className="hero-stagger sticky top-2.5 sm:top-3 z-40 px-2 sm:px-3"
         >
           <div
             className={`flex items-center justify-between gap-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -744,7 +729,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         </div>
 
         {/* Dynamic WebGL2 Day/Night Sky Shader Header Banner */}
-        <div className="px-4 sm:px-5">
+        <div className="px-4 sm:px-5 mt-3 sm:mt-4">
           <div
             onClick={() => navigateToView('home')}
             data-bp="banner"
