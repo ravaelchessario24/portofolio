@@ -155,6 +155,12 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const [openToWordWidth, setOpenToWordWidth] = useState<number | null>(null);
   const projectsCarouselRef = useRef<HTMLDivElement | null>(null);
   const [projectCarouselIdx, setProjectCarouselIdx] = useState<number>(0);
+  const [headerMode, setHeaderMode] = useState<'painting' | 'sky'>('painting');
+
+  const toggleHeaderBanner = useCallback(() => {
+    triggerHapticAndSound('tap');
+    setHeaderMode((prev) => (prev === 'painting' ? 'sky' : 'painting'));
+  }, []);
 
   // Initialize Lenis smooth scrolling with crisp, frame-rate-independent lerp for high-FPS desktop smoothness
   useEffect(() => {
@@ -728,15 +734,55 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           </div>
         </div>
 
-        {/* Dynamic WebGL2 Day/Night Sky Shader Header Banner */}
+        {/* Header Banner: Default Painting Artwork -> Click/Tap to Crossfade into Dynamic WebGL2 Day/Night Sky */}
         <div className="px-4 sm:px-5 mt-3 sm:mt-4">
           <div
-            onClick={() => navigateToView('home')}
+            role="button"
+            tabIndex={0}
+            onClick={toggleHeaderBanner}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleHeaderBanner();
+              }
+            }}
             data-bp="banner"
+            data-header-mode={headerMode}
             data-step="1"
-            className="hero-stagger relative h-[182px] sm:h-[224px] w-full overflow-hidden rounded-[20px] cursor-pointer"
+            aria-label={
+              headerMode === 'painting'
+                ? lang === 'id'
+                  ? 'Ketuk untuk beralih ke header langit dinamis'
+                  : 'Click or tap to switch to dynamic sky header'
+                : lang === 'id'
+                  ? 'Ketuk untuk kembali ke lukisan header'
+                  : 'Click or tap to switch back to painting header'
+            }
+            title={
+              headerMode === 'painting'
+                ? lang === 'id'
+                  ? 'Klik untuk beralih ke langit dinamis'
+                  : 'Click to reveal dynamic sky'
+                : lang === 'id'
+                  ? 'Klik untuk kembali ke lukisan'
+                  : 'Click to return to painting'
+            }
+            className="hero-stagger group relative h-[182px] sm:h-[224px] w-full overflow-hidden rounded-[20px] cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/60"
           >
+            {/* Preserved Dynamic WebGL2 Day/Night Sky Shader */}
             <WebGLSkyBanner isDark={isDark} />
+
+            {/* Default Impressionist Painting Header Layer (Crossfades out when toggled to Sky) */}
+            <img
+              src={withBase('images/header-painting.webp')}
+              alt="Indonesian harvest landscape painting header"
+              draggable={false}
+              className={`absolute inset-0 z-10 w-full h-full object-cover object-[50%_40%] dark:brightness-[0.9] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                headerMode === 'painting'
+                  ? 'opacity-100 scale-100 group-hover:scale-[1.015]'
+                  : 'opacity-0 scale-[1.03] pointer-events-none'
+              }`}
+            />
           </div>
         </div>
 
