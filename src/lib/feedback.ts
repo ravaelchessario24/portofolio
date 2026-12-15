@@ -19,6 +19,8 @@ export type SoundVariant =
   | 'expand'
   | 'collapse'
   | 'switch'
+  | 'theme-light'
+  | 'theme-dark'
   | 'copy'
   | 'grass'
   | 'flip';
@@ -132,7 +134,14 @@ export function triggerHapticAndSound(variant: SoundVariant = 'tap'): void {
         : true;
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         if (hasGesture) {
-          navigator.vibrate(variant === 'copy' || variant === 'switch' ? 12 : 8);
+          navigator.vibrate(
+            variant === 'copy' ||
+              variant === 'switch' ||
+              variant === 'theme-light' ||
+              variant === 'theme-dark'
+              ? 12
+              : 8,
+          );
         }
       } else if (hasGesture) {
         const sw = ensureIosSwitch();
@@ -213,6 +222,90 @@ export function triggerHapticAndSound(variant: SoundVariant = 'tap'): void {
         gain.connect(out);
         osc.start(t0);
         osc.stop(t0 + 0.125);
+      });
+      return;
+    }
+
+    if (variant === 'theme-light') {
+      // Bright sunrise ascending Cmaj9 celesta melody (C5 -> E5 -> G5 -> B5 -> D6)
+      const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+      notes.forEach((freq, idx) => {
+        const t0 = now + idx * 0.062;
+        const dur = idx === notes.length - 1 ? 0.36 : 0.22;
+
+        // Warm pure sine fundamental
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t0);
+
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(idx === notes.length - 1 ? 0.22 : 0.18, t0 + 0.009);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+        // Airy bell overtone (+1 octave shimmer)
+        const shimmer = ctx.createOscillator();
+        const shimmerGain = ctx.createGain();
+        shimmer.type = 'triangle';
+        shimmer.frequency.setValueAtTime(freq * 2, t0);
+
+        shimmerGain.gain.setValueAtTime(0.0001, t0);
+        shimmerGain.gain.linearRampToValueAtTime(0.045, t0 + 0.006);
+        shimmerGain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur * 0.65);
+
+        osc.connect(gain);
+        gain.connect(out);
+        shimmer.connect(shimmerGain);
+        shimmerGain.connect(out);
+
+        osc.start(t0);
+        shimmer.start(t0);
+        osc.stop(t0 + dur + 0.02);
+        shimmer.stop(t0 + dur * 0.7);
+      });
+      return;
+    }
+
+    if (variant === 'theme-dark') {
+      // Calm moonlit descending Dmaj7 lullaby melody (A5 -> F#5 -> D5 -> B4 -> A4)
+      const notes = [880.0, 739.99, 587.33, 493.88, 440.0];
+      notes.forEach((freq, idx) => {
+        const t0 = now + idx * 0.072;
+        const dur = idx === notes.length - 1 ? 0.42 : 0.25;
+
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t0);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1650, t0);
+        filter.frequency.exponentialRampToValueAtTime(720, t0 + dur);
+
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.linearRampToValueAtTime(idx === notes.length - 1 ? 0.22 : 0.17, t0 + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+        // Subtle warm sub-sine tail on final resting note
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(out);
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.03);
+
+        if (idx === notes.length - 1) {
+          const pad = ctx.createOscillator();
+          const padGain = ctx.createGain();
+          pad.type = 'sine';
+          pad.frequency.setValueAtTime(293.66, t0); // D4 warm grounding root
+          padGain.gain.setValueAtTime(0.0001, t0);
+          padGain.gain.linearRampToValueAtTime(0.11, t0 + 0.03);
+          padGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.44);
+          pad.connect(padGain);
+          padGain.connect(out);
+          pad.start(t0);
+          pad.stop(t0 + 0.46);
+        }
       });
       return;
     }

@@ -56,6 +56,34 @@
     "runtime": 155
   },
   {
+    "title": "The Godfather",
+    "section": "favorites",
+    "status": "Completed",
+    "episodes": 1,
+    "year": 1972,
+    "cover": "/movies/the-godfather.webp",
+    "url": "https://en.wikipedia.org/wiki/The_Godfather",
+    "synopsis": "Mahakarya sinema klasik Francis Ford Coppola tentang keluarga Corleone, dinamika kekuasaan, loyalitas, dan transformasi Michael Corleone mewarisi takhta keluarga.",
+    "genres": ["Crime", "Drama"],
+    "score": 92,
+    "studio": "Paramount Pictures · Francis Ford Coppola",
+    "runtime": 175
+  },
+  {
+    "title": "Iron Man",
+    "section": "favorites",
+    "status": "Completed",
+    "episodes": 1,
+    "year": 2008,
+    "cover": "/movies/iron-man.webp",
+    "url": "https://en.wikipedia.org/wiki/Iron_Man_(2008_film)",
+    "synopsis": "Awal mula Marvel Cinematic Universe yang mengisahkan Tony Stark membangun zirah berteknologi tinggi untuk melarikan diri dari penyanderaan dan lahir kembali sebagai Iron Man.",
+    "genres": ["Action", "Sci-Fi", "Adventure"],
+    "score": 85,
+    "studio": "Marvel Studios · Jon Favreau",
+    "runtime": 126
+  },
+  {
     "title": "Sore: Istri dari Masa Depan",
     "section": "favorites",
     "status": "Completed",

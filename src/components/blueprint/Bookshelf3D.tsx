@@ -87,30 +87,32 @@ export const BOOKSHELF_ITEMS: Book3DItem[] = [
     ),
   },
   {
-    id: 'shoe-dog',
-    title: 'Shoe Dog',
-    author: 'Phil Knight',
-    cover: 'books/shoe-dog.webp',
+    id: 'grit',
+    title: 'Grit',
+    author: 'Angela Duckworth',
+    cover: 'books/grit.webp',
     height: 244,
     spineWidth: 40,
-    spineBg: '#121212',
-    spineText: '#FFFFFF',
+    spineBg: '#FAFAF8',
+    spineText: '#0A36B5',
+    spineBorder: 'rgba(0,0,0,0.1)',
     renderSpine: () => (
-      <div className="w-full h-full flex flex-col justify-between overflow-hidden select-none">
+      <div className="relative w-full h-full flex flex-col items-center justify-between py-3 overflow-hidden select-none">
+        {/* Subtle cobalt paint accent band echoing the iconic Grit cover */}
         <div
-          className="flex-1 flex items-center justify-center pt-3"
+          className="w-full py-2.5 flex items-center justify-center bg-[#0D39B8]"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[15px] font-black tracking-[0.08em] text-white uppercase">
-            SHOE DOG
+          <span className="text-[16px] font-black tracking-[0.14em] text-white uppercase">
+            GRIT
           </span>
         </div>
         <div
-          className="h-[74px] w-full bg-[#E11931] flex items-center justify-center py-2"
+          className="flex-1 flex items-center justify-center pt-2"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[9px] font-extrabold tracking-[0.1em] text-white uppercase">
-            PHIL KNIGHT
+          <span className="text-[9.5px] font-semibold tracking-[0.06em] text-[#7A7156]">
+            Angela Duckworth
           </span>
         </div>
       </div>
@@ -244,88 +246,70 @@ export const BOOKSHELF_ITEMS: Book3DItem[] = [
     ),
   },
   {
-    id: 'meditations',
-    title: 'Meditations',
-    author: 'Marcus Aurelius',
-    cover: 'books/meditations.webp',
+    id: 'the-outsiders',
+    title: 'The Outsiders',
+    author: 'William N. Thorndike, Jr.',
+    cover: 'books/the-outsiders.webp',
     height: 246,
     spineWidth: 40,
-    spineBg: '#161616',
-    spineText: '#F5F5F4',
+    spineBg: '#19191B',
+    spineText: '#F5F5F0',
     renderSpine: () => (
-      <div className="relative w-full h-full flex flex-col items-center justify-between py-3 select-none">
-        <div className="absolute top-0 bottom-0 left-[5px] w-[1.5px] bg-[#E85D25]" />
+      <div className="w-full h-full flex flex-col items-center justify-between py-3 overflow-hidden select-none">
         <div
-          className="flex-1 flex items-center justify-center pl-1"
+          className="flex-1 flex items-center justify-center"
           style={{
             writingMode: 'vertical-rl',
             textOrientation: 'mixed',
             fontFamily: 'Georgia, "Times New Roman", serif',
           }}
         >
-          <span className="text-[11.5px] tracking-[0.15em] text-white uppercase">
-            MEDITATIONS
+          <span className="text-[11px] tracking-[0.12em] text-[#F5F5F0] uppercase">
+            <em className="italic text-[#72B6B0] normal-case mr-1">The</em>
+            <strong className="font-bold">OUTSIDERS</strong>
           </span>
         </div>
         <div
-          className="pt-1 flex items-center justify-center pl-1"
+          className="pt-1.5 flex items-center justify-center"
           style={{
             writingMode: 'vertical-rl',
             textOrientation: 'mixed',
             fontFamily: 'Georgia, "Times New Roman", serif',
           }}
         >
-          <span className="text-[8.5px] italic text-[#E85D25]">Marcus Aurelius</span>
-        </div>
-      </div>
-    ),
-  },
-  {
-    id: 'if-anyone-builds-it',
-    title: 'If Anyone Builds It, Everyone Dies',
-    author: 'Eliezer Yudkowsky & Nate Soares',
-    cover: 'books/if-anyone-builds-it.webp',
-    height: 246,
-    spineWidth: 38,
-    spineBg: '#141414',
-    spineText: '#FFFFFF',
-    renderSpine: () => (
-      <div className="w-full h-full flex flex-col items-center justify-center py-3 select-none">
-        <div
-          className="flex items-center justify-center"
-          style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
-        >
-          <span className="text-[9.5px] font-black tracking-[0.06em] text-white uppercase">
-            IF ANYONE BUILDS IT, EVERYONE DIES
+          <span className="text-[7.5px] tracking-[0.06em] text-neutral-400">
+            W. Thorndike
           </span>
         </div>
       </div>
     ),
   },
   {
-    id: 'habit-of-winning',
-    title: 'The Habit of Winning',
-    author: 'Prakash Iyer',
-    cover: 'books/habit-of-winning.webp',
-    height: 246,
-    spineWidth: 38,
-    spineBg: '#FFFFFF',
-    spineText: '#D97706',
-    spineBorder: 'rgba(0,0,0,0.12)',
+    id: 'cant-hurt-me',
+    title: "Can't Hurt Me",
+    author: 'David Goggins',
+    cover: 'books/cant-hurt-me.webp',
+    height: 248,
+    spineWidth: 40,
+    spineBg: '#111111',
+    spineText: '#C9A449',
     renderSpine: () => (
-      <div className="w-full h-full flex flex-col items-center justify-between py-2.5 select-none">
+      <div className="w-full h-full flex flex-col justify-between overflow-hidden select-none">
         <div
-          className="flex-1 flex items-center justify-center gap-1"
+          className="flex-1 flex items-center justify-center pt-3"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[8px] font-bold tracking-wider text-[#B45309] uppercase">
-            PRAKASH IYER{' '}
-            <strong className="text-[#D97706] font-black">THE HABIT OF WINNING</strong>
+          <span className="text-[13px] font-black tracking-[0.1em] text-[#D1AB4A] uppercase">
+            CAN&apos;T HURT ME
           </span>
         </div>
-        <div className="flex flex-col items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-[#F59E0B] inline-block" />
-          <span className="w-2 h-2.5 rounded-full bg-[#171717] inline-block" />
+        <div
+          className="h-[74px] w-full bg-[#B5923D] flex items-center justify-center py-2"
+          style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
+        >
+          <span className="text-[8px] font-extrabold tracking-[0.12em] text-white uppercase">
+            DAVID GOGGINS
+          </span>
         </div>
       </div>
     ),
@@ -409,7 +393,7 @@ export function Bookshelf3D({
       <div
         ref={stageRef}
         data-shelved={shelved ? 'true' : 'false'}
-        className="relative rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/50 dark:bg-neutral-900/30 pt-8 pb-5 px-2 sm:px-4 overflow-x-auto"
+        className="relative rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 pt-8 pb-5 px-2 sm:px-4 overflow-x-auto"
       >
         <div className="min-w-[540px] flex flex-col items-center">
           {/* Books Row */}

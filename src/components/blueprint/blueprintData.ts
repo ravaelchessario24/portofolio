@@ -30,6 +30,7 @@ import {
   SiFastapi,
   SiNextdotjs,
   SiReact,
+  SiJavascript,
   SiTypescript,
   SiTailwindcss,
   SiDocker,
@@ -185,7 +186,7 @@ export const blueprintExperiences: BlueprintExperience[] = [
     location: { id: 'Tangerang, Indonesia', en: 'Tangerang, Indonesia' },
     src: 'images/donshiro-logo.webp',
     srcDark: 'images/donshiro-logo-dark.webp',
-    type: { id: 'Aktif · Sekarang', en: 'Active · Present' },
+    type: { id: 'Working', en: 'Working' },
     isCurrent: true,
     imageFit: 'contain',
     points: {
@@ -556,19 +557,19 @@ export const blueprintProjects: BlueprintProject[] = [
       },
     ],
     description: {
-      id: 'Mengolah 16.905 record lintas 5 tabel rekam medis Klinik Medinara (Jun 2021 – Jan 2025) di Microsoft Excel menjadi 6 halaman dashboard operasional interaktif berbasis PivotTable dan Slicer: memetakan realisasi pendapatan Rp 736,44 Juta, beban 25 dokter di 8 poli, retensi 2.000 pasien, hingga audit 12.753 anomali kualitas data SIMRS.',
-      en: 'Processed 16,905 clinical records across 5 relational tables for Klinik Medinara (Jun 2021 – Jan 2025) in Microsoft Excel into a 6-sheet interactive PivotTable & Slicer dashboard: mapping IDR 736.44M in realized revenue, workload across 25 doctors in 8 clinics, 2,000-patient retention, and 12,753 SIMRS data quality anomalies.',
+      id: 'Dashboard Excel interaktif 6 halaman dari 16.905 record rekam medis Klinik Medinara (5 tabel): memetakan realisasi pendapatan Rp 736,44 Jt, beban 25 dokter, retensi pasien 70,5%, serta audit 12.753 anomali data SIMRS.',
+      en: '6-sheet interactive Excel dashboard built from 16,905 Klinik Medinara records across 5 tables: mapping IDR 736.44M in realized revenue, 25-doctor workload, 70.5% patient retention, and 12,753 SIMRS data anomalies.',
     },
     longDescription: {
       id: [
-        'Saya mengintegrasikan 16.905 record dari 5 tabel operasional (25 dokter, 2.000 pasien, 5.000 janji temu, 3.880 diagnosis ICD-10, dan 6.000 resep obat) menggunakan XLOOKUP, VLOOKUP, SUMIFS, dan COUNTIFS. Sebanyak 60% tanggal mentah berformat campuran (YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY) pada 11.000 baris transaksi distandarisasi 100% ke format ISO murni lewat rumus dinamis IF, MID, DATE, dan VALUE.',
-        'Dalam 2 tahun kalender penuh (2022–2024), volume kunjungan melonjak +275,7% (679 menjadi 2.551 kunjungan/tahun) dengan realisasi pendapatan Rp 736,44 Juta (80,0% dari potensi gross Rp 920,79 Juta) yang ditopang klaim BPJS (61,1%) dan Poli Penyakit Dalam (Rp 133,65 Juta). Analisis per hari praktik mengungkap ketimpangan kapasitas: poli paruh waktu 3 hari/minggu (Mata 70,7 dan THT 65,7 janji temu/hari jadwal) menanggung beban 2x lipat dibanding Poli Gigi (35,1), sementara pembatalan dan no-show (puncak pukul 14:00 sebesar 8,8%) menggerus potensi pendapatan Rp 135,87 Juta.',
-        'Di luar metrik bisnis, saya menyusun modul audit otomatis 10 kategori (DQ-01 s/d DQ-10) yang mendeteksi 12.753 temuan anomali input hulu, termasuk 906 risiko overdosis penulisan satuan 500mg pada obat dosis kecil, 1.502 ketidakcocokan sediaan/rute obat, 1.832 booking di luar hari praktik dokter (termasuk 783 hari Minggu), serta 698 diagnosis tanpa kode ICD-10 yang berisiko menahan pencairan klaim asuransi.',
+        'Saya menyatukan 16.905 record lintas 5 tabel medis (dokter, pasien, 5.000 janji temu, diagnosis ICD-10, dan resep obat) di Excel lewat XLOOKUP, SUMIFS, dan PivotTable, sekaligus menstandarkan 100% format tanggal campuran di 11.000 baris transaksi ke format ISO murni.',
+        'Hasil analisis menunjukkan kunjungan tumbuh +275,7% (2022–2024) dengan realisasi pendapatan Rp 736,44 Juta yang ditopang BPJS (61,1%) dan retensi pasien 70,5%. Di sisi operasional, poli paruh waktu (Mata & THT) menanggung beban 2× lipat dibanding Poli Gigi, sementara batal/no-show menggerus potensi Rp 135,87 Juta.',
+        'Sebagai pelengkap, modul audit 10 aturan (DQ-01–DQ-10) mendeteksi 12.753 anomali input hulu, mulai dari 906 risiko kesalahan dosis 500mg, 1.832 jadwal di luar hari praktik, hingga 698 diagnosis tanpa kode ICD-10 yang siap dijadikan aturan validasi SIMRS.',
       ],
       en: [
-        'I integrated 16,905 records across 5 operational tables (25 doctors, 2,000 patients, 5,000 appointments, 3,880 ICD-10 diagnoses, and 6,000 prescriptions) using XLOOKUP, VLOOKUP, SUMIFS, and COUNTIFS. Across 11,000 transaction rows where 60% of dates were stored in mixed formats (YYYY-MM-DD, DD/MM/YYYY, DD-MM-YYYY), a dynamic IF, MID, DATE, and VALUE formula pipeline achieved 100% ISO date standardization.',
-        'Full-year appointment volume grew +275.7% between 2022 and 2024 (679 to 2,551 visits/year), generating IDR 736.44M in realized revenue (80.0% of IDR 920.79M gross scheduled potential), anchored by BPJS (61.1%) and Internal Medicine (IDR 133.65M). Normalizing by practice days exposed severe bottlenecks: part-time 3-day/week clinics (Ophthalmology at 70.7 and ENT at 65.7 appts/scheduled day) carried 2x the daily load of Dentistry (35.1), while cancellations and no-shows (peaking at 8.8% at 14:00) leaked IDR 135.87M.',
-        'Beyond operational KPIs, I built an automated 10-rule audit sheet (DQ-01 to DQ-10) surfacing 12,753 upstream input anomalies, including 906 overdose-risk 500mg unit entries on low-dose medications, 1,502 dosage-form/route mismatches, 1,832 off-schedule bookings (including 783 Sundays), and 698 diagnoses missing mandatory ICD-10 codes, paired with concrete validation rules for the clinic information system (SIMRS).',
+        'I unified 16,905 records across 5 medical tables (doctors, patients, 5,000 appointments, ICD-10 diagnoses, and prescriptions) in Excel using XLOOKUP, SUMIFS, and PivotTables, while standardizing 100% of mixed date formats across 11,000 transaction rows into clean ISO dates.',
+        'Visits surged +275.7% (2022–2024), reaching IDR 736.44M in realized revenue backed by BPJS (61.1%) and 70.5% patient retention. Operationally, part-time clinics (Ophthalmology & ENT) carried 2× the daily load of Dentistry, while cancellations and no-shows leaked IDR 135.87M.',
+        'To prevent recurring issues, a 10-rule automated audit sheet (DQ-01–DQ-10) uncovered 12,753 upstream anomalies, including 906 500mg dosage risks, 1,832 off-schedule bookings, and 698 diagnoses missing ICD-10 codes, translated directly into actionable SIMRS validation rules.',
       ],
     },
     tech: ['excel', 'pivottable', 'xlookup', 'datacleaning', 'sheets'],
@@ -607,19 +608,19 @@ export const blueprintProjects: BlueprintProject[] = [
     },
     gallery: [],
     description: {
-      id: 'Aplikasi web hybrid untuk data profiling, pembersihan data tabular (21 operasi + 4 tahap NLP), dan kompilasi otomatis ke skrip Python (pandas>=3.0). Berjalan 100% langsung di browser dengan IndexedDB maupun full-stack bersama FastAPI, Pandas, dan PyArrow.',
-      en: 'Hybrid web application for tabular data profiling, cleaning (21 operations + 4 NLP stages), and automatic compilation into runnable Python (pandas>=3.0) scripts. Runs 100% locally in-browser with IndexedDB or full-stack with FastAPI, Pandas, and PyArrow.',
+      id: 'Aplikasi web hybrid untuk data profiling, 21 operasi pembersihan tabular + 4 tahap NLP, dan kompilasi otomatis ke skrip Python (pandas>=3.0). Berjalan 100% di browser (IndexedDB) maupun full-stack bersama FastAPI & PyArrow.',
+      en: 'Hybrid web app for automated data profiling, 21 tabular cleaning operations + 4 NLP stages, and automatic Python (pandas>=3.0) script export. Runs 100% locally in-browser (IndexedDB) or full-stack with FastAPI & PyArrow.',
     },
     longDescription: {
       id: [
-        'Saya membangun CleanFlow, aplikasi web untuk data profiling, pembersihan data tabular, dan prapemrosesan teks NLP berbasis pipeline non-destruktif. Aplikasi ini mendukung unggahan file CSV hingga 50 MB (dengan deteksi otomatis delimiter serta encoding UTF-8 dan CP1252) maupun workbook Excel multi-sheet, serta menyediakan 21 operasi pembersihan mulai dari filter baris, penanganan nilai kosong dan outlier, fungsi harian ala Excel (TRIM, LEN, Split Column, Merge Columns), hingga 4 tahap prapemrosesan NLP yang setiap langkahnya tersusun berurutan dan otomatis dikompilasi menjadi skrip Python (pandas>=3.0) siap jalan.',
-        'Modul profiling otomatis mendeteksi 8 tipe logis kolom (INT, FLT, STR, TEXT, URL, DATE, BOOL, MIXED), menghitung rasio missing value, skewness untuk merekomendasikan imputasi median atau mean, serta menandai anomali ekstrem menggunakan IQR (1,5x) dan Z-Score. Pada pengujian dataset demo e-commerce (1.240 baris x 7 kolom), penerapan 5 temuan otomatis meningkatkan skor kualitas data dari 88/100 menjadi 98/100 dengan menghapus 19 duplikat, menyeragamkan format tanggal campuran ke ISO YYYY-MM-DD, merapikan 219 spasi berlebih dan 672 perbedaan kapitalisasi, serta mengonversi string mata uang Rp ke tipe numerik. Engine teksnya juga diuji pada dataset katalog e-commerce nyata berukuran 12.615 baris x 15 kolom untuk menangani karakter rusak (mojibake), pembersihan simbol/HTML, dan penghapusan stopword Bahasa Indonesia serta Inggris.',
-        'Dari sisi arsitektur, CleanFlow dirancang hybrid agar dapat dijalankan 100% langsung di browser pada GitHub Pages (dengan penyimpanan riwayat di IndexedDB sehingga dataset sensitif pengguna tidak pernah meninggalkan perangkat), sekaligus tetap menyediakan backend FastAPI, Pandas, dan PyArrow untuk kebutuhan lokal atau self-host dengan ekspor format Parquet. Sebelum mengunduh hasil ke CSV, Excel, Parquet, resep JSON, atau skrip Python, pengguna dapat meninjau perbandingan metrik awal dan akhir lewat panel Audit Kualitas, sementara konsistensi eksekusi pipeline dan skrip hasil generate diverifikasi melalui 8 skenario pengujian otomatis (pytest).',
+        'CleanFlow adalah aplikasi web pipeline non-destruktif untuk profiling data, pembersihan tabel, dan prapemrosesan teks NLP. Mendukung CSV hingga 50 MB dan Excel multi-sheet dengan 21 operasi (filter, outlier, fungsi ala Excel, hingga 4 tahap NLP) yang otomatis dikompilasi menjadi skrip Python (pandas>=3.0) siap pakai.',
+        'Modul profiling mendeteksi 8 tipe kolom, skewness, serta outlier IQR/Z-Score. Pada dataset e-commerce (1.240 baris), 5 perbaikan otomatis mengangkat skor kualitas dari 88/100 menjadi 98/100, sementara engine NLP-nya teruji pada 12.615 baris katalog untuk membersihkan mojibake, HTML, dan stopword ID/EN.',
+        'Dirancang hybrid agar berjalan 100% privat di browser lewat IndexedDB (GitHub Pages) tanpa mengunggah data sensitif, sekaligus menyediakan backend FastAPI + PyArrow untuk ekspor Parquet, panel Audit Kualitas sebelum-sesudah, dan 8 skenario uji otomatis pytest.',
       ],
       en: [
-        'I built CleanFlow, a web application for data profiling, tabular data cleaning, and NLP text preprocessing built around a non-destructive pipeline. It supports CSV uploads up to 50 MB (with automatic delimiter detection and UTF-8 / CP1252 encoding support) as well as multi-sheet Excel workbooks, offering 21 cleaning operations ranging from row filtering, missing-value and outlier handling, and daily Excel-style functions (TRIM, LEN, Split Column, Merge Columns) to 4 NLP preprocessing stages where every ordered step compiles automatically into a ready-to-run Python (pandas>=3.0) script.',
-        'Its automatic profiling module detects 8 logical column types (INT, FLT, STR, TEXT, URL, DATE, BOOL, MIXED), computes missing-value ratios and skewness to recommend median or mean imputation, and flags extreme anomalies with IQR (1.5x) and Z-Score checks. On the e-commerce demo dataset (1,240 rows x 7 columns), applying 5 automated findings lifted the data quality score from 88/100 to 98/100 by removing 19 duplicates, standardizing mixed date formats to ISO YYYY-MM-DD, cleaning 219 extra spaces and 672 casing inconsistencies, and parsing Rp currency strings into numeric values. The text engine was also stress-tested on a real 12,615-row x 15-column e-commerce catalog dataset to fix mojibake encoding glitches, strip symbols/HTML, and remove Indonesian and English stopwords.',
-        'Architecturally, CleanFlow uses a hybrid design that runs 100% directly in the browser on GitHub Pages (persisting history in IndexedDB so sensitive datasets never leave the user device), while also providing a FastAPI, Pandas, and PyArrow backend for local or self-hosted deployments with Apache Parquet export. Before exporting results to CSV, Excel, Parquet, JSON recipes, or Python scripts, users can compare before-and-after metrics in the Quality Audit panel, while pipeline consistency and generated scripts are verified through 8 automated pytest scenarios.',
+        'CleanFlow is a non-destructive pipeline web app for tabular data profiling, cleaning, and NLP preprocessing. It handles CSVs up to 50 MB and multi-sheet Excel workbooks across 21 operations (filtering, outliers, Excel-style transforms, plus 4 NLP stages) that automatically compile into runnable Python (pandas>=3.0) scripts.',
+        'Its profiling engine detects 8 logical column types, skewness, and IQR/Z-Score anomalies. On a 1,240-row e-commerce dataset, 5 automated fixes lifted data quality from 88/100 to 98/100, while the NLP engine was stress-tested on 12,615 real catalog rows for mojibake, HTML stripping, and ID/EN stopwords.',
+        'Built with a hybrid architecture, it runs 100% privately in-browser via IndexedDB on GitHub Pages so sensitive files never leave the device, while offering a FastAPI + PyArrow backend for Parquet export, before/after Quality Audits, and 8 automated pytest checks.',
       ],
     },
     homeTech: [
@@ -674,11 +675,8 @@ export const blueprintSkillGroups = [
     skills: [
       { name: 'Python', icon: SiPython },
       { name: 'SQL', icon: Database },
-      { name: 'Pandas', icon: SiPandas },
-      { name: 'NumPy', icon: SiNumpy },
-      { name: 'Scikit-Learn', icon: SiScikitlearn },
-      { name: 'Matplotlib', icon: BarChart3 },
-      { name: 'Seaborn', icon: LineChart },
+      { name: 'JavaScript', icon: SiJavascript },
+      { name: 'TypeScript', icon: SiTypescript },
     ],
   },
   {
@@ -882,14 +880,18 @@ export const featuredArtists = musicScenes.flatMap((s) => s.artists.slice(0, 4))
 export const nowPlaying = rawMusic.nowPlaying as {
   title: string;
   artist: string;
+  cover: string;
   appleMusicUrl: string;
   embedUrl: string;
+  previewUrl: string;
 };
 export const aboutNowPlaying = rawMusic.aboutNowPlaying as {
   title: string;
   artist: string;
+  cover: string;
   appleMusicUrl: string;
   embedUrl: string;
+  previewUrl: string;
 };
 export const albums = (
   rawMusic.albums as {

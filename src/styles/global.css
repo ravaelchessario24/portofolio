@@ -1038,8 +1038,31 @@
 }
 
 /* ==========================================================================
-   Soft Bottom Viewport Fade (Fixed Viewport Bottom Edge — Zero Backdrop Readback)
+   Soft Top & Bottom Viewport Edge Fades (Fixed Edges — Zero Backdrop Readback)
    ========================================================================== */
+.bp-top-blur {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 54px;
+  z-index: 30;
+  pointer-events: none;
+  user-select: none;
+  opacity: 1;
+  transition: opacity 260ms ease-out;
+  background: linear-gradient(
+    to bottom,
+    var(--background) 0%,
+    color-mix(in srgb, var(--background) 72%, transparent) 46%,
+    transparent 100%
+  );
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 38%, transparent 100%);
+}
+
 .bp-bottom-blur {
   position: fixed;
   left: 0;
@@ -1057,16 +1080,72 @@
     color-mix(in srgb, var(--background) 68%, transparent) 44%,
     transparent 100%
   );
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 38%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 38%, transparent 100%);
 }
 
 @media (min-width: 1024px) {
+  .bp-top-blur {
+    height: 66px;
+  }
   .bp-bottom-blur {
     height: 76px;
   }
 }
 
+.bp-top-blur[data-hidden="true"],
 .bp-bottom-blur[data-hidden="true"] {
   opacity: 0;
+}
+
+/* ==========================================================================
+   Handwritten Signature (TTD) Calligraphic Ink-Draw Animation
+   ========================================================================== */
+@keyframes ravael-sig-draw {
+  0% {
+    stroke-dashoffset: 1.02;
+    opacity: 0.25;
+  }
+  8% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes ravael-sig-dot-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ravael-sig-active .sig-stroke {
+  stroke-dasharray: 1.02;
+  stroke-dashoffset: 1.02;
+  opacity: 0;
+  animation: ravael-sig-draw var(--sig-dur, 0.5s) cubic-bezier(0.32, 0.04, 0.24, 1)
+    var(--sig-delay, 0s) forwards;
+}
+
+.ravael-sig-active .sig-dot {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ravael-sig-dot-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1)
+    var(--sig-delay, 2.6s) forwards;
 }
 
 /* ==========================================================================
@@ -1820,6 +1899,121 @@ html.tommy-cursor-stolen * {
   will-change: auto;
 }
 
+/* Dynamic Day/Night Habitat Banner + Inline Clock Tick + Handwritten Caption */
+.font-handwritten {
+  font-family: 'Caveat', 'Instrument Serif', cursive;
+}
+
+@keyframes clock-tick {
+  0% {
+    opacity: 0.45;
+    transform: translate3d(0, 2px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes habitat-sunbeam-drift {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(14px, 6px, 0) scale(1.05);
+  }
+}
+
+@keyframes habitat-lantern-breathe {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.07);
+  }
+}
+
+@keyframes habitat-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes habitat-firefly-float {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translate3d(0, 0, 0) scale(0.75);
+  }
+  35% {
+    opacity: 0.95;
+    transform: translate3d(9px, -11px, 0) scale(1.1);
+  }
+  70% {
+    opacity: 0.55;
+    transform: translate3d(-6px, -18px, 0) scale(0.92);
+  }
+}
+
+.habitat-sunbeam {
+  animation: habitat-sunbeam-drift 9s ease-in-out infinite;
+}
+
+.habitat-lantern-glow {
+  animation: habitat-lantern-breathe 4.2s ease-in-out infinite;
+}
+
+.habitat-star {
+  animation: habitat-star-twinkle 3.8s ease-in-out infinite;
+}
+
+.habitat-firefly {
+  animation: habitat-firefly-float 5.6s ease-in-out infinite;
+}
+
+/* Post-Hello Animated Entrance for "hey, that's me!" Looped Arrow & Handwritten Caption */
+.hey-arrow-path {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 120;
+  transition: stroke-dashoffset 680ms cubic-bezier(0.22, 1, 0.36, 1) 160ms;
+}
+
+.hey-arrow-head {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 280ms cubic-bezier(0.22, 1, 0.36, 1) 620ms;
+}
+
+.hey-caption-reveal {
+  opacity: 0;
+  transform: translate3d(-6px, 6px, 0) rotate(-4deg);
+  transition:
+    opacity 480ms cubic-bezier(0.22, 1, 0.36, 1) 420ms,
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1) 420ms;
+}
+
+[data-intro-phase="done"] .hey-arrow-path,
+[data-intro-phase="done"] .hey-arrow-head {
+  stroke-dashoffset: 0;
+}
+
+[data-intro-phase="done"] .hey-caption-reveal {
+  opacity: 1;
+  transform: translate3d(0, 2px, 0) rotate(-2deg);
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -1861,8 +2055,19 @@ html.tommy-cursor-stolen * {
   .mem-now .mem-dot {
     animation: none !important;
   }
+  .bp-top-blur,
   .bp-bottom-blur {
     transition: none !important;
+  }
+  .ravael-sig-active .sig-stroke {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+  .ravael-sig-active .sig-dot {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
   .tommy-ssj-ring,
   .tommy-ssj-ground,
@@ -1879,8 +2084,19 @@ html.tommy-cursor-stolen * {
   .mob-editorial-sheet,
   .intro-editorial-curtain,
   .hero-stagger,
-  .mobile-curtain-reveal {
+  .mobile-curtain-reveal,
+  .hey-arrow-path,
+  .hey-arrow-head,
+  .hey-caption-reveal {
     transition: none !important;
+  }
+  .hey-arrow-path,
+  .hey-arrow-head {
+    stroke-dashoffset: 0 !important;
+  }
+  .hey-caption-reveal {
+    opacity: 1 !important;
+    transform: translate3d(0, 2px, 0) rotate(-2deg) !important;
   }
   .mobile-curtain-reveal[data-mobile-curtain="armed"] {
     opacity: 1 !important;
@@ -1899,7 +2115,11 @@ html.tommy-cursor-stolen * {
   .footer-wave-hand,
   .cmd-editorial-modal,
   .pixel-flag-col,
-  .pixel-satellite {
+  .pixel-satellite,
+  .habitat-sunbeam,
+  .habitat-lantern-glow,
+  .habitat-star,
+  .habitat-firefly {
     animation: none !important;
   }
   .hero-role-exit,

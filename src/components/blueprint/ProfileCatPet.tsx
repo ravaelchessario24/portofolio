@@ -7,6 +7,7 @@ import { dashedX } from './BlueprintHelpers';
 interface ProfileCatPetProps {
   lang: Lang;
   introReady?: boolean;
+  variant?: 'default' | 'habitat' | 'pill-top';
 }
 
 type CatMode = 'home' | 'running' | 'sitting' | 'returning' | 'dizzy' | 'supersaiyan' | 'stealing';
@@ -1201,7 +1202,11 @@ function StealingTommySvg({
   );
 }
 
-export function ProfileCatPet({ lang, introReady = true }: ProfileCatPetProps) {
+export function ProfileCatPet({
+  lang,
+  introReady = true,
+  variant = 'default',
+}: ProfileCatPetProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const homeCatRef = useRef<HTMLButtonElement>(null);
   const roamWrapRef = useRef<HTMLDivElement>(null);
@@ -1449,7 +1454,15 @@ export function ProfileCatPet({ lang, introReady = true }: ProfileCatPetProps) {
     const mountTime = performance.now();
 
     const getHomeTrackOffsetX = () => {
-      const w = track.clientWidth || 360;
+      const w = track.clientWidth || 120;
+      if (variant === 'pill-top') {
+        // Center Tommy cleanly right above the Open to work / internship badge
+        return Math.max(0, Math.round((w - 36) / 2));
+      }
+      if (variant === 'habitat') {
+        // Position Tommy right in front of his wooden cat-house doorway on the right side
+        return Math.max(122, Math.min(w - 58, Math.round(w * 0.715)));
+      }
       if (w < 340) {
         return 16;
       }
@@ -2111,9 +2124,20 @@ export function ProfileCatPet({ lang, introReady = true }: ProfileCatPetProps) {
 
   return (
     <>
-      {/* Home Divider Rail inside Profile Header */}
-      <div ref={trackRef} className="relative w-full h-[50px] sm:h-[46px] select-none">
-        <div className="absolute left-0 right-0 bottom-0 h-[1px]" style={dashedX} />
+      {/* Home Divider Rail inside Profile Header OR Cozy Perch inside Habitat Banner / Above Open-to-Work Pill */}
+      <div
+        ref={trackRef}
+        className={`relative w-full select-none ${
+          variant === 'pill-top'
+            ? 'h-[24px] pointer-events-none'
+            : variant === 'habitat'
+              ? 'h-[40px] pointer-events-none'
+              : 'h-[50px] sm:h-[46px]'
+        }`}
+      >
+        {variant === 'default' && (
+          <div className="absolute left-0 right-0 bottom-0 h-[1px]" style={dashedX} />
+        )}
 
         {/* Home Peeking Tommy (also serves as BlueprintLoader PET anchor) */}
         <button
@@ -2121,7 +2145,10 @@ export function ProfileCatPet({ lang, introReady = true }: ProfileCatPetProps) {
           type="button"
           data-bp="cat"
           data-tommy-home-trivia={triviaStage}
-          onClick={handlePetTommy}
+          onClick={(e) => {
+            e.stopPropagation();
+            handlePetTommy();
+          }}
           onMouseEnter={() => {
             if (!showBubble && mode === 'home') {
               const lines = HOME_LINES[lang];
@@ -2138,8 +2165,10 @@ export function ProfileCatPet({ lang, introReady = true }: ProfileCatPetProps) {
                 ? 'Tommy, kucing peliharaan interaktif'
                 : 'Tommy, interactive cat pet'
           }
-          className={`group absolute bottom-[1px] left-0 p-0 border-0 bg-transparent focus:outline-none will-change-transform transition-opacity duration-150 ${
-            mode === 'home' ? 'opacity-100 cursor-pointer' : 'opacity-0 pointer-events-none'
+          className={`group absolute bottom-[0px] left-0 p-0 border-0 bg-transparent focus:outline-none will-change-transform transition-opacity duration-150 ${
+            mode === 'home'
+              ? 'opacity-100 cursor-pointer pointer-events-auto'
+              : 'opacity-0 pointer-events-none'
           }`}
           style={{ width: 36, height: 22 }}
         >
@@ -2150,11 +2179,15 @@ export function ProfileCatPet({ lang, introReady = true }: ProfileCatPetProps) {
               isTriviaInteractive && mode === 'home'
                 ? 'pointer-events-auto cursor-pointer'
                 : 'pointer-events-none'
-            } absolute -top-[27px] left-[-4px] sm:left-auto sm:right-[-6px] sm:translate-x-0 whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white dark:bg-neutral-900 border ${
+            } absolute -top-[27px] ${
+              variant === 'habitat' || variant === 'pill-top'
+                ? 'right-[-6px] left-auto'
+                : 'left-[-4px] sm:left-auto sm:right-[-6px] sm:translate-x-0'
+            } whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white/96 dark:bg-neutral-900/96 border ${
               isTriviaPrompt
                 ? 'border-neutral-900/75 dark:border-neutral-300/85 ring-2 ring-neutral-900/8 dark:ring-white/12'
                 : 'border-[#b8b2ac] dark:border-neutral-600'
-            } text-[9.5px] font-mono font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_2px_6px_rgba(0,0,0,0.08)] transition-all duration-200 z-30 ${
+            } text-[9.5px] font-mono font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_3px_10px_rgba(0,0,0,0.16)] transition-all duration-200 z-30 ${
               mode === 'home' && showBubble
                 ? 'opacity-100 translate-y-0 scale-100'
                 : 'opacity-0 translate-y-1 scale-95'
@@ -2167,7 +2200,11 @@ export function ProfileCatPet({ lang, introReady = true }: ProfileCatPetProps) {
               </span>
             )}
             <span
-              className={`absolute -bottom-[4px] left-[18px] sm:left-auto sm:right-[19px] sm:translate-x-0 w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b rotate-45 ${
+              className={`absolute -bottom-[4px] ${
+                variant === 'habitat' || variant === 'pill-top'
+                  ? 'right-[19px] left-auto'
+                  : 'left-[18px] sm:left-auto sm:right-[19px] sm:translate-x-0'
+              } w-[6px] h-[6px] bg-white dark:bg-neutral-900 border-r border-b rotate-45 ${
                 isTriviaPrompt
                   ? 'border-neutral-900/75 dark:border-neutral-300/85'
                   : 'border-[#b8b2ac] dark:border-neutral-600'
@@ -2346,3 +2383,100 @@ export function ProfileCatPet({ lang, introReady = true }: ProfileCatPetProps) {
     </>
   );
 }
+
+const ABOUT_MOODS: CatExpression[] = [
+  'happy',
+  'curious',
+  'neutral',
+  'mischievous',
+  'sleepy',
+  'excited',
+];
+
+/**
+ * Stationary, expressive Tommy peeking directly above "Ravael" on the About Me page.
+ * Never walks away — simply blinks, glances around, cycles gentle moods with pixel emotes,
+ * and beams with love hearts when petted.
+ */
+export function AboutPerchedTommy({ lang }: { lang: Lang }) {
+  const [blinking, setBlinking] = useState(false);
+  const [eyeDir, setEyeDir] = useState<-1 | 0 | 1>(0);
+  const [moodIndex, setMoodIndex] = useState(0);
+  const [petLove, setPetLove] = useState(false);
+  const [pouncing, setPouncing] = useState(false);
+  const [emoteAlt, setEmoteAlt] = useState(false);
+
+  // Subtle emote bobbing & ear twitch tick
+  useEffect(() => {
+    const id = window.setInterval(() => setEmoteAlt((v) => !v), 580);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Natural blinking
+  useEffect(() => {
+    let t1 = 0;
+    let t2 = 0;
+    const schedule = () => {
+      t1 = window.setTimeout(() => {
+        setBlinking(true);
+        t2 = window.setTimeout(() => {
+          setBlinking(false);
+          schedule();
+        }, 150);
+      }, 2600 + Math.random() * 2400);
+    };
+    schedule();
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, []);
+
+  // Gentle eye glancing & quiet mood shifts
+  useEffect(() => {
+    const glanceId = window.setInterval(() => {
+      const dirs: Array<-1 | 0 | 1> = [-1, 0, 0, 1];
+      setEyeDir(dirs[Math.floor(Math.random() * dirs.length)]);
+    }, 2400);
+    const moodId = window.setInterval(() => {
+      setMoodIndex((i) => (i + 1) % ABOUT_MOODS.length);
+    }, 4200);
+    return () => {
+      window.clearInterval(glanceId);
+      window.clearInterval(moodId);
+    };
+  }, []);
+
+  const expression: CatExpression = petLove ? 'love' : ABOUT_MOODS[moodIndex];
+
+  const handlePet = () => {
+    triggerHapticAndSound('tap');
+    setPetLove(true);
+    setPouncing(true);
+    window.setTimeout(() => setPouncing(false), 240);
+    window.setTimeout(() => setPetLove(false), 2200);
+  };
+
+  return (
+    <button
+      type="button"
+      data-about-tommy="true"
+      onClick={handlePet}
+      aria-label={lang === 'id' ? 'Belai Tommy di samping nama Ravael' : 'Pet Tommy beside Ravael'}
+      title={lang === 'id' ? 'Tommy sedang nemenin — klik untuk belai!' : 'Tommy is hanging out — tap to pet!'}
+      className="group relative inline-flex items-end align-baseline ml-2 translate-y-[2px] p-0 border-0 bg-transparent cursor-pointer focus:outline-none select-none"
+    >
+      <span className="relative inline-block">
+        <PeekingTommySvg
+          blinking={blinking}
+          eyeDir={eyeDir}
+          pouncing={pouncing}
+          expression={expression}
+          emoteAlt={emoteAlt}
+        />
+        <PixelEmoteOverlay expression={expression} emoteAlt={emoteAlt} compact />
+      </span>
+    </button>
+  );
+}
+

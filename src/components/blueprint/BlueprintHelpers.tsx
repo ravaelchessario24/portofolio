@@ -2,13 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { triggerHapticAndSound } from '../../lib/feedback';
 
 export const dashedX = {
-  backgroundImage:
-    'repeating-linear-gradient(to right, rgba(120,120,120,0.42) 0 1px, transparent 1px 6px)',
+  backgroundColor: 'rgba(120, 120, 128, 0.16)',
 } as const;
 
 export const dashedY = {
-  backgroundImage:
-    'repeating-linear-gradient(to bottom, rgba(120,120,120,0.42) 0 1px, transparent 1px 6px)',
+  backgroundColor: 'rgba(120, 120, 128, 0.16)',
 } as const;
 
 /* ==========================================================================
@@ -303,7 +301,11 @@ function TwoDots() {
   );
 }
 
-export function CurrentTime({ variant = 'default' }: { variant?: 'default' | 'pill' }) {
+export function CurrentTime({
+  variant = 'default',
+}: {
+  variant?: 'default' | 'pill' | 'inline';
+}) {
   const [time, setTime] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -313,6 +315,47 @@ export function CurrentTime({ variant = 'default' }: { variant?: 'default' | 'pi
   }, []);
 
   const isPill = variant === 'pill';
+  const isInline = variant === 'inline';
+
+  if (isInline) {
+    if (!time) {
+      return (
+        <span className="font-mono tabular-nums text-[11.5px] sm:text-[12px] text-neutral-500 dark:text-neutral-400 opacity-0">
+          00:00:00 WIB
+        </span>
+      );
+    }
+    let formatted = '';
+    try {
+      formatted = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      }).format(time);
+    } catch {
+      const h = time.getHours().toString().padStart(2, '0');
+      const m = time.getMinutes().toString().padStart(2, '0');
+      const s = time.getSeconds().toString().padStart(2, '0');
+      formatted = `${h}:${m}:${s}`;
+    }
+    const [hh, mm, ss] = formatted.split(':');
+    return (
+      <span className="inline-flex items-baseline font-mono tabular-nums text-[11.5px] sm:text-[12px] text-neutral-800 dark:text-neutral-200 select-none">
+        <span>{hh}:{mm}:</span>
+        <span
+          key={ss}
+          className="inline-block text-neutral-950 dark:text-white animate-[clock-tick_220ms_ease-out]"
+        >
+          {ss}
+        </span>
+        <span className="ml-1 text-[10.5px] sm:text-[11px] font-sans font-medium text-neutral-400 dark:text-neutral-500">
+          WIB
+        </span>
+      </span>
+    );
+  }
 
   if (!time) {
     return (

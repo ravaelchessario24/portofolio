@@ -38,14 +38,18 @@
   "nowPlaying": {
     "title": "Sekian, Terima Kasih",
     "artist": "Lealona & The Jeblogs",
+    "cover": "/music/sekian-terima-kasih.webp",
     "appleMusicUrl": "https://music.apple.com/id/album/sekian-terima-kasih-single/1825800645?i=1825800650",
-    "embedUrl": "https://embed.music.apple.com/id/album/sekian-terima-kasih-single/1825800645?i=1825800650"
+    "embedUrl": "https://embed.music.apple.com/id/album/sekian-terima-kasih-single/1825800645?i=1825800650",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/6a/da/e4/6adae434-2463-cab5-1f26-5eaea99e6025/mzaf_9449778281779744991.plus.aac.p.m4a"
   },
   "aboutNowPlaying": {
     "title": "Stuck",
     "artist": "LANY",
+    "cover": "/music/lany-soft.webp",
     "appleMusicUrl": "https://music.apple.com/id/album/soft/1828560356?i=1828560360",
-    "embedUrl": "https://embed.music.apple.com/id/album/soft/1828560356?i=1828560360"
+    "embedUrl": "https://embed.music.apple.com/id/album/soft/1828560356?i=1828560360",
+    "previewUrl": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d9/9c/91/d99c915f-59d9-6402-2029-64fe57ad5b0f/mzaf_12972358617901165397.plus.aac.p.m4a"
   },
   "albums": [
     {

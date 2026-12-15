@@ -19,6 +19,8 @@ import {
 } from 'lucide-react';
 import { FaDiscord, FaInstagram, FaLinkedin } from 'react-icons/fa6';
 import { triggerHapticAndSound } from '../../lib/feedback';
+import { AboutPerchedTommy } from './ProfileCatPet';
+import { RavaelSignature } from './RavaelSignature';
 import {
   type Lang,
   type BlueprintProject,
@@ -56,6 +58,7 @@ import {
   IconWork,
 } from './BlueprintIcons';
 import { Bookshelf3D } from './Bookshelf3D';
+import { AppleMusicCard } from './AppleMusicCard';
 
 export type BlueprintView =
   | 'home'
@@ -174,7 +177,7 @@ export function ProjectDetailView({
       {/* Interactive Media Showcase (Video Demo OR Multi-Slide Screenshot Viewer) */}
       <div className="px-4 md:px-6 py-4">
         {project.videoSrc ? (
-          <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-100/70 dark:bg-neutral-900/60 p-3 md:p-4">
+          <div className="rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900/60 p-3 md:p-4">
             <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-[#efefeb] dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
               <video
                 src={withBase(project.videoSrc)}
@@ -197,7 +200,7 @@ export function ProjectDetailView({
             )}
           </div>
         ) : currentSlide ? (
-          <div className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-100/70 dark:bg-neutral-900/60 p-3 md:p-4">
+          <div className="rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900/60 p-3 md:p-4">
             <div className="relative aspect-[16/10] w-full rounded-lg overflow-hidden bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 group">
               <img
                 src={withBase(currentSlide.src)}
@@ -293,7 +296,7 @@ export function ProjectDetailView({
               {project.metrics.map((m, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 bg-neutral-50/70 dark:bg-neutral-900/40"
+                  className="p-3 rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/40"
                 >
                   <div className="text-lg md:text-xl font-bold font-mono text-neutral-900 dark:text-neutral-100">
                     {m.value}
@@ -448,7 +451,7 @@ export function AllProjectsView({
             <div
               key={project.slug}
               onClick={() => onSelectProject(project.slug)}
-              className="group p-5 transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-900/40 border-b border-dashed border-neutral-300 dark:border-neutral-800 cursor-pointer"
+              className="group p-5 transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-900/40 border-b border-neutral-200/90 dark:border-neutral-800 cursor-pointer"
             >
               <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 mb-4">
                 {project.videoSrc ? (
@@ -552,7 +555,7 @@ export function ExperienceTimelineView({
         {blueprintExperiences.map((exp) => (
           <div
             key={exp.id}
-            className="rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-4 md:p-5 bg-neutral-50/40 dark:bg-neutral-900/30"
+            className="rounded-xl border border-neutral-200/90 dark:border-neutral-800 p-4 md:p-5 bg-neutral-50/40 dark:bg-neutral-900/30"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-center gap-3">
@@ -703,7 +706,7 @@ export function AllHighlightsView({
             onClick={() =>
               onOpenLightbox(withBase(item.image), pick(item.title, lang), item.badge)
             }
-            className="group rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 overflow-hidden bg-neutral-50/50 dark:bg-neutral-900/40 hover:border-neutral-500 transition cursor-zoom-in"
+            className="group rounded-xl border border-neutral-200/90 dark:border-neutral-800 overflow-hidden bg-neutral-50/50 dark:bg-neutral-900/40 hover:border-neutral-500 transition cursor-zoom-in"
           >
             <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100 dark:bg-neutral-950">
               <img
@@ -730,6 +733,21 @@ export function AllHighlightsView({
 /* ============================================================================
    5. ALL MOVIES & MUSIC VIEW (/anime)
    ============================================================================ */
+const ABOUT_ROLLING_ARTISTS = [
+  'Hindia',
+  'Perunggu',
+  '.Feast',
+  'Tulus',
+  'Frank Ocean',
+  'Kendrick Lamar',
+  'Travis Scott',
+  'Bruno Mars',
+  'The Weeknd',
+  'Daniel Caesar',
+  'Rex Orange County',
+  'Bad Bunny',
+] as const;
+
 export function AllAnimeMusicView({
   lang,
   withBase,
@@ -742,7 +760,80 @@ export function AllAnimeMusicView({
   onBack: () => void;
 }) {
   const [selectedAnime, setSelectedAnime] = useState<AnimeItem | null>(null);
-  const appleMusicEmbedUrl = `${aboutNowPlaying.embedUrl}&theme=${isDark ? 'dark' : 'light'}`;
+  const [isPhotoSwapped, setIsPhotoSwapped] = useState(false);
+  const [artistAnim, setArtistAnim] = useState<{
+    idx: number;
+    prevIdx: number | null;
+    tick: number;
+  }>({ idx: 0, prevIdx: null, tick: 0 });
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setArtistAnim((prev) => ({
+        idx: (prev.idx + 1) % ABOUT_ROLLING_ARTISTS.length,
+        prevIdx: prev.idx,
+        tick: prev.tick + 1,
+      }));
+    }, 2400);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const advanceRollingArtist = () => {
+    triggerHapticAndSound('tap');
+    setArtistAnim((prev) => ({
+      idx: (prev.idx + 1) % ABOUT_ROLLING_ARTISTS.length,
+      prevIdx: prev.idx,
+      tick: prev.tick + 1,
+    }));
+  };
+
+  const handleSwapAboutPhoto = () => {
+    triggerHapticAndSound('tap');
+    setIsPhotoSwapped((prev) => !prev);
+  };
+
+  const mainPhotoSrc = withBase(
+    isPhotoSwapped ? 'images/ravael-then.webp' : 'images/ravael-now.webp',
+  );
+  const insetPhotoSrc = withBase(
+    isPhotoSwapped ? 'images/ravael-now.webp' : 'images/ravael-then.webp',
+  );
+  const mainPhotoLabel = isPhotoSwapped ? 'Then' : 'Now';
+  const insetPhotoLabel = isPhotoSwapped ? 'Now' : 'Then';
+
+  const rollingArtistSlot = (
+    <button
+      type="button"
+      data-about-artist-rotator="true"
+      onClick={advanceRollingArtist}
+      aria-label={
+        lang === 'id'
+          ? 'Klik untuk ganti artis favorit berikutnya'
+          : 'Click to cycle favorite artist'
+      }
+      className="relative inline-grid align-baseline overflow-hidden h-[1.45em] leading-[1.45em] -mb-[0.26em] font-medium text-neutral-900 dark:text-neutral-100 cursor-pointer text-left focus:outline-none"
+    >
+      {/* Hidden sizer ensures smooth inline width matching active artist */}
+      <span className="invisible col-start-1 row-start-1 whitespace-nowrap">
+        {ABOUT_ROLLING_ARTISTS[artistAnim.idx]}
+      </span>
+      {artistAnim.prevIdx !== null && (
+        <span
+          key={`prev-${artistAnim.tick}`}
+          aria-hidden="true"
+          className="hero-role-exit col-start-1 row-start-1 whitespace-nowrap"
+        >
+          {ABOUT_ROLLING_ARTISTS[artistAnim.prevIdx]}
+        </span>
+      )}
+      <span
+        key={`cur-${artistAnim.tick}`}
+        className={`${artistAnim.tick > 0 ? 'hero-role-enter ' : ''}col-start-1 row-start-1 whitespace-nowrap`}
+      >
+        {ABOUT_ROLLING_ARTISTS[artistAnim.idx]}
+      </span>
+    </button>
+  );
 
   return (
     <div className="w-full pb-20">
@@ -755,18 +846,188 @@ export function AllAnimeMusicView({
           <ArrowLeft className="w-3.5 h-3.5" />
           {lang === 'id' ? 'Kembali ke Beranda' : 'Back to Home'}
         </button>
-        <h1 className="mt-3 text-xl md:text-2xl font-bold tracking-tight">
-          {lang === 'id'
-            ? 'Tentang Diriku: Film, Buku & Musik'
-            : 'About Me: Films, Books & Music'}
+        <h1 className="mt-3 text-xl md:text-2xl font-bold tracking-tight text-neutral-950 dark:text-neutral-50">
+          {lang === 'id' ? 'Tentang Diriku' : 'About Me'}
         </h1>
       </div>
 
       <div className="w-full h-[1px]" style={dashedX} />
 
+      {/* ====================================================================
+          ABOUT ME EDITORIAL SPLIT (Option B: Fun Story + Tommy Beside Name + Signature + Centered Then/Now Deck)
+          ==================================================================== */}
+      <section
+        data-about-story="true"
+        className="px-4 md:px-6 py-7 sm:py-8"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-y-6 sm:gap-y-4 sm:gap-x-6 items-start">
+          {/* Block 1: Editorial Story + Tommy Beside Name + Hairline Meta (Top-Left on Desktop, 1st on Mobile) */}
+          <div className="sm:col-span-7 sm:col-start-1 sm:row-start-1 space-y-4">
+            <div>
+              <p className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
+                {lang === 'id' ? 'DI BALIK LAYAR' : 'THE PERSON BEHIND THE SCREEN'}
+              </p>
+
+              {/* Headline with Stationary Expressive Tommy Sitting Right Beside "Ravael." */}
+              <h2 className="mt-2 text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-[1.2] text-neutral-950 dark:text-neutral-50 inline-flex items-end flex-wrap">
+                <span>
+                  {lang === 'id' ? 'Hai, aku Ravael.' : "Hi, I'm Ravael."}
+                </span>
+                <AboutPerchedTommy lang={lang} />
+              </h2>
+            </div>
+
+            <div className="space-y-3 text-[13.5px] sm:text-[14px] leading-[1.72] text-neutral-600 dark:text-neutral-400">
+              {lang === 'id' ? (
+                <>
+                  <p>
+                    Berawal dari bocah Tangerang berkaus{' '}
+                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                      Ben 10 merah
+                    </span>{' '}
+                    yang yakin betul semua hal bisa dipahami asal cukup sering diutak-atik.
+                    Sekarang masih dengan energi baju merah yang sama, cuma sedikit lebih tinggi,
+                    dan di tengah perjalanan sempat lulus{' '}
+                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                      Cum Laude
+                    </span>{' '}
+                    S1 Teknologi Informasi dari ITB Ahmad Dahlan Jakarta (IPK 3,77).
+                  </p>
+                  <p>
+                    Hari-hariku diisi dengan mengubah tumpukan data mentah jadi cerita yang jernih,
+                    menjaga sistem tetap tenang tanpa drama, dan merangkai sudut internet yang
+                    rapi seperti halaman ini. Begitu laptop ditutup, biasanya aku lagi berburu es
+                    kopi enak, nonton balapan F1 di Minggu malam, muter LANY atau{' '}
+                    {rollingArtistSlot}, atau tenggelam dalam film dan buku favorit.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p>
+                    Started out as a kid in Tangerang rocking a{' '}
+                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                      red Ben 10 tee
+                    </span>
+                    , genuinely convinced I could figure out how anything worked if I poked at it
+                    long enough. Same red-shirt energy, just a little taller now, and somewhere
+                    along the way I graduated{' '}
+                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                      Cum Laude
+                    </span>{' '}
+                    in Information Technology from ITB Ahmad Dahlan Jakarta (3.77 GPA).
+                  </p>
+                  <p>
+                    These days I love turning messy rows of data into clear stories, keeping
+                    everyday systems calm under pressure, and crafting clean little corners of the
+                    internet like this one. Once the laptop closes, you&apos;ll usually catch me
+                    hunting for good iced coffee, watching Formula 1 Sundays, replaying LANY or{' '}
+                    {rollingArtistSlot}, and getting lost in a great film or book.
+                  </p>
+                </>
+              )}
+            </div>
+
+            {/* Clean 2-Row Hairline Info (Based in & Education only) */}
+            <div className="pt-1">
+              <div
+                className="flex items-center justify-between py-2 text-xs"
+                style={{ borderTop: '1px solid rgba(120, 120, 128, 0.16)' }}
+              >
+                <span className="font-mono text-neutral-400 dark:text-neutral-500">
+                  {lang === 'id' ? 'Domisili' : 'Based in'}
+                </span>
+                <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                  Tangerang, Indonesia
+                </span>
+              </div>
+              <div
+                className="flex items-center justify-between py-2 text-xs"
+                style={{
+                  borderTop: '1px solid rgba(120, 120, 128, 0.16)',
+                  borderBottom: '1px solid rgba(120, 120, 128, 0.16)',
+                }}
+              >
+                <span className="font-mono text-neutral-400 dark:text-neutral-500">
+                  {lang === 'id' ? 'Pendidikan' : 'Education'}
+                </span>
+                <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                  {lang === 'id' ? 'S.Kom · IPK 3,77' : 'B.Sc. IT · 3.77 GPA'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Block 2: Top-Aligned Interactive Tap-to-Swap Then & Now Photo Deck (Right on Desktop, 2nd on Mobile) */}
+          <div className="sm:col-span-5 sm:col-start-8 sm:row-start-1 sm:row-span-2 self-start max-w-[300px] sm:max-w-none mx-auto sm:mx-0 w-full">
+            <div className="relative pb-6 pl-4">
+              {/* Primary Portrait Card */}
+              <button
+                type="button"
+                data-about-photo-main="true"
+                data-swapped={isPhotoSwapped ? 'true' : 'false'}
+                onClick={handleSwapAboutPhoto}
+                aria-label={
+                  lang === 'id'
+                    ? 'Tukar foto masa kecil dan sekarang'
+                    : 'Swap childhood and current photo'
+                }
+                className="group relative block w-full aspect-[4/5] rounded-2xl overflow-hidden border border-black/[0.09] dark:border-white/[0.12] bg-neutral-100 dark:bg-neutral-900 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.28)] cursor-pointer text-left transition-transform duration-300 active:scale-[0.985]"
+              >
+                <img
+                  key={mainPhotoSrc}
+                  src={mainPhotoSrc}
+                  alt={mainPhotoLabel}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-mono bg-white/88 dark:bg-neutral-950/80 text-neutral-900 dark:text-neutral-100 border border-black/[0.06] dark:border-white/[0.1] backdrop-blur-md">
+                  {mainPhotoLabel}
+                </span>
+              </button>
+
+              {/* Clickable Overlapping Corner Inset Card (Then <-> Now) */}
+              <button
+                type="button"
+                data-about-photo-inset="true"
+                onClick={handleSwapAboutPhoto}
+                aria-label={
+                  lang === 'id'
+                    ? 'Tampilkan foto lainnya di bingkai utama'
+                    : 'Bring inset photo to main frame'
+                }
+                className="group absolute left-0 bottom-0 w-[46%] aspect-[4/5] rounded-xl overflow-hidden border-[3px] border-white dark:border-[#141414] ring-1 ring-black/[0.1] dark:ring-white/[0.14] bg-neutral-100 dark:bg-neutral-900 shadow-[0_14px_28px_-12px_rgba(0,0,0,0.38)] cursor-pointer text-left transition-transform duration-300 hover:-translate-y-1 hover:scale-[1.03] active:scale-[0.97]"
+              >
+                <img
+                  key={insetPhotoSrc}
+                  src={insetPhotoSrc}
+                  alt={insetPhotoLabel}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/90 dark:bg-neutral-950/82 text-neutral-900 dark:text-neutral-100 border border-black/[0.06] dark:border-white/[0.1] backdrop-blur-md">
+                  {insetPhotoLabel}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Block 3: Animated Handwritten Signature (TTD) — Left Under Meta on Desktop, Centered After Photos on Mobile */}
+          <div className="sm:col-span-7 sm:col-start-1 sm:row-start-2 flex justify-center sm:justify-start pt-1 sm:pt-0">
+            <RavaelSignature lang={lang} />
+          </div>
+        </div>
+      </section>
+
+      <div className="w-full h-[1px]" style={dashedX} />
+
+      {/* Sub-header for Films, Books & Music */}
+      <div className="px-4 md:px-6 pt-5 pb-1">
+        <p className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
+          {lang === 'id' ? 'FILM, BUKU & MUSIK' : 'FILMS, BOOKS & MUSIC'}
+        </p>
+      </div>
+
       {/* Watchlist Stats */}
       <div className="px-4 md:px-6 py-4 grid grid-cols-2 gap-3">
-        <div className="p-3 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700">
+        <div className="p-3 rounded-lg border border-neutral-200/90 dark:border-neutral-800">
           <div className="text-xs font-mono text-neutral-500">
             {lang === 'id' ? 'Total Film & Serial Favorit' : 'Favorite Films & Series'}
           </div>
@@ -774,7 +1035,7 @@ export function AllAnimeMusicView({
             {animeStats.total} {lang === 'id' ? 'Judul' : 'Titles'}
           </div>
         </div>
-        <div className="p-3 rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700">
+        <div className="p-3 rounded-lg border border-neutral-200/90 dark:border-neutral-800">
           <div className="text-xs font-mono text-neutral-500">
             {lang === 'id' ? 'Total Durasi Tontonan' : 'Total Watch Runtime'}
           </div>
@@ -801,7 +1062,7 @@ export function AllAnimeMusicView({
                   key={movie.title}
                   type="button"
                   onClick={() => setSelectedAnime(movie)}
-                  className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 text-left cursor-pointer bg-neutral-900"
+                  className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-neutral-200/90 dark:border-neutral-800 text-left cursor-pointer bg-neutral-900"
                 >
                   <img
                     src={withBase((movie.cover || '').replace(/^\//, ''))}
@@ -837,7 +1098,7 @@ export function AllAnimeMusicView({
 
       <div className="w-full h-[1px] my-4" style={dashedX} />
 
-      {/* Music Rotation & Apple Music Embed */}
+      {/* Music Rotation & Clean Apple Music Card */}
       <div className="px-4 md:px-6 py-4 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -849,7 +1110,7 @@ export function AllAnimeMusicView({
             href={aboutNowPlaying.appleMusicUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono bg-neutral-100 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-500 transition"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-mono bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 transition"
           >
             Apple Music <ArrowUpRight className="w-3.5 h-3.5" />
           </a>
@@ -859,25 +1120,22 @@ export function AllAnimeMusicView({
           {musicScenes.map((s) => (
             <span
               key={s.scene}
-              className="px-2.5 py-1 text-[11px] font-mono rounded-full border border-dashed border-neutral-400/60 dark:border-neutral-600 text-neutral-600 dark:text-neutral-300"
+              className="px-2.5 py-1 text-[11px] font-mono rounded-full border border-neutral-200/90 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300"
             >
               {s.scene}
             </span>
           ))}
         </div>
 
-        <div className="rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800">
-          <iframe
-            src={appleMusicEmbedUrl}
-            width="100%"
-            height="175"
-            allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
-            sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
-            loading="lazy"
-            title={`${aboutNowPlaying.title} · ${aboutNowPlaying.artist}`}
-            className="block w-full border-0 bg-transparent"
-          />
-        </div>
+        <AppleMusicCard
+          trackId="about-lany-stuck"
+          title={aboutNowPlaying.title}
+          artist={aboutNowPlaying.artist}
+          coverSrc={withBase(aboutNowPlaying.cover.replace(/^\//, ''))}
+          appleMusicUrl={aboutNowPlaying.appleMusicUrl}
+          previewUrl={aboutNowPlaying.previewUrl}
+          lang={lang}
+        />
 
         {/* Albums Grid */}
         <div>
@@ -1067,7 +1325,7 @@ export function ContactPageView({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={lang === 'id' ? 'Nama Anda / Tim Rekrutmen' : 'Your Name / Hiring Team'}
-              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-200"
+              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-transparent focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-200"
             />
           </div>
 
@@ -1081,7 +1339,7 @@ export function ContactPageView({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@company.com"
-              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-200"
+              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-transparent focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-200"
             />
           </div>
 
@@ -1099,7 +1357,7 @@ export function ContactPageView({
                   ? 'Sampaikan posisi, kebutuhan tim, atau proyek yang ingin didiskusikan...'
                   : 'Share details about the role, team needs, or collaboration opportunity...'
               }
-              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-dashed border-neutral-300 dark:border-neutral-700 bg-transparent focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-200 resize-y"
+              className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-neutral-200/90 dark:border-neutral-800 bg-transparent focus:outline-none focus:border-neutral-900 dark:focus:border-neutral-200 resize-y"
             />
           </div>
 
@@ -1114,7 +1372,7 @@ export function ContactPageView({
 
         {/* Direct Contact Channels */}
         <div className="md:col-span-2 space-y-3">
-          <div className="p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700">
+          <div className="p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800">
             <div className="text-xs font-mono text-neutral-500">Email</div>
             <div className="mt-1 text-sm font-medium break-all">ravaelchessario@gmail.com</div>
             <button
@@ -1140,7 +1398,7 @@ export function ContactPageView({
             href="https://wa.me/6287744415565"
             target="_blank"
             rel="noopener noreferrer"
-            className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
+            className="block p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800 hover:border-neutral-500 transition"
           >
             <div className="text-xs font-mono text-neutral-500">WhatsApp</div>
             <div className="mt-1 text-sm font-medium flex items-center justify-between">
@@ -1153,7 +1411,7 @@ export function ContactPageView({
             href="https://www.linkedin.com/in/ravaelchessario/"
             target="_blank"
             rel="noopener noreferrer"
-            className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
+            className="block p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800 hover:border-neutral-500 transition"
           >
             <div className="text-xs font-mono text-neutral-500">LinkedIn</div>
             <div className="mt-1 text-sm font-medium flex items-center justify-between">
@@ -1163,36 +1421,10 @@ export function ContactPageView({
           </a>
 
           <a
-            href="https://www.instagram.com/ravaelchessario/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
-          >
-            <div className="text-xs font-mono text-neutral-500">Instagram</div>
-            <div className="mt-1 text-sm font-medium flex items-center justify-between">
-              <span>@ravaelchessario</span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" />
-            </div>
-          </a>
-
-          <a
-            href="https://discord.com/users/1181626131166802054"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
-          >
-            <div className="text-xs font-mono text-neutral-500">Discord</div>
-            <div className="mt-1 text-sm font-medium flex items-center justify-between">
-              <span>Discord Profile</span>
-              <ArrowUpRight className="w-4 h-4 shrink-0" />
-            </div>
-          </a>
-
-          <a
             href={withBase('files/CV_Ravael_Chessario.pdf')}
             target="_blank"
             rel="noopener noreferrer"
-            className="block p-4 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 transition"
+            className="block p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800 hover:border-neutral-500 transition"
           >
             <div className="text-xs font-mono text-neutral-500">Resume</div>
             <div className="mt-1 text-sm font-medium flex items-center justify-between">

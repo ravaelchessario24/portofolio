@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { triggerHapticAndSound } from '../../lib/feedback';
-import type { Lang } from './blueprintData';
+import { subscribeAudio, toggleTrackPreview } from '../../lib/audioPlayer';
+import { aboutNowPlaying, type Lang } from './blueprintData';
 
 export type BannerMood = 'sparkles' | 'fireflies' | 'confetti';
 
@@ -200,9 +201,16 @@ const PERSONAL_STICKERS: StickerItem[] = [
 export function LeftMarginCompanion({ lang }: { lang: Lang }) {
   const [activeSticker, setActiveSticker] = useState<string | null>(null);
   const [poppedSticker, setPoppedSticker] = useState<string | null>(null);
+  const [isVinylPlaying, setIsVinylPlaying] = useState(false);
   const hideTimerRef = useRef<number>(0);
   const pctRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    return subscribeAudio((state) => {
+      setIsVinylPlaying(state.activeId === 'vibes-lany-stuck');
+    });
+  }, []);
 
   useEffect(() => {
     let rafId = 0;
@@ -248,6 +256,15 @@ export function LeftMarginCompanion({ lang }: { lang: Lang }) {
 
   const handleStickerTap = (id: string) => {
     triggerHapticAndSound('tap');
+    if (id === 'vinyl') {
+      toggleTrackPreview('vibes-lany-stuck', aboutNowPlaying.previewUrl);
+      setPoppedSticker(id);
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = window.setTimeout(() => {
+        setPoppedSticker(null);
+      }, 420);
+      return;
+    }
     setActiveSticker(id);
     setPoppedSticker(id);
     window.clearTimeout(hideTimerRef.current);
@@ -309,36 +326,60 @@ export function LeftMarginCompanion({ lang }: { lang: Lang }) {
 
           <div className="flex flex-col items-end gap-2">
             {PERSONAL_STICKERS.map((sticker) => {
-              const isOpen = activeSticker === sticker.id;
+              const isVinyl = sticker.id === 'vinyl';
+              const isOpen = !isVinyl && activeSticker === sticker.id;
               const isPop = poppedSticker === sticker.id;
               return (
                 <div
                   key={sticker.id}
                   className="relative flex items-center justify-end"
-                  onMouseEnter={() => setActiveSticker(sticker.id)}
-                  onMouseLeave={() => setActiveSticker(null)}
+                  onMouseEnter={() => {
+                    if (!isVinyl) setActiveSticker(sticker.id);
+                  }}
+                  onMouseLeave={() => {
+                    if (!isVinyl) setActiveSticker(null);
+                  }}
                 >
-                  {/* Floating Cheerful Note Chip on Left (out-of-flow so data-bp="left-rail" hugs the rail tightly) */}
-                  <span
-                    className={`pointer-events-none absolute right-full top-1/2 -translate-y-1/2 mr-2 px-2 py-1 rounded-md text-[10px] font-mono whitespace-nowrap bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 shadow-xs transition-all duration-200 ${
-                      isOpen
-                        ? 'opacity-100 translate-x-0'
-                        : 'opacity-0 translate-x-1.5'
-                    }`}
-                  >
-                    {sticker.note[lang]}
-                  </span>
+                  {/* Floating Note Chip on Left (Suppressed for Vinyl — click vinyl directly plays LANY - Stuck) */}
+                  {!isVinyl && (
+                    <span
+                      className={`pointer-events-none absolute right-full top-1/2 -translate-y-1/2 mr-2 px-2 py-1 rounded-md text-[10px] font-mono whitespace-nowrap bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 shadow-xs transition-all duration-200 ${
+                        isOpen
+                          ? 'opacity-100 translate-x-0'
+                          : 'opacity-0 translate-x-1.5'
+                      }`}
+                    >
+                      {sticker.note[lang]}
+                    </span>
+                  )}
 
                   <button
                     type="button"
                     data-sticker={sticker.id}
+                    data-vinyl-playing={isVinyl && isVinylPlaying ? 'true' : undefined}
                     onClick={() => handleStickerTap(sticker.id)}
-                    aria-label={sticker.note[lang]}
-                    className={`cheerful-sticker w-10 h-10 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200/90 dark:border-neutral-800 shadow-[0_6px_16px_-8px_rgba(0,0,0,0.22)] flex items-center justify-center cursor-pointer transition-transform duration-300 hover:scale-110 hover:rotate-0 active:scale-95 ${
-                      sticker.tilt
+                    aria-label={
+                      isVinyl
+                        ? isVinylPlaying
+                          ? 'Pause LANY - Stuck'
+                          : 'Play LANY - Stuck'
+                        : sticker.note[lang]
+                    }
+                    className={`cheerful-sticker w-10 h-10 rounded-xl bg-white dark:bg-neutral-900 border shadow-[0_6px_16px_-8px_rgba(0,0,0,0.22)] flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 hover:rotate-0 active:scale-95 ${
+                      isVinyl && isVinylPlaying
+                        ? 'border-neutral-900 dark:border-neutral-100 ring-2 ring-neutral-900/12 dark:ring-white/18 rotate-0'
+                        : `border-neutral-200/90 dark:border-neutral-800 ${sticker.tilt}`
                     } ${isPop ? 'cheerful-sticker-pop' : ''}`}
                   >
-                    {sticker.renderSvg()}
+                    <span
+                      className={
+                        isVinyl && isVinylPlaying
+                          ? 'inline-flex animate-[spin_4s_linear_infinite]'
+                          : 'inline-flex'
+                      }
+                    >
+                      {sticker.renderSvg()}
+                    </span>
                   </button>
                 </div>
               );
@@ -406,7 +447,7 @@ export function RightWaveWidget({ lang }: { lang: Lang }) {
   }, [lang]);
 
   return (
-    <div className="mt-5 pt-4 border-t border-dashed border-neutral-300/80 dark:border-neutral-800 flex flex-col items-start gap-2">
+    <div className="mt-5 pt-4 border-t border-neutral-200/90 dark:border-neutral-800 flex flex-col items-start gap-2">
       <div className="relative">
         <button
           type="button"
