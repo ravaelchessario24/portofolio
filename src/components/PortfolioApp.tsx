@@ -5,6 +5,8 @@ import {
   ArrowUpRight,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Download,
   ExternalLink,
@@ -33,6 +35,7 @@ import { AppleMusicCard } from './blueprint/AppleMusicCard';
 import {
   IconMoon,
   IconResume,
+  IconSearch,
   IconSun,
 } from './blueprint/BlueprintIcons';
 import {
@@ -148,6 +151,10 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
   const scrollLockUntilRef = useRef<number>(0);
   const lenisRef = useRef<Lenis | null>(null);
+  const openToMeasureRef = useRef<HTMLSpanElement | null>(null);
+  const [openToWordWidth, setOpenToWordWidth] = useState<number | null>(null);
+  const projectsCarouselRef = useRef<HTMLDivElement | null>(null);
+  const [projectCarouselIdx, setProjectCarouselIdx] = useState<number>(0);
 
   // Initialize Lenis smooth scrolling with crisp, frame-rate-independent lerp for high-FPS desktop smoothness
   useEffect(() => {
@@ -230,7 +237,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
       );
 
       const nextTop = scrollY < 160;
-      const nextScrolledTop = scrollY > 24;
+      const nextScrolledTop = scrollY > 6;
       const nextBottom = docHeight - (scrollY + vh) <= 28;
       setIsAtTop((prev) => (prev === nextTop ? prev : nextTop));
       setHasScrolledTop((prev) => (prev === nextScrolledTop ? prev : nextScrolledTop));
@@ -402,6 +409,21 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         advanceHeroRole();
       }
     }, 2500);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [view, introPhase, advanceHeroRole]);
+
+  // Keep "Open to work / internship" rolling smoothly across ALL pages (Home, Projects, Experience, About Me, Highlights, Contact)
+  useEffect(() => {
+    if (introPhase !== 'done') return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
     const openToTimer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
         setOpenToAnim((prev) => ({
@@ -412,10 +434,48 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
       }
     }, 2900);
     return () => {
-      window.clearInterval(timer);
       window.clearInterval(openToTimer);
     };
-  }, [view, introPhase, advanceHeroRole]);
+  }, [introPhase]);
+
+  useEffect(() => {
+    const measure = () => {
+      const el = openToMeasureRef.current;
+      if (el) {
+        const w = Math.ceil(el.getBoundingClientRect().width);
+        if (w > 0) setOpenToWordWidth(w);
+      }
+    };
+    measure();
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      let cancelled = false;
+      document.fonts.ready.then(() => {
+        if (!cancelled) measure();
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [openToAnim.idx, lang, introPhase]);
+
+  const scrollProjectsCarousel = useCallback((direction: -1 | 1, total: number) => {
+    const track = projectsCarouselRef.current;
+    if (!track || total <= 1) return;
+    triggerHapticAndSound('tap');
+    const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-carousel-card="true"]'));
+    if (cards.length === 0) return;
+    setProjectCarouselIdx((prev) => {
+      const next = (prev + direction + cards.length) % cards.length;
+      const target = cards[next];
+      if (target) {
+        track.scrollTo({
+          left: Math.max(0, target.offsetLeft - 16),
+          behavior: 'smooth',
+        });
+      }
+      return next;
+    });
+  }, []);
 
   const setThemeExplicit = useCallback((dark: boolean) => {
     triggerHapticAndSound(dark ? 'theme-dark' : 'theme-light');
@@ -532,8 +592,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         onComplete={() => setIntroPhase('done')}
       />
 
-      {/* Left Fixed Blueprint Companion: Scroll Ruler + Personal Doodle Stickers */}
-      {view === 'home' && <LeftMarginCompanion lang={lang} />}
+      {/* Left Fixed Blueprint Companion: Scroll Ruler + Personal Doodle Stickers (stays mounted across ALL views so LANY Stuck plays seamlessly) */}
+      <LeftMarginCompanion lang={lang} withBase={withBase} />
 
       {/* Right Fixed Blueprint INDEX Navbar + Cheerful Say-Hi Counter */}
       {view === 'home' && (
@@ -583,80 +643,103 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
       {/* Center Architectural Column (Borderless Apple Margins for Left VIBES & Right INDEX/Say Hi) */}
       <div data-bp="column" className="mx-2.5 sm:mx-4 md:mx-[15%] lg:mx-[18%] xl:mx-[26%]">
-        {/* Top Minimalist Utility Bar: Lang (Left) | Location · Live WIB Clock + Day/Night Switch (Right) */}
+        {/* Top Utility Bar -> Smoothly becomes a Frosted Floating Navbar at Top When Scrolling Down */}
         <div
           data-step="1"
-          className="hero-stagger px-4 sm:px-5 pt-3.5 pb-2.5 flex items-center justify-between gap-2"
+          data-floating-topbar={hasScrolledTop ? 'true' : 'false'}
+          className="hero-stagger sticky top-2.5 sm:top-3 z-40 px-2 sm:px-3 pt-2 pb-1.5"
         >
-          {/* Left: Language Switch */}
-          <div className="inline-flex items-center">
-            <button
-              type="button"
-              onClick={toggleLang}
-              aria-label="Switch Language ID / EN"
-              className="inline-flex items-center gap-1 h-[26px] px-2 rounded-full text-[11px] font-mono text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer"
-            >
-              <span className={lang === 'id' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'}>
-                ID
-              </span>
-              <span className="opacity-30">/</span>
-              <span className={lang === 'en' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'}>
-                EN
-              </span>
-            </button>
-          </div>
+          <div
+            className={`flex items-center justify-between gap-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              hasScrolledTop
+                ? 'px-3 sm:px-4 py-1.5 rounded-full bg-white/88 dark:bg-neutral-900/88 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.12] shadow-[0_12px_30px_-12px_rgba(0,0,0,0.22)]'
+                : 'px-2 sm:px-2 py-1 rounded-full bg-transparent border border-transparent'
+            }`}
+          >
+            {/* Left: Language Switch + Desktop Search Icon (Clean, No ⌘K Badge) */}
+            <div className="inline-flex items-center gap-1">
+              <button
+                type="button"
+                onClick={toggleLang}
+                aria-label="Switch Language ID / EN"
+                className="inline-flex items-center gap-1 h-[26px] px-2 rounded-full text-[11px] font-mono text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer"
+              >
+                <span className={lang === 'id' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'}>
+                  ID
+                </span>
+                <span className="opacity-30">/</span>
+                <span className={lang === 'en' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'}>
+                  EN
+                </span>
+              </button>
 
-          {/* Right: Location · Live WIB Clock + Day/Night Capsule Switch */}
-          <div data-bp="controls" className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
-            <div
-              data-bp="clock"
-              className="inline-flex items-center gap-1.5 text-[11.5px] sm:text-[12px] text-neutral-500 dark:text-neutral-400 truncate"
-            >
-              <span data-bp="loc" className="hidden sm:inline font-medium text-neutral-600 dark:text-neutral-300">
-                Tangerang, Indonesia
-              </span>
-              <span className="sm:hidden font-medium text-neutral-600 dark:text-neutral-300">
-                Tangerang, ID
-              </span>
-              <span className="opacity-40">·</span>
-              <CurrentTime variant="inline" />
+              <button
+                type="button"
+                data-desktop-search-icon="true"
+                onClick={() => {
+                  triggerHapticAndSound('tap');
+                  setCmdOpen(true);
+                }}
+                aria-label={lang === 'id' ? 'Pencarian Cepat' : 'Quick Search'}
+                title={lang === 'id' ? 'Pencarian Cepat' : 'Quick Search'}
+                className="hidden lg:inline-flex items-center justify-center w-[26px] h-[26px] rounded-full text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer"
+              >
+                <IconSearch className="w-3.5 h-3.5" />
+              </button>
             </div>
 
-            {/* Day / Night Pill Switch (controls Light/Dark theme + Tommy's Habitat sky) */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Switch to Light Mode (Daytime)' : 'Switch to Dark Mode (Nighttime)'}
-              title={
-                isDark
-                  ? lang === 'id'
-                    ? 'Ubah ke Siang (Light Mode)'
-                    : 'Switch to Daytime (Light Mode)'
-                  : lang === 'id'
-                    ? 'Ubah ke Malam (Dark Mode)'
-                    : 'Switch to Nighttime (Dark Mode)'
-              }
-              className="relative inline-flex items-center p-[2.5px] rounded-full bg-neutral-100/95 dark:bg-neutral-800/95 border border-neutral-200/90 dark:border-neutral-700/90 shadow-2xs transition cursor-pointer shrink-0"
-            >
-              <span
-                className={`relative z-10 w-[21px] h-[21px] rounded-full inline-flex items-center justify-center transition-all duration-300 ${
-                  !isDark
-                    ? 'bg-white text-neutral-900 shadow-xs'
-                    : 'text-neutral-400 hover:text-neutral-200'
-                }`}
+            {/* Right: Location · Live WIB Clock + Day/Night Capsule Switch */}
+            <div data-bp="controls" className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
+              <div
+                data-bp="clock"
+                className="inline-flex items-center gap-1.5 text-[11.5px] sm:text-[12px] text-neutral-500 dark:text-neutral-400 truncate"
               >
-                <IconSun className="w-3 h-3" />
-              </span>
-              <span
-                className={`relative z-10 w-[21px] h-[21px] rounded-full inline-flex items-center justify-center transition-all duration-300 ${
+                <span data-bp="loc" className="hidden sm:inline font-medium text-neutral-600 dark:text-neutral-300">
+                  Tangerang, Indonesia
+                </span>
+                <span className="sm:hidden font-medium text-neutral-600 dark:text-neutral-300">
+                  Tangerang, ID
+                </span>
+                <span className="opacity-40">·</span>
+                <CurrentTime variant="inline" />
+              </div>
+
+              {/* Day / Night Pill Switch (controls Light/Dark theme + WebGL2 Sky) */}
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? 'Switch to Light Mode (Daytime)' : 'Switch to Dark Mode (Nighttime)'}
+                title={
                   isDark
-                    ? 'bg-neutral-950 text-amber-200 shadow-xs'
-                    : 'text-neutral-400 hover:text-neutral-700'
-                }`}
+                    ? lang === 'id'
+                      ? 'Ubah ke Siang (Light Mode)'
+                      : 'Switch to Daytime (Light Mode)'
+                    : lang === 'id'
+                      ? 'Ubah ke Malam (Dark Mode)'
+                      : 'Switch to Nighttime (Dark Mode)'
+                }
+                className="relative inline-flex items-center p-[2.5px] rounded-full bg-neutral-100/95 dark:bg-neutral-800/95 border border-neutral-200/90 dark:border-neutral-700/90 shadow-2xs transition cursor-pointer shrink-0"
               >
-                <IconMoon className="w-3 h-3" />
-              </span>
-            </button>
+                <span
+                  className={`relative z-10 w-[21px] h-[21px] rounded-full inline-flex items-center justify-center transition-all duration-300 ${
+                    !isDark
+                      ? 'bg-white text-neutral-900 shadow-xs'
+                      : 'text-neutral-400 hover:text-neutral-200'
+                  }`}
+                >
+                  <IconSun className="w-3 h-3" />
+                </span>
+                <span
+                  className={`relative z-10 w-[21px] h-[21px] rounded-full inline-flex items-center justify-center transition-all duration-300 ${
+                    isDark
+                      ? 'bg-neutral-950 text-amber-200 shadow-xs'
+                      : 'text-neutral-400 hover:text-neutral-700'
+                  }`}
+                >
+                  <IconMoon className="w-3 h-3" />
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -735,17 +818,28 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
               type="button"
               data-open-to-pill="true"
               onClick={() => navigateToView('contact')}
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-[10px] border border-neutral-200/90 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/90 hover:border-neutral-300 dark:hover:border-neutral-700 text-[11px] sm:text-[12.5px] font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-[10px] border border-neutral-200/90 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/90 hover:border-neutral-300 dark:hover:border-neutral-700 text-[11px] sm:text-[12.5px] font-medium text-neutral-700 dark:text-neutral-200 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span className="w-[7px] h-[7px] rounded-full bg-emerald-500 shrink-0" />
               <span className="inline-flex items-baseline gap-[3.5px]">
                 <span>{lang === 'id' ? 'Siap' : 'Open to'}</span>
-                <span className="hero-role-viewport h-[16px] sm:h-[18px] leading-[16px] sm:leading-[18px] text-left">
+                <span
+                  style={openToWordWidth ? { width: `${openToWordWidth}px` } : undefined}
+                  className="relative inline-flex items-center overflow-hidden h-[16px] sm:h-[18px] leading-[16px] sm:leading-[18px] text-left align-bottom transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                >
+                  {/* Exact active-word width measurer so pill border hugs work vs internship */}
+                  <span
+                    ref={openToMeasureRef}
+                    aria-hidden="true"
+                    className="invisible pointer-events-none whitespace-nowrap shrink-0"
+                  >
+                    {OPEN_TO_WORDS[lang][openToAnim.idx]}
+                  </span>
                   {openToAnim.prevIdx !== null && (
                     <span
                       key={`ot-exit-${openToAnim.tick - 1}`}
                       aria-hidden="true"
-                      className="hero-role-item hero-role-exit"
+                      className="hero-role-exit whitespace-nowrap"
                     >
                       {OPEN_TO_WORDS[lang][openToAnim.prevIdx]}
                     </span>
@@ -753,7 +847,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   <span
                     key={`ot-enter-${openToAnim.tick}`}
                     data-active-open-to={OPEN_TO_WORDS[lang][openToAnim.idx]}
-                    className={`hero-role-item ${openToAnim.tick > 0 ? 'hero-role-enter' : ''}`}
+                    className={`absolute left-0 top-0 whitespace-nowrap ${openToAnim.tick > 0 ? 'hero-role-enter' : ''}`}
                   >
                     {OPEN_TO_WORDS[lang][openToAnim.idx]}
                   </span>
@@ -977,7 +1071,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     aria-label="LinkedIn Ravael Chessario"
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition"
                   >
-                    <FaLinkedin className="w-3.5 h-3.5 shrink-0 text-neutral-800 dark:text-neutral-200" />
+                    <FaLinkedin className="w-3.5 h-3.5 shrink-0 text-[#0A66C2]" />
                     <span className="text-neutral-900 dark:text-neutral-100">Ravael Chessario</span>
                   </a>
 
@@ -988,7 +1082,24 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     aria-label="Instagram ravaelchessario"
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition"
                   >
-                    <FaInstagram className="w-3.5 h-3.5 shrink-0 text-neutral-800 dark:text-neutral-200" />
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 shrink-0"
+                    >
+                      <defs>
+                        <radialGradient id="ig-official-grad" cx="30%" cy="107%" r="150%">
+                          <stop offset="0%" stopColor="#fdf497" />
+                          <stop offset="5%" stopColor="#fdf497" />
+                          <stop offset="45%" stopColor="#fd5949" />
+                          <stop offset="60%" stopColor="#d6249f" />
+                          <stop offset="90%" stopColor="#285AEB" />
+                        </radialGradient>
+                      </defs>
+                      <rect x="2" y="2" width="20" height="20" rx="5.5" fill="url(#ig-official-grad)" />
+                      <circle cx="12" cy="12" r="4.1" fill="none" stroke="#ffffff" strokeWidth="1.9" />
+                      <circle cx="17.1" cy="6.9" r="1.15" fill="#ffffff" />
+                    </svg>
                     <span className="text-neutral-900 dark:text-neutral-100">ravaelchessario</span>
                   </a>
 
@@ -999,7 +1110,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     aria-label="X youknwmynameis"
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition"
                   >
-                    <FaXTwitter className="w-3.5 h-3.5 shrink-0 text-neutral-800 dark:text-neutral-200" />
+                    <FaXTwitter className="w-3.5 h-3.5 shrink-0 text-neutral-950 dark:text-white" />
                     <span className="text-neutral-900 dark:text-neutral-100">youknwmynameis</span>
                   </a>
 
@@ -1010,7 +1121,26 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     aria-label="TikTok youknwmynameis"
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition"
                   >
-                    <FaTiktok className="w-3.5 h-3.5 shrink-0 text-neutral-800 dark:text-neutral-200" />
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 shrink-0"
+                    >
+                      <path
+                        fill="#25F4EE"
+                        transform="translate(-0.85, -0.65)"
+                        d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"
+                      />
+                      <path
+                        fill="#FE2C55"
+                        transform="translate(0.85, 0.65)"
+                        d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"
+                      />
+                      <path
+                        className="fill-neutral-950 dark:fill-white"
+                        d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"
+                      />
+                    </svg>
                     <span className="text-neutral-900 dark:text-neutral-100">youknwmynameis</span>
                   </a>
 
@@ -1021,7 +1151,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     aria-label="Discord"
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition"
                   >
-                    <FaDiscord className="w-3.5 h-3.5 shrink-0 text-neutral-800 dark:text-neutral-200" />
+                    <FaDiscord className="w-3.5 h-3.5 shrink-0 text-[#5865F2]" />
                     <span className="text-neutral-900 dark:text-neutral-100">Discord</span>
                   </a>
                 </div>
@@ -1276,142 +1406,331 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
                   <div className="relative">
                     <div className="w-full h-[1px]" style={dashedX} />
-                    {totalProjects > 1 && (
-                      <div
-                        className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] pointer-events-none z-10"
-                        style={dashedY}
-                      />
-                    )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-2">
-                      {filteredProjects.map((project, index) => {
-                        const isComingSoon = Boolean(project.isComingSoon);
-                        const notLastMobile = index < totalProjects - 1;
-                        const lastRowStart =
-                          totalProjects % 2 === 0 ? totalProjects - 2 : totalProjects - 1;
-                        const notLastDesktopRow = index < lastRowStart;
-                        const displayedTech = project.homeTech ?? project.tech.slice(0, 4);
-                        const categoryLabel = pick(projectCategoryLabels[project.category], lang);
-                        return (
-                          <div
-                            key={project.slug}
-                            data-project-card={project.slug}
-                            onClick={() => {
-                              if (!isComingSoon) openProjectDetail(project.slug);
-                            }}
-                            className={`group p-4 transition-colors duration-300 hover:bg-neutral-100/40 dark:hover:bg-neutral-900/30 relative ${
-                              isComingSoon ? 'cursor-default' : 'cursor-pointer'
-                            } ${
-                              notLastMobile
-                                ? 'border-b border-neutral-200/90 dark:border-neutral-800'
-                                : ''
-                            } ${notLastDesktopRow ? '' : 'md:border-b-0'}`}
-                          >
-                            {/* Framed Preview Container */}
-                            <div
-                              data-bp="card"
-                              className="relative aspect-[15/10] w-full rounded-2xl border border-neutral-200 dark:border-neutral-800 p-1.5 bg-neutral-100/60 dark:bg-neutral-900/40"
-                            >
-                              <div className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-950 transition-colors duration-300 group-hover:bg-neutral-200/70 dark:group-hover:bg-neutral-900">
-                                {/* Category Pill (Top-Left) */}
-                                <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/92 dark:bg-neutral-950/88 text-neutral-800 dark:text-neutral-200 border border-black/10 dark:border-white/15">
-                                  {categoryLabel}
-                                </span>
+                    {projectCategory === 'all' && totalProjects > 1 ? (
+                      <div className="relative py-5">
+                        {/* Subtle Right Edge Peek Fade (Hints Horizontal Scroll like Apple/Reference) */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-0 bottom-14 right-0 w-10 sm:w-14 z-20 bg-gradient-to-l from-[var(--background)] via-[var(--background)]/70 to-transparent"
+                        />
 
-                                {/* Completion Year Pill (Top-Right) */}
-                                <span
-                                  data-project-year={project.year}
-                                  className="absolute top-2.5 right-2.5 z-10 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-neutral-900/85 dark:bg-neutral-100/90 text-white dark:text-neutral-950"
+                        {/* Horizontal Swipeable Project Cards Track */}
+                        <div
+                          ref={projectsCarouselRef}
+                          data-projects-carousel="true"
+                          onScroll={() => {
+                            const track = projectsCarouselRef.current;
+                            if (!track) return;
+                            const cards = Array.from(
+                              track.querySelectorAll<HTMLElement>('[data-carousel-card="true"]'),
+                            );
+                            if (!cards.length) return;
+                            const scrollLeft = track.scrollLeft + 24;
+                            let nearest = 0;
+                            let minDist = Infinity;
+                            cards.forEach((card, i) => {
+                              const d = Math.abs(card.offsetLeft - scrollLeft);
+                              if (d < minDist) {
+                                minDist = d;
+                                nearest = i;
+                              }
+                            });
+                            if (nearest !== projectCarouselIdx) {
+                              setProjectCarouselIdx(nearest);
+                            }
+                          }}
+                          className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar px-4 pr-10 sm:pr-14"
+                        >
+                          {filteredProjects.map((project) => {
+                            const isComingSoon = Boolean(project.isComingSoon);
+                            const displayedTech = project.homeTech ?? project.tech.slice(0, 4);
+                            const categoryLabel = pick(projectCategoryLabels[project.category], lang);
+                            return (
+                              <div
+                                key={project.slug}
+                                data-carousel-card="true"
+                                data-project-card={project.slug}
+                                onClick={() => {
+                                  if (!isComingSoon) openProjectDetail(project.slug);
+                                }}
+                                className={`group shrink-0 snap-start w-[85%] sm:w-[78%] rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/65 dark:bg-neutral-900/40 p-3 sm:p-3.5 transition-colors duration-300 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-100/50 dark:hover:bg-neutral-900/65 relative ${
+                                  isComingSoon ? 'cursor-default' : 'cursor-pointer'
+                                }`}
+                              >
+                                {/* Framed Preview Container */}
+                                <div
+                                  data-bp="card"
+                                  className="relative aspect-[16/10] w-full rounded-xl border border-neutral-200/90 dark:border-neutral-800 p-1.5 bg-white/80 dark:bg-neutral-950/60"
                                 >
-                                  {project.year}
-                                </span>
+                                  <div className="relative w-full h-full rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-950 transition-colors duration-300 group-hover:bg-neutral-200/70 dark:group-hover:bg-neutral-900">
+                                    {/* Category Pill (Top-Left) */}
+                                    <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/92 dark:bg-neutral-950/88 text-neutral-800 dark:text-neutral-200 border border-black/10 dark:border-white/15">
+                                      {categoryLabel}
+                                    </span>
 
-                                {/* Floating Bottom Preview Card (Video or Screenshot) */}
-                                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900">
-                                  {project.videoSrc ? (
-                                    <LazyLoopVideo
-                                      src={withBase(project.videoSrc)}
-                                      poster={withBase(project.src)}
-                                      ariaLabel={pick(project.title, lang)}
-                                      className="w-full h-full object-cover object-center"
-                                    />
-                                  ) : (
-                                    <img
-                                      src={withBase(project.src)}
-                                      alt={pick(project.title, lang)}
-                                      loading="lazy"
-                                      decoding="async"
-                                      className="w-full h-full object-cover object-top"
-                                    />
-                                  )}
+                                    {/* Completion Year Pill (Top-Right) */}
+                                    <span
+                                      data-project-year={project.year}
+                                      className="absolute top-2.5 right-2.5 z-10 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-neutral-900/85 dark:bg-neutral-100/90 text-white dark:text-neutral-950"
+                                    >
+                                      {project.year}
+                                    </span>
+
+                                    {/* Floating Bottom Preview Card (Video or Screenshot) */}
+                                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900">
+                                      {project.videoSrc ? (
+                                        <LazyLoopVideo
+                                          src={withBase(project.videoSrc)}
+                                          poster={withBase(project.src)}
+                                          ariaLabel={pick(project.title, lang)}
+                                          className="w-full h-full object-cover object-center"
+                                        />
+                                      ) : (
+                                        <img
+                                          src={withBase(project.src)}
+                                          alt={pick(project.title, lang)}
+                                          loading="lazy"
+                                          decoding="async"
+                                          className="w-full h-full object-cover object-top"
+                                        />
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Title + Action Icons */}
+                                <div className="mt-3 px-1 flex items-start justify-between gap-2">
+                                  <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 leading-snug group-hover:underline">
+                                    {pick(project.title, lang)}
+                                  </h3>
+
+                                  <div
+                                    className="flex items-center gap-2 text-neutral-500 shrink-0"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    {project.live ? (
+                                      <a
+                                        href={project.live}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={
+                                          project.liveLabel
+                                            ? pick(project.liveLabel, lang)
+                                            : lang === 'id'
+                                              ? 'Buka Live Demo'
+                                              : 'Open Live Demo'
+                                        }
+                                        className="hover:text-neutral-900 dark:hover:text-white transition"
+                                      >
+                                        <ExternalLink className="w-3.5 h-3.5" />
+                                      </a>
+                                    ) : project.downloads?.[0] ? (
+                                      <a
+                                        href={withBase(project.downloads[0].file)}
+                                        download
+                                        title={pick(project.downloads[0].label, lang)}
+                                        className="hover:text-neutral-900 dark:hover:text-white transition"
+                                      >
+                                        <Download className="w-3.5 h-3.5" />
+                                      </a>
+                                    ) : null}
+                                    <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                  </div>
+                                </div>
+
+                                {/* Short Description */}
+                                <p className="mt-1 px-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
+                                  {pick(project.description, lang)}
+                                </p>
+
+                                {/* Tech Stack Pills */}
+                                <div className="mt-2.5 px-1 flex flex-wrap gap-1">
+                                  {displayedTech.map((t) => {
+                                    const Icon = iconMap[t];
+                                    return (
+                                      <span
+                                        key={t}
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded bg-white/90 dark:bg-neutral-800/90 text-neutral-600 dark:text-neutral-300 border border-neutral-200/80 dark:border-neutral-700"
+                                      >
+                                        {Icon && <Icon className="w-3 h-3" />}
+                                        {techNames[t] || t}
+                                      </span>
+                                    );
+                                  })}
                                 </div>
                               </div>
-                            </div>
+                            );
+                          })}
+                        </div>
 
-                            {/* Title + Action Icons */}
-                            <div className="mt-3 px-1 flex items-start justify-between gap-2">
-                              <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 leading-snug group-hover:underline">
-                                {pick(project.title, lang)}
-                              </h3>
-
-                              <div
-                                className="flex items-center gap-2 text-neutral-500 shrink-0"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                {project.live ? (
-                                  <a
-                                    href={project.live}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    title={
-                                      project.liveLabel
-                                        ? pick(project.liveLabel, lang)
-                                        : lang === 'id'
-                                          ? 'Buka Live Demo'
-                                          : 'Open Live Demo'
-                                    }
-                                    className="hover:text-neutral-900 dark:hover:text-white transition"
-                                  >
-                                    <ExternalLink className="w-3.5 h-3.5" />
-                                  </a>
-                                ) : project.downloads?.[0] ? (
-                                  <a
-                                    href={withBase(project.downloads[0].file)}
-                                    download
-                                    title={pick(project.downloads[0].label, lang)}
-                                    className="hover:text-neutral-900 dark:hover:text-white transition"
-                                  >
-                                    <Download className="w-3.5 h-3.5" />
-                                  </a>
-                                ) : null}
-                                <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                              </div>
-                            </div>
-
-                            {/* Short Description */}
-                            <p className="mt-1 px-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
-                              {pick(project.description, lang)}
-                            </p>
-
-                            {/* Tech Stack Pills */}
-                            <div className="mt-2.5 px-1 flex flex-wrap gap-1">
-                              {displayedTech.map((t) => {
-                                const Icon = iconMap[t];
-                                return (
-                                  <span
-                                    key={t}
-                                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800/90 text-neutral-600 dark:text-neutral-300 border border-neutral-300/60 dark:border-neutral-700"
-                                  >
-                                    {Icon && <Icon className="w-3 h-3" />}
-                                    {techNames[t] || t}
-                                  </span>
-                                );
-                              })}
-                            </div>
+                        {/* Centered Floating Pill Controls (< >) Matching Reference Style */}
+                        <div className="mt-4 flex items-center justify-center">
+                          <div
+                            data-carousel-controls="true"
+                            className="inline-flex items-center gap-1 px-1.5 py-1 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/[0.12] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.2)]"
+                          >
+                            <button
+                              type="button"
+                              data-carousel-prev="true"
+                              onClick={() => scrollProjectsCarousel(-1, totalProjects)}
+                              aria-label={lang === 'id' ? 'Proyek sebelumnya' : 'Previous project'}
+                              className="w-8 h-7 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition active:scale-[0.94] cursor-pointer"
+                            >
+                              <ChevronLeft className="w-4 h-4 stroke-[1.9]" />
+                            </button>
+                            <button
+                              type="button"
+                              data-carousel-next="true"
+                              onClick={() => scrollProjectsCarousel(1, totalProjects)}
+                              aria-label={lang === 'id' ? 'Proyek berikutnya' : 'Next project'}
+                              className="w-8 h-7 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition active:scale-[0.94] cursor-pointer"
+                            >
+                              <ChevronRight className="w-4 h-4 stroke-[1.9]" />
+                            </button>
                           </div>
-                        );
-                      })}
-                    </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        {totalProjects > 1 && (
+                          <div
+                            className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] pointer-events-none z-10"
+                            style={dashedY}
+                          />
+                        )}
+
+                        <div className="grid grid-cols-1 md:grid-cols-2">
+                          {filteredProjects.map((project, index) => {
+                            const isComingSoon = Boolean(project.isComingSoon);
+                            const notLastMobile = index < totalProjects - 1;
+                            const lastRowStart =
+                              totalProjects % 2 === 0 ? totalProjects - 2 : totalProjects - 1;
+                            const notLastDesktopRow = index < lastRowStart;
+                            const displayedTech = project.homeTech ?? project.tech.slice(0, 4);
+                            const categoryLabel = pick(projectCategoryLabels[project.category], lang);
+                            return (
+                              <div
+                                key={project.slug}
+                                data-project-card={project.slug}
+                                onClick={() => {
+                                  if (!isComingSoon) openProjectDetail(project.slug);
+                                }}
+                                className={`group p-4 transition-colors duration-300 hover:bg-neutral-100/40 dark:hover:bg-neutral-900/30 relative ${
+                                  isComingSoon ? 'cursor-default' : 'cursor-pointer'
+                                } ${
+                                  notLastMobile
+                                    ? 'border-b border-neutral-200/90 dark:border-neutral-800'
+                                    : ''
+                                } ${notLastDesktopRow ? '' : 'md:border-b-0'}`}
+                              >
+                                {/* Framed Preview Container */}
+                                <div
+                                  data-bp="card"
+                                  className="relative aspect-[15/10] w-full rounded-2xl border border-neutral-200 dark:border-neutral-800 p-1.5 bg-neutral-100/60 dark:bg-neutral-900/40"
+                                >
+                                  <div className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-950 transition-colors duration-300 group-hover:bg-neutral-200/70 dark:group-hover:bg-neutral-900">
+                                    {/* Category Pill (Top-Left) */}
+                                    <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/92 dark:bg-neutral-950/88 text-neutral-800 dark:text-neutral-200 border border-black/10 dark:border-white/15">
+                                      {categoryLabel}
+                                    </span>
+
+                                    {/* Completion Year Pill (Top-Right) */}
+                                    <span
+                                      data-project-year={project.year}
+                                      className="absolute top-2.5 right-2.5 z-10 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-neutral-900/85 dark:bg-neutral-100/90 text-white dark:text-neutral-950"
+                                    >
+                                      {project.year}
+                                    </span>
+
+                                    {/* Floating Bottom Preview Card (Video or Screenshot) */}
+                                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900">
+                                      {project.videoSrc ? (
+                                        <LazyLoopVideo
+                                          src={withBase(project.videoSrc)}
+                                          poster={withBase(project.src)}
+                                          ariaLabel={pick(project.title, lang)}
+                                          className="w-full h-full object-cover object-center"
+                                        />
+                                      ) : (
+                                        <img
+                                          src={withBase(project.src)}
+                                          alt={pick(project.title, lang)}
+                                          loading="lazy"
+                                          decoding="async"
+                                          className="w-full h-full object-cover object-top"
+                                        />
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* Title + Action Icons */}
+                                <div className="mt-3 px-1 flex items-start justify-between gap-2">
+                                  <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 leading-snug group-hover:underline">
+                                    {pick(project.title, lang)}
+                                  </h3>
+
+                                  <div
+                                    className="flex items-center gap-2 text-neutral-500 shrink-0"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    {project.live ? (
+                                      <a
+                                        href={project.live}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={
+                                          project.liveLabel
+                                            ? pick(project.liveLabel, lang)
+                                            : lang === 'id'
+                                              ? 'Buka Live Demo'
+                                              : 'Open Live Demo'
+                                        }
+                                        className="hover:text-neutral-900 dark:hover:text-white transition"
+                                      >
+                                        <ExternalLink className="w-3.5 h-3.5" />
+                                      </a>
+                                    ) : project.downloads?.[0] ? (
+                                      <a
+                                        href={withBase(project.downloads[0].file)}
+                                        download
+                                        title={pick(project.downloads[0].label, lang)}
+                                        className="hover:text-neutral-900 dark:hover:text-white transition"
+                                      >
+                                        <Download className="w-3.5 h-3.5" />
+                                      </a>
+                                    ) : null}
+                                    <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                  </div>
+                                </div>
+
+                                {/* Short Description */}
+                                <p className="mt-1 px-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
+                                  {pick(project.description, lang)}
+                                </p>
+
+                                {/* Tech Stack Pills */}
+                                <div className="mt-2.5 px-1 flex flex-wrap gap-1">
+                                  {displayedTech.map((t) => {
+                                    const Icon = iconMap[t];
+                                    return (
+                                      <span
+                                        key={t}
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800/90 text-neutral-600 dark:text-neutral-300 border border-neutral-300/60 dark:border-neutral-700"
+                                      >
+                                        {Icon && <Icon className="w-3 h-3" />}
+                                        {techNames[t] || t}
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
 
                     <div className="w-full h-[1px]" style={dashedX} />
                   </div>
@@ -1761,9 +2080,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
                 <div className="mt-6 flex justify-center">
                   <SoftPillButton onClick={() => navigateToView('anime')}>
-                    {lang === 'id'
-                      ? 'Lihat Detail Film, Buku & Album'
-                      : 'Explore Films, Books & Albums'}
+                    {lang === 'id' ? 'Lebih tentangku' : 'More about me'}
                   </SoftPillButton>
                 </div>
               </div>

@@ -801,6 +801,29 @@ export function AllAnimeMusicView({
   const mainPhotoLabel = isPhotoSwapped ? 'Then' : 'Now';
   const insetPhotoLabel = isPhotoSwapped ? 'Now' : 'Then';
 
+  const artistMeasureRef = useRef<HTMLSpanElement>(null);
+  const [artistWidth, setArtistWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    const measure = () => {
+      const el = artistMeasureRef.current;
+      if (el) {
+        const w = Math.ceil(el.getBoundingClientRect().width);
+        if (w > 0) setArtistWidth(w);
+      }
+    };
+    measure();
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      let cancelled = false;
+      document.fonts.ready.then(() => {
+        if (!cancelled) measure();
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [artistAnim.idx]);
+
   const rollingArtistSlot = (
     <button
       type="button"
@@ -811,24 +834,29 @@ export function AllAnimeMusicView({
           ? 'Klik untuk ganti artis favorit berikutnya'
           : 'Click to cycle favorite artist'
       }
-      className="relative inline-grid align-baseline overflow-hidden h-[1.45em] leading-[1.45em] -mb-[0.26em] font-medium text-neutral-900 dark:text-neutral-100 cursor-pointer text-left focus:outline-none"
+      style={artistWidth ? { width: `${artistWidth}px` } : undefined}
+      className="relative inline-flex items-baseline overflow-hidden h-[1.45em] leading-[1.45em] -mb-[0.26em] font-medium text-neutral-900 dark:text-neutral-100 cursor-pointer text-left align-baseline transition-[width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none"
     >
-      {/* Hidden sizer ensures smooth inline width matching active artist */}
-      <span className="invisible col-start-1 row-start-1 whitespace-nowrap">
+      {/* Hidden exact-width measurer for current artist only */}
+      <span
+        ref={artistMeasureRef}
+        aria-hidden="true"
+        className="invisible pointer-events-none whitespace-nowrap shrink-0"
+      >
         {ABOUT_ROLLING_ARTISTS[artistAnim.idx]}
       </span>
       {artistAnim.prevIdx !== null && (
         <span
           key={`prev-${artistAnim.tick}`}
           aria-hidden="true"
-          className="hero-role-exit col-start-1 row-start-1 whitespace-nowrap"
+          className="hero-role-exit whitespace-nowrap"
         >
           {ABOUT_ROLLING_ARTISTS[artistAnim.prevIdx]}
         </span>
       )}
       <span
         key={`cur-${artistAnim.tick}`}
-        className={`${artistAnim.tick > 0 ? 'hero-role-enter ' : ''}col-start-1 row-start-1 whitespace-nowrap`}
+        className={`${artistAnim.tick > 0 ? 'hero-role-enter ' : ''}absolute left-0 top-0 whitespace-nowrap`}
       >
         {ABOUT_ROLLING_ARTISTS[artistAnim.idx]}
       </span>

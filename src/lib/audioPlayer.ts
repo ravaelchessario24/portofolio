@@ -55,7 +55,11 @@ export function subscribeAudio(listener: Listener): () => void {
   };
 }
 
-export function toggleTrackPreview(id: string, previewUrl: string) {
+export function toggleTrackPreview(
+  id: string,
+  previewUrl: string,
+  options?: { loop?: boolean },
+) {
   const el = ensureAudio();
   if (!el) return;
 
@@ -68,11 +72,14 @@ export function toggleTrackPreview(id: string, previewUrl: string) {
   }
 
   try {
+    const resolvedUrl =
+      typeof window !== 'undefined' ? new URL(previewUrl, window.location.href).href : previewUrl;
     el.pause();
-    if (el.src !== previewUrl) {
-      el.src = previewUrl;
+    el.loop = Boolean(options?.loop);
+    if (el.src !== resolvedUrl) {
+      el.src = resolvedUrl;
       currentProgress = 0;
-    } else {
+    } else if (!options?.loop) {
       el.currentTime = 0;
       currentProgress = 0;
     }

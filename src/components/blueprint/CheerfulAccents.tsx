@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { triggerHapticAndSound } from '../../lib/feedback';
 import { subscribeAudio, toggleTrackPreview } from '../../lib/audioPlayer';
-import { aboutNowPlaying, type Lang } from './blueprintData';
+import { type Lang } from './blueprintData';
 
 export type BannerMood = 'sparkles' | 'fireflies' | 'confetti';
 
@@ -198,7 +198,13 @@ const PERSONAL_STICKERS: StickerItem[] = [
   },
 ];
 
-export function LeftMarginCompanion({ lang }: { lang: Lang }) {
+export function LeftMarginCompanion({
+  lang,
+  withBase,
+}: {
+  lang: Lang;
+  withBase: (p: string) => string;
+}) {
   const [activeSticker, setActiveSticker] = useState<string | null>(null);
   const [poppedSticker, setPoppedSticker] = useState<string | null>(null);
   const [isVinylPlaying, setIsVinylPlaying] = useState(false);
@@ -257,7 +263,8 @@ export function LeftMarginCompanion({ lang }: { lang: Lang }) {
   const handleStickerTap = (id: string) => {
     triggerHapticAndSound('tap');
     if (id === 'vinyl') {
-      toggleTrackPreview('vibes-lany-stuck', aboutNowPlaying.previewUrl);
+      const fullStuckUrl = withBase(encodeURI('memories/audio/LANY - Stuck (Official Lyric Video).mp3'));
+      toggleTrackPreview('vibes-lany-stuck', fullStuckUrl, { loop: true });
       setPoppedSticker(id);
       window.clearTimeout(hideTimerRef.current);
       hideTimerRef.current = window.setTimeout(() => {
