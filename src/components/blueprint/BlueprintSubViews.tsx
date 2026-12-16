@@ -18,9 +18,11 @@ import {
   Mail,
 } from 'lucide-react';
 import { FaDiscord, FaInstagram, FaLinkedin } from 'react-icons/fa6';
+import type Lenis from 'lenis';
 import { triggerHapticAndSound } from '../../lib/feedback';
 import { AboutPerchedTommy } from './ProfileCatPet';
 import { RavaelSignature } from './RavaelSignature';
+import { MemoriesFolder } from './MemoriesFolder';
 import {
   type Lang,
   type BlueprintProject,
@@ -752,11 +754,13 @@ export function AllAnimeMusicView({
   lang,
   withBase,
   isDark = false,
+  lenisRef,
   onBack,
 }: {
   lang: Lang;
   withBase: (p: string) => string;
   isDark?: boolean;
+  lenisRef: React.RefObject<Lenis | null>;
   onBack: () => void;
 }) {
   const [selectedAnime, setSelectedAnime] = useState<AnimeItem | null>(null);
@@ -811,13 +815,13 @@ export function AllAnimeMusicView({
       onClick={() => toggleInlinePhoto('then')}
       aria-label={lang === 'id' ? 'Perbesar foto masa kecil (Then)' : 'Zoom in childhood photo (Then)'}
       title="Then"
-      className="inline-photo-then relative inline-flex align-middle mx-1.5 -my-2 w-[34px] h-[38px] sm:w-[38px] sm:h-[42px] rounded-[9px] p-[2px] bg-white dark:bg-neutral-800 ring-1 ring-black/[0.12] dark:ring-white/[0.16] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.34)] cursor-pointer transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+      className="inline-photo-then relative inline-flex align-middle mx-1.5 -my-2 w-[36px] h-[40px] sm:w-[44px] sm:h-[48px] rounded-[10px] p-[2px] bg-white dark:bg-neutral-800 ring-1 ring-black/[0.12] dark:ring-white/[0.16] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.34)] cursor-pointer transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
     >
       <img
         src={thenPhotoSrc}
         alt="Then"
         draggable={false}
-        className="w-full h-full object-cover rounded-[7px]"
+        className="w-full h-full object-cover rounded-[8px]"
       />
     </button>
   );
@@ -829,13 +833,13 @@ export function AllAnimeMusicView({
       onClick={() => toggleInlinePhoto('now')}
       aria-label={lang === 'id' ? 'Perbesar foto sekarang (Now)' : 'Zoom in current photo (Now)'}
       title="Now"
-      className="inline-photo-now relative inline-flex align-middle mx-1.5 -my-2 w-[34px] h-[38px] sm:w-[38px] sm:h-[42px] rounded-[9px] p-[2px] bg-white dark:bg-neutral-800 ring-1 ring-black/[0.12] dark:ring-white/[0.16] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.34)] cursor-pointer transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+      className="inline-photo-now relative inline-flex align-middle mx-1.5 -my-2 w-[36px] h-[40px] sm:w-[44px] sm:h-[48px] rounded-[10px] p-[2px] bg-white dark:bg-neutral-800 ring-1 ring-black/[0.12] dark:ring-white/[0.16] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.34)] cursor-pointer transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
     >
       <img
         src={nowPhotoSrc}
         alt="Now"
         draggable={false}
-        className="w-full h-full object-cover rounded-[7px]"
+        className="w-full h-full object-cover rounded-[8px]"
       />
     </button>
   );
@@ -921,20 +925,20 @@ export function AllAnimeMusicView({
       <div className="w-full h-[1px]" style={dashedX} />
 
       {/* ====================================================================
-          ABOUT ME EDITORIAL STORY (Inline Interactive Then & Now Micro-Frames + Tommy + Signature)
+          ABOUT ME EDITORIAL STORY (Full-Width Type + Inline Micro-Frames + Signature & Memories Folder Row)
           ==================================================================== */}
       <section
         data-about-story="true"
-        className="px-4 md:px-6 py-7 sm:py-8"
+        className="px-4 md:px-6 py-7 sm:py-9"
       >
-        <div className="max-w-[58ch] space-y-5">
+        <div className="w-full space-y-6">
           <div>
-            <p className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
+            <p className="text-[11px] sm:text-[11.5px] font-mono uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
               {lang === 'id' ? 'DI BALIK LAYAR' : 'THE PERSON BEHIND THE SCREEN'}
             </p>
 
             {/* Headline with Stationary Expressive Tommy Sitting Right Beside "Ravael." */}
-            <h2 className="mt-2 text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-[1.2] text-neutral-950 dark:text-neutral-50 inline-flex items-end flex-wrap">
+            <h2 className="mt-2 text-[26px] sm:text-[30px] lg:text-[32px] font-semibold tracking-[-0.028em] leading-[1.18] text-neutral-950 dark:text-neutral-50 inline-flex items-end flex-wrap">
               <span>
                 {lang === 'id' ? 'Hai, aku Ravael.' : "Hi, I'm Ravael."}
               </span>
@@ -942,7 +946,7 @@ export function AllAnimeMusicView({
             </h2>
           </div>
 
-          <div className="space-y-4 text-[14px] sm:text-[14.5px] leading-[1.95] text-neutral-600 dark:text-neutral-400">
+          <div className="space-y-4 text-[15px] sm:text-[16px] lg:text-[17px] leading-[1.9] text-neutral-600 dark:text-neutral-400">
             {lang === 'id' ? (
               <>
                 <p>
@@ -995,10 +999,10 @@ export function AllAnimeMusicView({
             )}
           </div>
 
-          {/* Clean 2-Row Hairline Info (Based in & Education only) */}
+          {/* Clean 2-Row Full-Width Hairline Info (Based in & Education) */}
           <div className="pt-1">
             <div
-              className="flex items-center justify-between py-2 text-xs"
+              className="flex items-center justify-between py-2.5 text-[13px] sm:text-[13.5px]"
               style={{ borderTop: '1px solid rgba(120, 120, 128, 0.16)' }}
             >
               <span className="font-mono text-neutral-400 dark:text-neutral-500">
@@ -1009,7 +1013,7 @@ export function AllAnimeMusicView({
               </span>
             </div>
             <div
-              className="flex items-center justify-between py-2 text-xs"
+              className="flex items-center justify-between py-2.5 text-[13px] sm:text-[13.5px]"
               style={{
                 borderTop: '1px solid rgba(120, 120, 128, 0.16)',
                 borderBottom: '1px solid rgba(120, 120, 128, 0.16)',
@@ -1024,9 +1028,22 @@ export function AllAnimeMusicView({
             </div>
           </div>
 
-          {/* Animated Handwritten Signature (TTD) */}
-          <div className="flex justify-center sm:justify-start pt-1">
-            <RavaelSignature lang={lang} />
+          {/* Animated Signature (Left) + Interactive Blue Memories Folder (Right) on BOTH Desktop & Mobile */}
+          <div
+            data-about-sig-memories-row="true"
+            className="flex items-center justify-between gap-4 pt-2"
+          >
+            <RavaelSignature
+              lang={lang}
+              className="[&_svg]:w-[144px] sm:[&_svg]:w-[186px]"
+            />
+            <MemoriesFolder
+              lang={lang}
+              isDark={isDark}
+              withBase={withBase}
+              lenisRef={lenisRef}
+              inline
+            />
           </div>
         </div>
       </section>

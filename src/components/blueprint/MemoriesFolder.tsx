@@ -16,6 +16,7 @@ interface MemoriesFolderProps {
   isDark: boolean;
   withBase: (p: string) => string;
   lenisRef: React.RefObject<Lenis | null>;
+  inline?: boolean;
 }
 
 export function MemoriesFolder({
@@ -23,6 +24,7 @@ export function MemoriesFolder({
   isDark,
   withBase,
   lenisRef,
+  inline = false,
 }: MemoriesFolderProps) {
   const [isHot, setIsHot] = useState(false);
   const [showTip, setShowTip] = useState(false);
@@ -162,7 +164,14 @@ export function MemoriesFolder({
 
   return (
     <>
-      <div className="mem-folder-anchor">
+      <div
+        data-memories-inline={inline ? 'true' : undefined}
+        className={
+          inline
+            ? 'relative inline-flex items-center justify-center w-[124px] h-[100px] sm:w-[150px] sm:h-[120px] shrink-0'
+            : 'mem-folder-anchor'
+        }
+      >
         <button
           ref={folderBtnRef}
           type="button"
@@ -170,7 +179,9 @@ export function MemoriesFolder({
           aria-haspopup="dialog"
           aria-expanded={boardOpen}
           aria-label={pick(memoriesI18n.folderAria, lang)}
-          className={`mem-folder ${isHot ? 'hot' : ''}`}
+          className={`mem-folder ${isHot ? 'hot' : ''} ${
+            inline ? 'scale-[0.82] sm:scale-100 origin-center' : ''
+          }`}
           onPointerEnter={handlePointerEnter}
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}

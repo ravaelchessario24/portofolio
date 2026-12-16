@@ -942,6 +942,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             lang={lang}
             withBase={withBase}
             isDark={isDark}
+            lenisRef={lenisRef}
             onBack={() => navigateToView('home')}
           />
         )}
