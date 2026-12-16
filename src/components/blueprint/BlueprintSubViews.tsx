@@ -760,7 +760,7 @@ export function AllAnimeMusicView({
   onBack: () => void;
 }) {
   const [selectedAnime, setSelectedAnime] = useState<AnimeItem | null>(null);
-  const [isPhotoSwapped, setIsPhotoSwapped] = useState(false);
+  const [zoomedInlinePhoto, setZoomedInlinePhoto] = useState<'then' | 'now' | null>(null);
   const [artistAnim, setArtistAnim] = useState<{
     idx: number;
     prevIdx: number | null;
@@ -778,6 +778,15 @@ export function AllAnimeMusicView({
     return () => window.clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    if (!zoomedInlinePhoto) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomedInlinePhoto(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [zoomedInlinePhoto]);
+
   const advanceRollingArtist = () => {
     triggerHapticAndSound('tap');
     setArtistAnim((prev) => ({
@@ -787,19 +796,49 @@ export function AllAnimeMusicView({
     }));
   };
 
-  const handleSwapAboutPhoto = () => {
+  const toggleInlinePhoto = (which: 'then' | 'now') => {
     triggerHapticAndSound('tap');
-    setIsPhotoSwapped((prev) => !prev);
+    setZoomedInlinePhoto((prev) => (prev === which ? null : which));
   };
 
-  const mainPhotoSrc = withBase(
-    isPhotoSwapped ? 'images/ravael-then.webp' : 'images/ravael-now.webp',
+  const thenPhotoSrc = withBase('images/ravael-then.webp');
+  const nowPhotoSrc = withBase('images/ravael-now.webp');
+
+  const inlineThenPhoto = (
+    <button
+      type="button"
+      data-inline-photo="then"
+      onClick={() => toggleInlinePhoto('then')}
+      aria-label={lang === 'id' ? 'Perbesar foto masa kecil (Then)' : 'Zoom in childhood photo (Then)'}
+      title="Then"
+      className="inline-photo-then relative inline-flex align-middle mx-1.5 -my-2 w-[34px] h-[38px] sm:w-[38px] sm:h-[42px] rounded-[9px] p-[2px] bg-white dark:bg-neutral-800 ring-1 ring-black/[0.12] dark:ring-white/[0.16] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.34)] cursor-pointer transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+    >
+      <img
+        src={thenPhotoSrc}
+        alt="Then"
+        draggable={false}
+        className="w-full h-full object-cover rounded-[7px]"
+      />
+    </button>
   );
-  const insetPhotoSrc = withBase(
-    isPhotoSwapped ? 'images/ravael-now.webp' : 'images/ravael-then.webp',
+
+  const inlineNowPhoto = (
+    <button
+      type="button"
+      data-inline-photo="now"
+      onClick={() => toggleInlinePhoto('now')}
+      aria-label={lang === 'id' ? 'Perbesar foto sekarang (Now)' : 'Zoom in current photo (Now)'}
+      title="Now"
+      className="inline-photo-now relative inline-flex align-middle mx-1.5 -my-2 w-[34px] h-[38px] sm:w-[38px] sm:h-[42px] rounded-[9px] p-[2px] bg-white dark:bg-neutral-800 ring-1 ring-black/[0.12] dark:ring-white/[0.16] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.34)] cursor-pointer transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+    >
+      <img
+        src={nowPhotoSrc}
+        alt="Now"
+        draggable={false}
+        className="w-full h-full object-cover rounded-[7px]"
+      />
+    </button>
   );
-  const mainPhotoLabel = isPhotoSwapped ? 'Then' : 'Now';
-  const insetPhotoLabel = isPhotoSwapped ? 'Now' : 'Then';
 
   const artistMeasureRef = useRef<HTMLSpanElement>(null);
   const [artistWidth, setArtistWidth] = useState<number | null>(null);
@@ -882,167 +921,152 @@ export function AllAnimeMusicView({
       <div className="w-full h-[1px]" style={dashedX} />
 
       {/* ====================================================================
-          ABOUT ME EDITORIAL SPLIT (Option B: Fun Story + Tommy Beside Name + Signature + Centered Then/Now Deck)
+          ABOUT ME EDITORIAL STORY (Inline Interactive Then & Now Micro-Frames + Tommy + Signature)
           ==================================================================== */}
       <section
         data-about-story="true"
         className="px-4 md:px-6 py-7 sm:py-8"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-y-6 sm:gap-y-4 sm:gap-x-6 items-start">
-          {/* Block 1: Editorial Story + Tommy Beside Name + Hairline Meta (Top-Left on Desktop, 1st on Mobile) */}
-          <div className="sm:col-span-7 sm:col-start-1 sm:row-start-1 space-y-4">
-            <div>
-              <p className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
-                {lang === 'id' ? 'DI BALIK LAYAR' : 'THE PERSON BEHIND THE SCREEN'}
-              </p>
+        <div className="max-w-[58ch] space-y-5">
+          <div>
+            <p className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
+              {lang === 'id' ? 'DI BALIK LAYAR' : 'THE PERSON BEHIND THE SCREEN'}
+            </p>
 
-              {/* Headline with Stationary Expressive Tommy Sitting Right Beside "Ravael." */}
-              <h2 className="mt-2 text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-[1.2] text-neutral-950 dark:text-neutral-50 inline-flex items-end flex-wrap">
-                <span>
-                  {lang === 'id' ? 'Hai, aku Ravael.' : "Hi, I'm Ravael."}
-                </span>
-                <AboutPerchedTommy lang={lang} />
-              </h2>
+            {/* Headline with Stationary Expressive Tommy Sitting Right Beside "Ravael." */}
+            <h2 className="mt-2 text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-[1.2] text-neutral-950 dark:text-neutral-50 inline-flex items-end flex-wrap">
+              <span>
+                {lang === 'id' ? 'Hai, aku Ravael.' : "Hi, I'm Ravael."}
+              </span>
+              <AboutPerchedTommy lang={lang} />
+            </h2>
+          </div>
+
+          <div className="space-y-4 text-[14px] sm:text-[14.5px] leading-[1.95] text-neutral-600 dark:text-neutral-400">
+            {lang === 'id' ? (
+              <>
+                <p>
+                  Berawal dari bocah Tangerang berkaus{' '}
+                  <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                    Ben 10 merah
+                  </span>
+                  {inlineThenPhoto}
+                  yang yakin betul semua hal bisa dipahami asal cukup sering diutak-atik.
+                  Sekarang masih dengan energi baju merah yang sama, cuma sedikit lebih tinggi,
+                  dan di tengah perjalanan sempat lulus{' '}
+                  <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                    Cum Laude
+                  </span>{' '}
+                  S1 Teknologi Informasi dari ITB Ahmad Dahlan Jakarta (IPK 3,77)
+                  {inlineNowPhoto}.
+                </p>
+                <p>
+                  Hari-hariku diisi dengan mengubah tumpukan data mentah jadi cerita yang jernih,
+                  menjaga sistem tetap tenang tanpa drama, dan merangkai sudut internet yang
+                  rapi seperti halaman ini. Begitu laptop ditutup, biasanya aku lagi berburu es
+                  kopi enak, nonton balapan F1 di Minggu malam, muter LANY atau{' '}
+                  {rollingArtistSlot}, atau tenggelam dalam film dan buku favorit.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  Started out as a kid in Tangerang rocking a{' '}
+                  <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                    red Ben 10 tee
+                  </span>
+                  {inlineThenPhoto}, genuinely convinced I could figure out how anything worked
+                  if I poked at it long enough. Same red-shirt energy, just a little taller now,
+                  and somewhere along the way I graduated{' '}
+                  <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                    Cum Laude
+                  </span>{' '}
+                  in Information Technology from ITB Ahmad Dahlan Jakarta (3.77 GPA)
+                  {inlineNowPhoto}.
+                </p>
+                <p>
+                  These days I love turning messy rows of data into clear stories, keeping
+                  everyday systems calm under pressure, and crafting clean little corners of the
+                  internet like this one. Once the laptop closes, you&apos;ll usually catch me
+                  hunting for good iced coffee, watching Formula 1 Sundays, replaying LANY or{' '}
+                  {rollingArtistSlot}, and getting lost in a great film or book.
+                </p>
+              </>
+            )}
+          </div>
+
+          {/* Clean 2-Row Hairline Info (Based in & Education only) */}
+          <div className="pt-1">
+            <div
+              className="flex items-center justify-between py-2 text-xs"
+              style={{ borderTop: '1px solid rgba(120, 120, 128, 0.16)' }}
+            >
+              <span className="font-mono text-neutral-400 dark:text-neutral-500">
+                {lang === 'id' ? 'Domisili' : 'Based in'}
+              </span>
+              <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                Tangerang, Indonesia
+              </span>
             </div>
-
-            <div className="space-y-3 text-[13.5px] sm:text-[14px] leading-[1.72] text-neutral-600 dark:text-neutral-400">
-              {lang === 'id' ? (
-                <>
-                  <p>
-                    Berawal dari bocah Tangerang berkaus{' '}
-                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                      Ben 10 merah
-                    </span>{' '}
-                    yang yakin betul semua hal bisa dipahami asal cukup sering diutak-atik.
-                    Sekarang masih dengan energi baju merah yang sama, cuma sedikit lebih tinggi,
-                    dan di tengah perjalanan sempat lulus{' '}
-                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                      Cum Laude
-                    </span>{' '}
-                    S1 Teknologi Informasi dari ITB Ahmad Dahlan Jakarta (IPK 3,77).
-                  </p>
-                  <p>
-                    Hari-hariku diisi dengan mengubah tumpukan data mentah jadi cerita yang jernih,
-                    menjaga sistem tetap tenang tanpa drama, dan merangkai sudut internet yang
-                    rapi seperti halaman ini. Begitu laptop ditutup, biasanya aku lagi berburu es
-                    kopi enak, nonton balapan F1 di Minggu malam, muter LANY atau{' '}
-                    {rollingArtistSlot}, atau tenggelam dalam film dan buku favorit.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p>
-                    Started out as a kid in Tangerang rocking a{' '}
-                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                      red Ben 10 tee
-                    </span>
-                    , genuinely convinced I could figure out how anything worked if I poked at it
-                    long enough. Same red-shirt energy, just a little taller now, and somewhere
-                    along the way I graduated{' '}
-                    <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                      Cum Laude
-                    </span>{' '}
-                    in Information Technology from ITB Ahmad Dahlan Jakarta (3.77 GPA).
-                  </p>
-                  <p>
-                    These days I love turning messy rows of data into clear stories, keeping
-                    everyday systems calm under pressure, and crafting clean little corners of the
-                    internet like this one. Once the laptop closes, you&apos;ll usually catch me
-                    hunting for good iced coffee, watching Formula 1 Sundays, replaying LANY or{' '}
-                    {rollingArtistSlot}, and getting lost in a great film or book.
-                  </p>
-                </>
-              )}
-            </div>
-
-            {/* Clean 2-Row Hairline Info (Based in & Education only) */}
-            <div className="pt-1">
-              <div
-                className="flex items-center justify-between py-2 text-xs"
-                style={{ borderTop: '1px solid rgba(120, 120, 128, 0.16)' }}
-              >
-                <span className="font-mono text-neutral-400 dark:text-neutral-500">
-                  {lang === 'id' ? 'Domisili' : 'Based in'}
-                </span>
-                <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                  Tangerang, Indonesia
-                </span>
-              </div>
-              <div
-                className="flex items-center justify-between py-2 text-xs"
-                style={{
-                  borderTop: '1px solid rgba(120, 120, 128, 0.16)',
-                  borderBottom: '1px solid rgba(120, 120, 128, 0.16)',
-                }}
-              >
-                <span className="font-mono text-neutral-400 dark:text-neutral-500">
-                  {lang === 'id' ? 'Pendidikan' : 'Education'}
-                </span>
-                <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                  {lang === 'id' ? 'S.Kom · IPK 3,77' : 'B.Sc. IT · 3.77 GPA'}
-                </span>
-              </div>
+            <div
+              className="flex items-center justify-between py-2 text-xs"
+              style={{
+                borderTop: '1px solid rgba(120, 120, 128, 0.16)',
+                borderBottom: '1px solid rgba(120, 120, 128, 0.16)',
+              }}
+            >
+              <span className="font-mono text-neutral-400 dark:text-neutral-500">
+                {lang === 'id' ? 'Pendidikan' : 'Education'}
+              </span>
+              <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                {lang === 'id' ? 'S.Kom · IPK 3,77' : 'B.Sc. IT · 3.77 GPA'}
+              </span>
             </div>
           </div>
 
-          {/* Block 2: Top-Aligned Interactive Tap-to-Swap Then & Now Photo Deck (Right on Desktop, 2nd on Mobile) */}
-          <div className="sm:col-span-5 sm:col-start-8 sm:row-start-1 sm:row-span-2 self-start max-w-[300px] sm:max-w-none mx-auto sm:mx-0 w-full">
-            <div className="relative pb-6 pl-4">
-              {/* Primary Portrait Card */}
-              <button
-                type="button"
-                data-about-photo-main="true"
-                data-swapped={isPhotoSwapped ? 'true' : 'false'}
-                onClick={handleSwapAboutPhoto}
-                aria-label={
-                  lang === 'id'
-                    ? 'Tukar foto masa kecil dan sekarang'
-                    : 'Swap childhood and current photo'
-                }
-                className="group relative block w-full aspect-[4/5] rounded-2xl overflow-hidden border border-black/[0.09] dark:border-white/[0.12] bg-neutral-100 dark:bg-neutral-900 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.28)] cursor-pointer text-left transition-transform duration-300 active:scale-[0.985]"
-              >
-                <img
-                  key={mainPhotoSrc}
-                  src={mainPhotoSrc}
-                  alt={mainPhotoLabel}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[10.5px] font-mono bg-white/88 dark:bg-neutral-950/80 text-neutral-900 dark:text-neutral-100 border border-black/[0.06] dark:border-white/[0.1] backdrop-blur-md">
-                  {mainPhotoLabel}
-                </span>
-              </button>
-
-              {/* Clickable Overlapping Corner Inset Card (Then <-> Now) */}
-              <button
-                type="button"
-                data-about-photo-inset="true"
-                onClick={handleSwapAboutPhoto}
-                aria-label={
-                  lang === 'id'
-                    ? 'Tampilkan foto lainnya di bingkai utama'
-                    : 'Bring inset photo to main frame'
-                }
-                className="group absolute left-0 bottom-0 w-[46%] aspect-[4/5] rounded-xl overflow-hidden border-[3px] border-white dark:border-[#141414] ring-1 ring-black/[0.1] dark:ring-white/[0.14] bg-neutral-100 dark:bg-neutral-900 shadow-[0_14px_28px_-12px_rgba(0,0,0,0.38)] cursor-pointer text-left transition-transform duration-300 hover:-translate-y-1 hover:scale-[1.03] active:scale-[0.97]"
-              >
-                <img
-                  key={insetPhotoSrc}
-                  src={insetPhotoSrc}
-                  alt={insetPhotoLabel}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/90 dark:bg-neutral-950/82 text-neutral-900 dark:text-neutral-100 border border-black/[0.06] dark:border-white/[0.1] backdrop-blur-md">
-                  {insetPhotoLabel}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Block 3: Animated Handwritten Signature (TTD) — Left Under Meta on Desktop, Centered After Photos on Mobile */}
-          <div className="sm:col-span-7 sm:col-start-1 sm:row-start-2 flex justify-center sm:justify-start pt-1 sm:pt-0">
+          {/* Animated Handwritten Signature (TTD) */}
+          <div className="flex justify-center sm:justify-start pt-1">
             <RavaelSignature lang={lang} />
           </div>
         </div>
       </section>
+
+      {/* Modest Spring Zoom Popover for Inline Then & Now Photos (Not Full-Screen Huge) */}
+      {zoomedInlinePhoto && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          data-inline-photo-zoom="true"
+          aria-label={zoomedInlinePhoto === 'then' ? 'Then photo preview' : 'Now photo preview'}
+          onClick={() => {
+            triggerHapticAndSound('tap');
+            setZoomedInlinePhoto(null);
+          }}
+          className="fixed inset-0 z-50 bg-black/22 dark:bg-black/52 backdrop-blur-[3px] flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              triggerHapticAndSound('tap');
+              setZoomedInlinePhoto(null);
+            }}
+            className="inline-photo-zoom-card relative w-[208px] sm:w-[228px] p-2 rounded-[20px] bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/[0.14] shadow-[0_24px_56px_-16px_rgba(0,0,0,0.42)] cursor-zoom-out text-left focus:outline-none"
+          >
+            <div className="relative aspect-[4/5] w-full rounded-[13px] overflow-hidden bg-neutral-100 dark:bg-neutral-950">
+              <img
+                src={zoomedInlinePhoto === 'then' ? thenPhotoSrc : nowPhotoSrc}
+                alt={zoomedInlinePhoto === 'then' ? 'Then' : 'Now'}
+                draggable={false}
+                className="w-full h-full object-cover"
+              />
+              <span className="absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[10.5px] font-mono bg-white/90 dark:bg-neutral-950/82 text-neutral-900 dark:text-neutral-100 border border-black/[0.06] dark:border-white/[0.1] backdrop-blur-md">
+                {zoomedInlinePhoto === 'then' ? 'Then' : 'Now'}
+              </span>
+            </div>
+          </button>
+        </div>
+      )}
 
       <div className="w-full h-[1px]" style={dashedX} />
 
@@ -1508,14 +1532,12 @@ export function CommandMenuModal({
   withBase: (p: string) => string;
 }) {
   const [query, setQuery] = useState('');
-  const [activeTab, setActiveTab] = useState<CommandCategory>('all');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) {
       setQuery('');
-      setActiveTab('all');
       setSelectedIdx(0);
     } else {
       window.setTimeout(() => inputRef.current?.focus(), 30);
@@ -1618,12 +1640,12 @@ export function CommandMenuModal({
         category: 'pages',
         groupLabel: pagesGroup,
         label: lang === 'id' ? 'Tentang Diriku' : 'About Me',
-        subtitle: lang === 'id' ? 'Film, Rak Buku 3D, Musik & Memories' : 'Films, 3D Bookshelf, Music & Memories',
+        subtitle: lang === 'id' ? 'Cerita, Film, Buku & Musik' : 'Story, Films, Books & Music',
         keywords: 'about tentang film anime buku musik music lany memories',
         tone: 'emerald',
         icon: <IconAbout className="w-[17px] h-[17px]" />,
         action: () => {
-          onScrollToSection('movies');
+          onNavigateView('anime');
           onClose();
         },
       },
@@ -1808,24 +1830,32 @@ export function CommandMenuModal({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((item) => {
-      if (activeTab !== 'all' && item.category !== activeTab) return false;
-      // In "All" without query, avoid flooding the list with 20+ individual skill rows — show top curated skills + all pages/projects/actions
-      if (!q && activeTab === 'all' && item.category === 'skills') return false;
-      if (!q) return true;
-      return (
+    if (!q) {
+      // Calm, curated default shortlist when search input is empty (zero visual clutter)
+      const defaultIds = new Set([
+        'nav-exp',
+        'nav-projects',
+        'nav-about',
+        'nav-contact',
+        'act-resume',
+      ]);
+      return items.filter(
+        (item) => item.category === 'projects' || defaultIds.has(item.id),
+      );
+    }
+    return items.filter(
+      (item) =>
         item.label.toLowerCase().includes(q) ||
         item.subtitle.toLowerCase().includes(q) ||
-        (item.keywords && item.keywords.toLowerCase().includes(q))
-      );
-    });
-  }, [items, activeTab, query]);
+        (item.keywords && item.keywords.toLowerCase().includes(q)),
+    );
+  }, [items, query]);
 
   useEffect(() => {
     setSelectedIdx(0);
-  }, [query, activeTab]);
+  }, [query]);
 
-  // Keyboard navigation inside Command Palette
+  // Keyboard navigation inside Search Modal
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1849,14 +1879,6 @@ export function CommandMenuModal({
 
   if (!open) return null;
 
-  const tabs: { key: CommandCategory; label: string }[] = [
-    { key: 'all', label: lang === 'id' ? 'Semua' : 'All' },
-    { key: 'pages', label: lang === 'id' ? 'Halaman' : 'Pages' },
-    { key: 'projects', label: lang === 'id' ? 'Proyek' : 'Projects' },
-    { key: 'skills', label: lang === 'id' ? 'Keahlian' : 'Skills' },
-    { key: 'actions', label: lang === 'id' ? 'Aksi' : 'Actions' },
-  ];
-
   // Preserve visual grouping while maintaining flat index for keyboard selection
   const groupedSections: { group: string; entries: { item: CommandItem; flatIdx: number }[] }[] = [];
   filtered.forEach((item, flatIdx) => {
@@ -1873,19 +1895,17 @@ export function CommandMenuModal({
       role="dialog"
       aria-modal="true"
       data-command-palette-v2="true"
-      aria-label={lang === 'id' ? 'Pencarian & Perintah Cepat' : 'Quick Search & Commands'}
-      className="fixed inset-0 z-50 bg-black/48 dark:bg-black/72 backdrop-blur-[6px] flex items-end sm:items-start justify-center sm:pt-[11vh] p-2.5 sm:p-4"
+      aria-label={lang === 'id' ? 'Pencarian Cepat' : 'Quick Search'}
+      className="fixed inset-0 z-50 bg-black/32 dark:bg-black/62 backdrop-blur-[5px] flex items-start justify-center pt-[12vh] sm:pt-[14vh] px-3.5"
       onClick={onClose}
     >
       <div
-        className="cmd-editorial-modal w-full max-w-[540px] rounded-[24px] bg-white/95 dark:bg-[#18181b]/95 backdrop-blur-2xl border border-neutral-200/90 dark:border-neutral-800 shadow-[0_28px_72px_-16px_rgba(0,0,0,0.34)] dark:shadow-[0_32px_84px_-16px_rgba(0,0,0,0.85)] overflow-hidden"
+        className="cmd-editorial-modal w-full max-w-[460px] rounded-[20px] bg-white/95 dark:bg-[#161618]/95 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.11] shadow-[0_24px_64px_-18px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_72px_-16px_rgba(0,0,0,0.82)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Spotlight Search Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-neutral-200/80 dark:border-neutral-800/90">
-          <span className="w-8 h-8 rounded-xl bg-neutral-100 dark:bg-neutral-800/90 border border-neutral-200/70 dark:border-neutral-700/70 inline-flex items-center justify-center text-neutral-700 dark:text-neutral-200 shrink-0">
-            <IconSearch className="w-[17px] h-[17px]" />
-          </span>
+        {/* Minimalist Apple Spotlight Input Row */}
+        <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
+          <IconSearch className="w-4 h-4 text-neutral-400 dark:text-neutral-500 shrink-0" />
 
           <input
             ref={inputRef}
@@ -1897,62 +1917,27 @@ export function CommandMenuModal({
                 ? 'Cari proyek, keahlian, halaman...'
                 : 'Search projects, skills, pages...'
             }
-            className="w-full text-[14px] sm:text-[14.5px] bg-transparent focus:outline-none text-neutral-950 dark:text-neutral-50 placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
+            className="w-full text-[14px] bg-transparent focus:outline-none text-neutral-950 dark:text-neutral-50 placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
           />
-
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Clear search"
-              className="w-6 h-6 rounded-full inline-flex items-center justify-center bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-300/80 dark:hover:bg-neutral-700 transition cursor-pointer shrink-0"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          )}
 
           <button
             type="button"
-            onClick={onClose}
-            className="px-2 py-1 text-[10px] font-mono font-semibold rounded-lg bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-500 dark:text-neutral-400 border border-neutral-200/80 dark:border-neutral-700 transition cursor-pointer shrink-0"
+            onClick={() => (query ? setQuery('') : onClose())}
+            aria-label={query ? 'Clear search' : 'Close search'}
+            className="w-6 h-6 rounded-full inline-flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
           >
-            ESC
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Category Filter Chips */}
-        <div className="px-3.5 py-2.5 border-b border-neutral-200/70 dark:border-neutral-800/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          {tabs.map((t) => {
-            const isActive = activeTab === t.key;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                data-cmd-tab={t.key}
-                onClick={() => {
-                  triggerHapticAndSound('switch');
-                  setActiveTab(t.key);
-                }}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-mono whitespace-nowrap transition-all duration-150 cursor-pointer border ${
-                  isActive
-                    ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white font-semibold'
-                    : 'bg-neutral-100/80 dark:bg-neutral-900 text-neutral-600 dark:text-neutral-400 border-neutral-200/80 dark:border-neutral-800 hover:text-neutral-950 dark:hover:text-white'
-                }`}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Grouped Command & Search Results (Pure Monochrome Minimalism) */}
+        {/* Serene Single-Line Search Results */}
         <div
           data-lenis-prevent
-          className="max-h-[52vh] sm:max-h-[340px] overflow-y-auto px-2.5 py-2 space-y-3"
+          className="max-h-[60vh] sm:max-h-[410px] overflow-y-auto px-2 py-2 space-y-2.5"
         >
           {groupedSections.map((sec) => (
             <div key={sec.group}>
-              <p className="px-2.5 pb-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] text-neutral-400 dark:text-neutral-500">
+              <p className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-neutral-400 dark:text-neutral-500">
                 {sec.group}
               </p>
               <div className="space-y-0.5">
@@ -1967,43 +1952,34 @@ export function CommandMenuModal({
                         triggerHapticAndSound('tap');
                         item.action();
                       }}
-                      className={`w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-xl text-left transition-colors duration-150 cursor-pointer ${
+                      className={`w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-[11px] text-left transition-colors duration-150 cursor-pointer ${
                         isFocused
-                          ? 'bg-neutral-100 dark:bg-neutral-800/90'
-                          : 'hover:bg-neutral-100/75 dark:hover:bg-neutral-800/60'
+                          ? 'bg-neutral-100/95 dark:bg-neutral-800/85'
+                          : 'hover:bg-neutral-100/65 dark:hover:bg-neutral-800/50'
                       }`}
                     >
-                      <span className="flex items-center gap-3 min-w-0">
+                      <span className="flex items-center gap-2.5 min-w-0">
                         <span
-                          className={`w-8 h-8 rounded-[10px] inline-flex items-center justify-center shrink-0 border transition-colors duration-150 ${
+                          className={`inline-flex items-center justify-center shrink-0 transition-colors duration-150 ${
                             isFocused
-                              ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white'
-                              : 'bg-neutral-100/90 text-neutral-700 border-neutral-200/75 dark:bg-neutral-900 dark:text-neutral-300 dark:border-neutral-800'
+                              ? 'text-neutral-900 dark:text-neutral-100'
+                              : 'text-neutral-400 dark:text-neutral-500'
                           }`}
                         >
                           {item.icon}
                         </span>
-                        <span className="min-w-0">
-                          <span className="block text-[12.5px] font-semibold text-neutral-900 dark:text-neutral-100 truncate">
-                            {item.label}
-                          </span>
-                          <span className="block text-[10.5px] font-mono text-neutral-500 dark:text-neutral-400 truncate">
-                            {item.subtitle}
-                          </span>
+                        <span className="text-[13px] font-medium text-neutral-900 dark:text-neutral-100 truncate">
+                          {item.label}
                         </span>
                       </span>
 
-                      <span
-                        className={`shrink-0 inline-flex items-center justify-center w-6 h-6 rounded-lg transition-opacity ${
-                          isFocused
-                            ? 'opacity-100 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200'
-                            : 'opacity-35 text-neutral-400'
-                        }`}
-                      >
+                      <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-neutral-400 dark:text-neutral-500">
                         {item.external ? (
                           <ArrowUpRight className="w-3.5 h-3.5" />
                         ) : (
-                          <CornerDownLeft className="w-3 h-3" />
+                          <span className="hidden sm:inline max-w-[140px] truncate">
+                            {item.subtitle.split('·')[0].trim()}
+                          </span>
                         )}
                       </span>
                     </button>
@@ -2014,64 +1990,12 @@ export function CommandMenuModal({
           ))}
 
           {filtered.length === 0 && (
-            <div className="py-10 text-center space-y-1.5">
-              <p className="text-xs font-medium text-neutral-700 dark:text-neutral-300">
-                {lang === 'id' ? 'Tidak ada hasil yang cocok' : 'No matching results'}
-              </p>
-              <p className="text-[11px] font-mono text-neutral-400 dark:text-neutral-500">
-                {lang === 'id'
-                  ? 'Coba kata kunci seperti "CleanFlow", "Python", atau "Resume"'
-                  : 'Try keywords like "CleanFlow", "Python", or "Resume"'}
+            <div className="py-10 text-center">
+              <p className="text-[13px] text-neutral-500 dark:text-neutral-400">
+                {lang === 'id' ? 'Tidak ada hasil yang cocok.' : 'No matching results.'}
               </p>
             </div>
           )}
-        </div>
-
-        {/* Footer Hints + Instant Theme & Language Switches */}
-        <div className="px-4 py-2.5 bg-neutral-50/90 dark:bg-neutral-900/90 border-t border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between gap-2 text-[10.5px] font-mono text-neutral-500 dark:text-neutral-400">
-          <div className="hidden sm:flex items-center gap-3">
-            <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-[9.5px]">
-                ↑↓
-              </kbd>
-              {lang === 'id' ? 'pilih' : 'navigate'}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-[9.5px]">
-                ↵
-              </kbd>
-              {lang === 'id' ? 'buka' : 'open'}
-            </span>
-          </div>
-
-          <span className="sm:hidden">
-            {filtered.length} {lang === 'id' ? 'hasil' : 'results'}
-          </span>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                triggerHapticAndSound('switch');
-                onToggleLang();
-              }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
-            >
-              <IconGlobe className="w-3 h-3" />
-              <span>{lang.toUpperCase()}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                triggerHapticAndSound('switch');
-                onToggleTheme();
-              }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
-            >
-              {isDark ? <IconSun className="w-3 h-3" /> : <IconMoon className="w-3 h-3" />}
-              <span>{isDark ? (lang === 'id' ? 'Terang' : 'Light') : lang === 'id' ? 'Gelap' : 'Dark'}</span>
-            </button>
-          </div>
         </div>
       </div>
     </div>

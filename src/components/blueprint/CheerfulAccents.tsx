@@ -208,9 +208,11 @@ export function LeftMarginCompanion({
   const [activeSticker, setActiveSticker] = useState<string | null>(null);
   const [poppedSticker, setPoppedSticker] = useState<string | null>(null);
   const [isVinylPlaying, setIsVinylPlaying] = useState(false);
+  const [hideMusicHint, setHideMusicHint] = useState(false);
   const hideTimerRef = useRef<number>(0);
   const pctRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const vinylAnchorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     return subscribeAudio((state) => {
@@ -221,6 +223,7 @@ export function LeftMarginCompanion({
   useEffect(() => {
     let rafId = 0;
     let lastPct = -1;
+    let lastNearMemories = false;
 
     const update = () => {
       const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
@@ -238,6 +241,22 @@ export function LeftMarginCompanion({
         if (barRef.current) {
           barRef.current.style.transform = `scaleY(${Math.max(0.08, pct / 100).toFixed(3)})`;
         }
+      }
+
+      // Fade out "maybe some music?" well before reaching the blue Memories folder to prevent any overlap
+      const folderEl = document.querySelector<HTMLElement>('.mem-folder-anchor');
+      const anchorEl = vinylAnchorRef.current;
+      let nearMemories = false;
+      if (folderEl && anchorEl) {
+        const folderRect = folderEl.getBoundingClientRect();
+        const anchorRect = anchorEl.getBoundingClientRect();
+        if (folderRect.height > 0 && anchorRect.height > 0) {
+          nearMemories = folderRect.top <= anchorRect.bottom + 140;
+        }
+      }
+      if (nearMemories !== lastNearMemories) {
+        lastNearMemories = nearMemories;
+        setHideMusicHint(nearMemories);
       }
     };
 
@@ -263,7 +282,7 @@ export function LeftMarginCompanion({
   const handleStickerTap = (id: string) => {
     triggerHapticAndSound('tap');
     if (id === 'vinyl') {
-      const fullStuckUrl = withBase(encodeURI('memories/audio/LANY - Stuck (Official Lyric Video).mp3'));
+      const fullStuckUrl = withBase('memories/audio/lany-ziva-stuck.mp3');
       toggleTrackPreview('vibes-lany-stuck', fullStuckUrl, { loop: true });
       setPoppedSticker(id);
       window.clearTimeout(hideTimerRef.current);
@@ -279,6 +298,8 @@ export function LeftMarginCompanion({
       setPoppedSticker(null);
     }, 520);
   };
+
+  const shouldHideMusicHint = hideMusicHint || isVinylPlaying;
 
   return (
     <div
@@ -339,6 +360,7 @@ export function LeftMarginCompanion({
               return (
                 <div
                   key={sticker.id}
+                  ref={isVinyl ? vinylAnchorRef : undefined}
                   className="relative flex items-center justify-end"
                   onMouseEnter={() => {
                     if (!isVinyl) setActiveSticker(sticker.id);
@@ -347,7 +369,7 @@ export function LeftMarginCompanion({
                     if (!isVinyl) setActiveSticker(null);
                   }}
                 >
-                  {/* Floating Note Chip on Left (Suppressed for Vinyl — click vinyl directly plays LANY - Stuck) */}
+                  {/* Floating Note Chip on Left (Suppressed for Vinyl — click vinyl directly plays LANY ft. Ziva Magnolya - Stuck) */}
                   {!isVinyl && (
                     <span
                       className={`pointer-events-none absolute right-full top-1/2 -translate-y-1/2 mr-2 px-2 py-1 rounded-md text-[10px] font-mono whitespace-nowrap bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 shadow-xs transition-all duration-200 ${
@@ -360,6 +382,86 @@ export function LeftMarginCompanion({
                     </span>
                   )}
 
+                  {/* Handwritten "maybe some music?" + Looped Arrow (Matches "hey, that's me!", auto-hides before Memories folder) */}
+                  {isVinyl && (
+                    <div
+                      aria-hidden="true"
+                      data-music-hint="true"
+                      data-music-hint-hidden={shouldHideMusicHint ? 'true' : 'false'}
+                      className={`pointer-events-none select-none hidden xl:inline-flex items-end gap-1.5 absolute right-full top-1/2 -translate-y-[36%] mr-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        shouldHideMusicHint
+                          ? 'opacity-0 -translate-x-2 scale-[0.96]'
+                          : 'opacity-100 translate-x-0 scale-100'
+                      }`}
+                    >
+                      <span className="hey-caption-reveal font-handwritten text-[16.5px] font-medium leading-none text-neutral-500 dark:text-neutral-400 whitespace-nowrap pb-0.5">
+                        {lang === 'id' ? 'dengerin lagu dulu?' : 'maybe some music?'}
+                      </span>
+                      <svg
+                        viewBox="0 0 68 28"
+                        fill="none"
+                        className="w-[46px] h-[20px] text-neutral-500/80 dark:text-neutral-400/80 shrink-0 -translate-y-[1px]"
+                      >
+                        <g transform="translate(68 0) scale(-1 1)">
+                          <path
+                            className="hey-arrow-path"
+                            d="M64 21C49 23 36 18 35 10.5C34.3 5.5 39.5 4.2 42 7.5C44.8 11.2 39.5 18 28 17.5C18.5 17 11 12.5 5 7.5"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            className="hey-arrow-head"
+                            d="M11.5 6.8L4.5 7.2L6.6 13.8"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </g>
+                      </svg>
+                    </div>
+                  )}
+
+                  {/* Compact Stacked Variant for Medium Desktop (lg: 1024px-1279px) */}
+                  {isVinyl && (
+                    <div
+                      aria-hidden="true"
+                      className={`pointer-events-none select-none flex xl:hidden flex-col items-end gap-0.5 absolute top-full right-0.5 mt-1.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        shouldHideMusicHint
+                          ? 'opacity-0 translate-y-1 scale-[0.96]'
+                          : 'opacity-100 translate-y-0 scale-100'
+                      }`}
+                    >
+                      <svg
+                        viewBox="0 0 28 32"
+                        fill="none"
+                        className="w-[20px] h-[22px] text-neutral-500/80 dark:text-neutral-400/80 mr-2"
+                      >
+                        <path
+                          className="hey-arrow-path"
+                          d="M6 29C8 21 15 19 18 14C20 10.5 16 8.5 14 11C12 13.5 16 17 20 12C22 9.5 22 6 20 3"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          className="hey-arrow-head"
+                          d="M16 5.5L20.5 2.5L23 7"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      <span className="hey-caption-reveal font-handwritten text-[14.5px] font-medium leading-none text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
+                        {lang === 'id' ? 'dengerin lagu dulu?' : 'maybe some music?'}
+                      </span>
+                    </div>
+                  )}
+
                   <button
                     type="button"
                     data-sticker={sticker.id}
@@ -368,8 +470,8 @@ export function LeftMarginCompanion({
                     aria-label={
                       isVinyl
                         ? isVinylPlaying
-                          ? 'Pause LANY - Stuck'
-                          : 'Play LANY - Stuck'
+                          ? 'Pause LANY ft. Ziva Magnolya - Stuck'
+                          : 'Play LANY ft. Ziva Magnolya - Stuck'
                         : sticker.note[lang]
                     }
                     className={`cheerful-sticker w-10 h-10 rounded-xl bg-white dark:bg-neutral-900 border shadow-[0_6px_16px_-8px_rgba(0,0,0,0.22)] flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 hover:rotate-0 active:scale-95 ${

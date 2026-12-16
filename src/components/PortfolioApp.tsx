@@ -61,7 +61,7 @@ import {
 import { ClosingQuery } from './blueprint/ClosingQuery';
 import { Bookshelf3D } from './blueprint/Bookshelf3D';
 import { MemoriesFolder } from './blueprint/MemoriesFolder';
-import { ProfileCatPet } from './blueprint/ProfileCatPet';
+import { ProfileCatPet, SmilingTommyBadge } from './blueprint/ProfileCatPet';
 import { MobileNavDock } from './blueprint/MobileNavDock';
 import {
   type BlueprintView,
@@ -1076,6 +1076,15 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   >
                     <span>{lang === 'id' ? 'Lihat Proyek' : 'View Projects'}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+                  <button
+                    type="button"
+                    data-hero-about-btn="true"
+                    onClick={() => navigateToView('anime')}
+                    className="group inline-flex items-center gap-2 h-[36px] px-4 rounded-full text-xs sm:text-[12.5px] font-medium bg-neutral-100/90 dark:bg-neutral-900/90 text-neutral-900 dark:text-neutral-100 border border-neutral-200/90 dark:border-neutral-800 hover:bg-neutral-200/75 dark:hover:bg-neutral-800/90 transition cursor-pointer"
+                  >
+                    <SmilingTommyBadge />
+                    <span>{lang === 'id' ? 'Tentangku' : 'About Me'}</span>
                   </button>
                   <button
                     type="button"

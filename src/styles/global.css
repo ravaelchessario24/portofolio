@@ -2035,6 +2035,69 @@ html.tommy-cursor-stolen * {
   scrollbar-width: none;
 }
 
+/* Inline About Me Micro-Frame Photos (Idle Organic Sway + Modest Click Zoom Pop) */
+@keyframes inline-photo-float-then {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-4.5deg);
+  }
+  50% {
+    transform: translate3d(0, -2px, 0) rotate(-1.5deg);
+  }
+}
+
+@keyframes inline-photo-float-now {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(3.8deg);
+  }
+  50% {
+    transform: translate3d(0, -2px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes inline-photo-zoom-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) rotate(-4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes tommy-smile-bob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -1.5px, 0);
+  }
+}
+
+.inline-photo-then {
+  animation: inline-photo-float-then 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.inline-photo-now {
+  animation: inline-photo-float-now 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.inline-photo-then:hover,
+.inline-photo-now:hover {
+  animation-play-state: paused;
+  transform: translate3d(0, -2.5px, 0) scale(1.14) rotate(0deg);
+}
+
+.inline-photo-zoom-card {
+  animation: inline-photo-zoom-pop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tommy-smile-bob {
+  animation: tommy-smile-bob 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cq-pulse-btn {
     animation: none !important;
@@ -2131,7 +2194,11 @@ html.tommy-cursor-stolen * {
   .habitat-sunbeam,
   .habitat-lantern-glow,
   .habitat-star,
-  .habitat-firefly {
+  .habitat-firefly,
+  .inline-photo-then,
+  .inline-photo-now,
+  .inline-photo-zoom-card,
+  .tommy-smile-bob {
     animation: none !important;
   }
   .hero-role-exit,

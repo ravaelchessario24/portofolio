@@ -2480,3 +2480,111 @@ export function AboutPerchedTommy({ lang }: { lang: Lang }) {
   );
 }
 
+/**
+ * Compact animated smiling pixel-art Tommy sprite for the Home Hero "About Me" CTA button.
+ * Gently cycles between a warm wide-eyed smile and a joyful squinting ^ ^ smile with rosy cheeks.
+ */
+export function SmilingTommyBadge() {
+  const [bigSmile, setBigSmile] = useState(true);
+  const [earTwitch, setEarTwitch] = useState(false);
+
+  useEffect(() => {
+    const smileId = window.setInterval(() => {
+      setBigSmile((prev) => !prev);
+    }, 2100);
+    const earId = window.setInterval(() => {
+      setEarTwitch(true);
+      window.setTimeout(() => setEarTwitch(false), 260);
+    }, 3400);
+    return () => {
+      window.clearInterval(smileId);
+      window.clearInterval(earId);
+    };
+  }, []);
+
+  return (
+    <span
+      data-smiling-tommy="true"
+      aria-hidden="true"
+      className="tommy-smile-bob inline-flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:-translate-y-[1px]"
+    >
+      <svg
+        viewBox="0 0 18 14"
+        width="20"
+        height="16"
+        shapeRendering="crispEdges"
+        className="block overflow-visible"
+      >
+        {/* Ear Tips */}
+        <rect x="1" y="0" width="3" height="2" fill="#3a2a1f" />
+        <rect x="14" y={earTwitch ? -1 : 0} width="3" height="2" fill="#3a2a1f" />
+
+        {/* Pink Inner Ears */}
+        <rect x="1" y="2" width="1" height="2" fill="#3a2a1f" />
+        <rect x="2" y="2" width="2" height="2" fill="#f4a6b8" />
+        <rect x="4" y="2" width="1" height="2" fill="#3a2a1f" />
+
+        <rect x="13" y="2" width="1" height="2" fill="#3a2a1f" />
+        <rect x="14" y="2" width="2" height="2" fill="#f4a6b8" />
+        <rect x="16" y="2" width="1" height="2" fill="#3a2a1f" />
+
+        {/* Top Head Outline */}
+        <rect x="1" y="4" width="1" height="1" fill="#3a2a1f" />
+        <rect x="2" y="4" width="2" height="1" fill="#f2a65a" />
+        <rect x="4" y="4" width="1" height="1" fill="#f4a6b8" />
+        <rect x="5" y="4" width="8" height="1" fill="#3a2a1f" />
+        <rect x="13" y="4" width="1" height="1" fill="#f4a6b8" />
+        <rect x="14" y="4" width="2" height="1" fill="#f2a65a" />
+        <rect x="16" y="4" width="1" height="1" fill="#3a2a1f" />
+
+        {/* Forehead + Tabby Stripes + Cream Blaze */}
+        <rect x="1" y="5" width="1" height="6" fill="#3a2a1f" />
+        <rect x="2" y="5" width="4" height="6" fill="#f2a65a" />
+        <rect x="6" y="5" width="1" height="2" fill="#d98334" />
+        <rect x="7" y="5" width="4" height="6" fill="#fffaf2" />
+        <rect x="11" y="5" width="1" height="2" fill="#d98334" />
+        <rect x="12" y="5" width="4" height="6" fill="#f2a65a" />
+        <rect x="16" y="5" width="1" height="6" fill="#3a2a1f" />
+
+        {/* Lower Cream Muzzle & Chin */}
+        <rect x="6" y="7" width="6" height="4" fill="#fffaf2" />
+        <rect x="2" y="11" width="1" height="1" fill="#3a2a1f" />
+        <rect x="3" y="11" width="12" height="1" fill="#fffaf2" />
+        <rect x="15" y="11" width="1" height="1" fill="#3a2a1f" />
+        <rect x="3" y="12" width="12" height="1" fill="#3a2a1f" />
+
+        {/* Animated Eyes: Joyful ^ ^ Squint Smile vs Warm Sparkling Eyes */}
+        {bigSmile ? (
+          <>
+            {/* Left ^ happy eye */}
+            <rect x="4" y="8" width="1" height="1" fill="#3a2a1f" />
+            <rect x="5" y="7" width="1" height="1" fill="#3a2a1f" />
+            <rect x="6" y="8" width="1" height="1" fill="#3a2a1f" />
+            {/* Right ^ happy eye */}
+            <rect x="11" y="8" width="1" height="1" fill="#3a2a1f" />
+            <rect x="12" y="7" width="1" height="1" fill="#3a2a1f" />
+            <rect x="13" y="8" width="1" height="1" fill="#3a2a1f" />
+          </>
+        ) : (
+          <>
+            <rect x="4" y="7" width="2" height="2" fill="#3a2a1f" />
+            <rect x="4" y="7" width="1" height="1" fill="#ffffff" />
+            <rect x="12" y="7" width="2" height="2" fill="#3a2a1f" />
+            <rect x="12" y="7" width="1" height="1" fill="#ffffff" />
+          </>
+        )}
+
+        {/* Warm Rosy Cheeks */}
+        <rect x="3" y="9" width="2" height="1" fill="#f48fa4" />
+        <rect x="13" y="9" width="2" height="1" fill="#f48fa4" />
+
+        {/* Cute Pink Nose & Happy :3 Smile */}
+        <rect x="8" y="9" width="2" height="1" fill="#f07f95" />
+        <rect x="7" y="10" width="1" height="1" fill="#3a2a1f" />
+        <rect x="8" y="11" width="2" height="1" fill="#f48fa4" />
+        <rect x="10" y="10" width="1" height="1" fill="#3a2a1f" />
+      </svg>
+    </span>
+  );
+}
+
