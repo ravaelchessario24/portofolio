@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Lang } from './blueprintData';
 import { triggerHapticAndSound } from '../../lib/feedback';
-import { MobileCurtainReveal } from './MobileCurtainReveal';
+import { MobileCurtainBlock, MobileCurtainReveal } from './MobileCurtainReveal';
 
 export interface Book3DItem {
   id: string;
@@ -390,11 +390,12 @@ export function Bookshelf3D({
       </div>
 
       {/* 3D Bookshelf Stage */}
-      <div
-        ref={stageRef}
-        data-shelved={shelved ? 'true' : 'false'}
-        className="relative rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 pt-8 pb-5 px-2 sm:px-4 overflow-x-auto"
-      >
+      <MobileCurtainBlock>
+        <div
+          ref={stageRef}
+          data-shelved={shelved ? 'true' : 'false'}
+          className="relative rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 pt-8 pb-5 px-2 sm:px-4 overflow-x-auto"
+        >
         <div className="min-w-[540px] flex flex-col items-center">
           {/* Books Row */}
           <div className="flex items-end justify-center gap-[5px] sm:gap-[6px] px-2">
@@ -519,7 +520,8 @@ export function Bookshelf3D({
           {/* Minimalist Shelf Ledge (Matches Video Bottom Bar) */}
           <div className="w-full max-w-[650px] h-[11px] rounded-full bg-[#e4e4e7] dark:bg-[#27272a] shadow-inner" />
         </div>
-      </div>
+        </div>
+      </MobileCurtainBlock>
     </div>
   );
 }

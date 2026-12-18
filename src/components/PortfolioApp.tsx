@@ -24,7 +24,7 @@ import {
   PointText,
 } from './blueprint/BlueprintHelpers';
 import { LiquidGlassIntro } from './blueprint/LiquidGlassIntro';
-import { MobileCurtainReveal } from './blueprint/MobileCurtainReveal';
+import { MobileCurtainBlock, MobileCurtainReveal } from './blueprint/MobileCurtainReveal';
 import {
   LeftMarginCompanion,
   RightWaveWidget,
@@ -94,7 +94,6 @@ const HERO_ROLES: Record<Lang, string[]> = {
     'Administration & Operations',
     'IT Support',
     'Developer',
-    'Vibe Coder',
     'Freelancer',
     'Part-Timer',
   ],
@@ -105,15 +104,14 @@ const HERO_ROLES: Record<Lang, string[]> = {
     'Administrasi & Operasional',
     'IT Support',
     'Developer',
-    'Vibe Coder',
     'Freelancer',
     'Part-Timer',
   ],
 };
 
 const OPEN_TO_WORDS: Record<Lang, string[]> = {
-  en: ['work', 'internship'],
-  id: ['kerja', 'magang'],
+  en: ['work', 'internship', 'freelance', 'part-time'],
+  id: ['kerja', 'magang', 'freelance', 'paruh waktu'],
 };
 
 export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
@@ -457,20 +455,22 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     const measure = () => {
       const el = openToMeasureRef.current;
       if (el) {
-        const w = Math.ceil(el.getBoundingClientRect().width);
-        if (w > 0) setOpenToWordWidth(w);
+        const w = Math.ceil(el.getBoundingClientRect().width) + 1;
+        if (w > 1) setOpenToWordWidth(w);
       }
     };
     measure();
+    window.addEventListener('resize', measure, { passive: true });
+    let cancelled = false;
     if (typeof document !== 'undefined' && document.fonts?.ready) {
-      let cancelled = false;
       document.fonts.ready.then(() => {
         if (!cancelled) measure();
       });
-      return () => {
-        cancelled = true;
-      };
     }
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', measure);
+    };
   }, [openToAnim.idx, lang, introPhase]);
 
   const scrollProjectsCarousel = useCallback((direction: -1 | 1, total: number) => {
@@ -1238,12 +1238,12 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   {blueprintExperiences.map((exp, index) => {
                     const isOpen = openExpIndex === index;
                     return (
-                      <div
-                        key={exp.id}
-                        data-bp="card"
-                        onClick={() => setOpenExpIndex(isOpen ? null : index)}
-                        className="p-3.5 rounded-lg border border-neutral-200/90 dark:border-neutral-800 transition hover:border-neutral-400 dark:hover:border-neutral-600 cursor-pointer"
-                      >
+                      <MobileCurtainBlock key={exp.id} delayMs={index * 60}>
+                        <div
+                          data-bp="card"
+                          onClick={() => setOpenExpIndex(isOpen ? null : index)}
+                          className="p-3.5 rounded-lg border border-neutral-200/90 dark:border-neutral-800 transition hover:border-neutral-400 dark:hover:border-neutral-600 cursor-pointer"
+                        >
                         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
                           <div className="flex gap-3">
                             {exp.srcDark ? (
@@ -1375,7 +1375,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                             </div>
                           </div>
                         </div>
-                      </div>
+                        </div>
+                      </MobileCurtainBlock>
                     );
                   })}
                 </div>
@@ -1453,6 +1454,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     </div>
                   </div>
 
+                  <MobileCurtainBlock>
                   <div className="relative">
                     <div className="w-full h-[1px]" style={dashedX} />
 
@@ -1783,6 +1785,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
                     <div className="w-full h-[1px]" style={dashedX} />
                   </div>
+                  </MobileCurtainBlock>
 
                   <div data-bp="cta" className="mt-6 flex justify-center">
                     <SoftPillButton onClick={() => navigateToView('projects')}>
@@ -1808,9 +1811,9 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
                 <div className="mt-4 space-y-4">
                   {blueprintSkillGroups.map((grp, idx) => (
-                    <div key={idx}>
+                    <MobileCurtainBlock key={idx} delayMs={idx * 55}>
                       <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500 mb-2">
-                        <MobileCurtainReveal text={pick(grp.group, lang)} delayMs={idx * 45} />
+                        <MobileCurtainReveal text={pick(grp.group, lang)} />
                       </h3>
                       <div className="flex flex-wrap gap-2">
                         {grp.skills.map((skill) => {
@@ -1828,7 +1831,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                           );
                         })}
                       </div>
-                    </div>
+                    </MobileCurtainBlock>
                   ))}
                 </div>
               </div>
@@ -1849,100 +1852,102 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
                 <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Left Card: Education */}
-                  <div className="p-4 rounded-lg border border-neutral-200/90 dark:border-neutral-800 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                          <MobileCurtainReveal
-                            text={lang === 'id' ? 'Pendidikan Tinggi' : 'Higher Education'}
-                            delayMs={70}
+                  <MobileCurtainBlock className="h-full">
+                    <div className="h-full p-4 rounded-lg border border-neutral-200/90 dark:border-neutral-800 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                            <MobileCurtainReveal
+                              text={lang === 'id' ? 'Pendidikan Tinggi' : 'Higher Education'}
+                            />
+                          </h3>
+                          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+                            Cum Laude
+                          </span>
+                        </div>
+
+                        <div className="mt-3 flex items-start gap-3">
+                          <img
+                            src={withBase('images/itb-ad-logo.webp')}
+                            alt="ITB Ahmad Dahlan Jakarta"
+                            className="w-10 h-10 rounded-md object-contain border border-neutral-300 dark:border-neutral-700 p-1 bg-white shrink-0"
                           />
-                        </h3>
-                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                          Cum Laude
-                        </span>
+                          <div className="text-xs text-neutral-600 dark:text-neutral-400 space-y-1">
+                            <p className="font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
+                              Institut Teknologi dan Bisnis Ahmad Dahlan Jakarta
+                            </p>
+                            <p>
+                              {lang === 'id'
+                                ? 'Sarjana Komputer (S.Kom), S1 Teknologi Informasi'
+                                : 'Bachelor of Information Technology (B.Sc. IT)'}
+                            </p>
+                            <p className="text-neutral-500 font-mono">2022 – 2026</p>
+                            <p className="text-neutral-500">
+                              {lang === 'id' ? 'IPK:' : 'GPA:'}{' '}
+                              <span className="text-neutral-900 dark:text-neutral-100 font-mono font-bold">
+                                {lang === 'id' ? '3,77 / 4,00' : '3.77 / 4.00'}
+                              </span>
+                            </p>
+                          </div>
+                        </div>
                       </div>
 
-                      <div className="mt-3 flex items-start gap-3">
-                        <img
-                          src={withBase('images/itb-ad-logo.webp')}
-                          alt="ITB Ahmad Dahlan Jakarta"
-                          className="w-10 h-10 rounded-md object-contain border border-neutral-300 dark:border-neutral-700 p-1 bg-white shrink-0"
-                        />
-                        <div className="text-xs text-neutral-600 dark:text-neutral-400 space-y-1">
-                          <p className="font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
-                            Institut Teknologi dan Bisnis Ahmad Dahlan Jakarta
-                          </p>
-                          <p>
-                            {lang === 'id'
-                              ? 'Sarjana Komputer (S.Kom), S1 Teknologi Informasi'
-                              : 'Bachelor of Information Technology (B.Sc. IT)'}
-                          </p>
-                          <p className="text-neutral-500 font-mono">2022 – 2026</p>
-                          <p className="text-neutral-500">
-                            {lang === 'id' ? 'IPK:' : 'GPA:'}{' '}
-                            <span className="text-neutral-900 dark:text-neutral-100 font-mono font-bold">
-                              {lang === 'id' ? '3,77 / 4,00' : '3.77 / 4.00'}
-                            </span>
-                          </p>
+                      <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+                        <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 mb-2">
+                          {lang === 'id' ? 'Mata Kuliah Relevan' : 'Relevant Coursework'}
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {blueprintCoursework.map((course) => {
+                            const label = pick(course, lang);
+                            return (
+                              <span
+                                key={label}
+                                className="px-2 py-1 text-[11px] rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200/90 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium"
+                              >
+                                {label}
+                              </span>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
-
-                    <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
-                      <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 mb-2">
-                        {lang === 'id' ? 'Mata Kuliah Relevan' : 'Relevant Coursework'}
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {blueprintCoursework.map((course) => {
-                          const label = pick(course, lang);
-                          return (
-                            <span
-                              key={label}
-                              className="px-2 py-1 text-[11px] rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200/90 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 font-medium"
-                            >
-                              {label}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
+                  </MobileCurtainBlock>
 
                   {/* Right Card: Strictly 2 Professional Certifications (Text Only — No Duplicate Cert Image) */}
-                  <div className="p-4 rounded-lg border border-neutral-200/90 dark:border-neutral-800">
-                    <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                      <MobileCurtainReveal
-                        text={lang === 'id' ? 'Sertifikasi Pelatihan' : 'Training Certifications'}
-                        delayMs={80}
-                      />
-                    </h3>
+                  <MobileCurtainBlock className="h-full" delayMs={75}>
+                    <div className="h-full p-4 rounded-lg border border-neutral-200/90 dark:border-neutral-800">
+                      <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                        <MobileCurtainReveal
+                          text={lang === 'id' ? 'Sertifikasi Pelatihan' : 'Training Certifications'}
+                        />
+                      </h3>
 
-                    <div className="mt-3 space-y-3 text-xs text-neutral-600 dark:text-neutral-400">
-                      {blueprintCertifications.map((cert, idx) => (
-                        <div
-                          key={cert.id}
-                          className={
-                            idx === 0
-                              ? 'pb-3 border-b border-neutral-200 dark:border-neutral-800'
-                              : ''
-                          }
-                        >
-                          <p className="font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
-                            {cert.title}
-                          </p>
-                          <p className="text-neutral-500 mt-0.5">
-                            {pick(cert.period, lang)} · {pick(cert.detail, lang)}
-                          </p>
-                          {cert.credentialId && (
-                            <p className="text-[11px] text-neutral-500 font-mono mt-0.5">
-                              ID: {cert.credentialId}
+                      <div className="mt-3 space-y-3 text-xs text-neutral-600 dark:text-neutral-400">
+                        {blueprintCertifications.map((cert, idx) => (
+                          <div
+                            key={cert.id}
+                            className={
+                              idx === 0
+                                ? 'pb-3 border-b border-neutral-200 dark:border-neutral-800'
+                                : ''
+                            }
+                          >
+                            <p className="font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
+                              {cert.title}
                             </p>
-                          )}
-                        </div>
-                      ))}
+                            <p className="text-neutral-500 mt-0.5">
+                              {pick(cert.period, lang)} · {pick(cert.detail, lang)}
+                            </p>
+                            {cert.credentialId && (
+                              <p className="text-[11px] text-neutral-500 font-mono mt-0.5">
+                                ID: {cert.credentialId}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  </MobileCurtainBlock>
                 </div>
               </div>
             </section>
@@ -1967,47 +1972,49 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 </button>
               </div>
 
-              <div
-                data-highlights-marquee="true"
-                className="highlights-marquee-wrap relative mt-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
-              >
-                <div className="highlights-marquee-track py-0.5">
-                  {[0, 1].map((dupIndex) => (
-                    <div
-                      key={dupIndex}
-                      aria-hidden={dupIndex === 1 ? 'true' : undefined}
-                      className="flex items-stretch gap-3.5 sm:gap-4 pr-3.5 sm:pr-4 shrink-0"
-                    >
-                      {blueprintHighlights.map((item) => (
-                        <div
-                          key={`${dupIndex}-${item.id}`}
-                          data-highlight-card={item.id}
-                          onClick={() =>
-                            openLightbox(withBase(item.image), pick(item.title, lang), item.badge)
-                          }
-                          className="group relative w-[258px] sm:w-[324px] shrink-0 aspect-[16/10] rounded-xl overflow-hidden border border-neutral-200/90 dark:border-neutral-800 cursor-zoom-in bg-neutral-100 dark:bg-neutral-900 shadow-[0_6px_20px_-14px_rgba(0,0,0,0.28)]"
-                        >
-                          <img
-                            src={withBase(item.image)}
-                            alt={pick(item.title, lang)}
-                            draggable={false}
-                            className="w-full h-full object-cover scale-[1.03] group-hover:scale-100 transition-transform duration-500 ease-out"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                          <span className="absolute top-2.5 left-2.5 text-[9.5px] sm:text-[10px] font-mono uppercase tracking-wider px-2 sm:px-2.5 py-0.5 sm:py-1 rounded bg-black/75 text-white backdrop-blur-sm">
-                            {item.badge}
-                          </span>
-                          <div className="absolute bottom-2.5 sm:bottom-3 left-3 sm:left-3.5 right-3 sm:right-3.5">
-                            <h3 className="text-[11.5px] sm:text-[13px] font-semibold text-white leading-snug line-clamp-2">
-                              {pick(item.title, lang)}
-                            </h3>
+              <MobileCurtainBlock>
+                <div
+                  data-highlights-marquee="true"
+                  className="highlights-marquee-wrap relative mt-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+                >
+                  <div className="highlights-marquee-track py-0.5">
+                    {[0, 1].map((dupIndex) => (
+                      <div
+                        key={dupIndex}
+                        aria-hidden={dupIndex === 1 ? 'true' : undefined}
+                        className="flex items-stretch gap-3.5 sm:gap-4 pr-3.5 sm:pr-4 shrink-0"
+                      >
+                        {blueprintHighlights.map((item) => (
+                          <div
+                            key={`${dupIndex}-${item.id}`}
+                            data-highlight-card={item.id}
+                            onClick={() =>
+                              openLightbox(withBase(item.image), pick(item.title, lang), item.badge)
+                            }
+                            className="group relative w-[258px] sm:w-[324px] shrink-0 aspect-[16/10] rounded-xl overflow-hidden border border-neutral-200/90 dark:border-neutral-800 cursor-zoom-in bg-neutral-100 dark:bg-neutral-900 shadow-[0_6px_20px_-14px_rgba(0,0,0,0.28)]"
+                          >
+                            <img
+                              src={withBase(item.image)}
+                              alt={pick(item.title, lang)}
+                              draggable={false}
+                              className="w-full h-full object-cover scale-[1.03] group-hover:scale-100 transition-transform duration-500 ease-out"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                            <span className="absolute top-2.5 left-2.5 text-[9.5px] sm:text-[10px] font-mono uppercase tracking-wider px-2 sm:px-2.5 py-0.5 sm:py-1 rounded bg-black/75 text-white backdrop-blur-sm">
+                              {item.badge}
+                            </span>
+                            <div className="absolute bottom-2.5 sm:bottom-3 left-3 sm:left-3.5 right-3 sm:right-3.5">
+                              <h3 className="text-[11.5px] sm:text-[13px] font-semibold text-white leading-snug line-clamp-2">
+                                {pick(item.title, lang)}
+                              </h3>
+                            </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
+                        ))}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              </MobileCurtainBlock>
             </section>
 
             <div className="w-full h-[1px] my-4" style={dashedX} />
@@ -2051,32 +2058,34 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    {displayedMovies.map((movie) => (
-                      <div
-                        key={movie.title}
-                        onClick={() => navigateToView('anime')}
-                        className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 cursor-pointer bg-neutral-900"
-                      >
-                        <img
-                          src={withBase((movie.cover || '').replace(/^\//, ''))}
-                          alt={movie.title}
-                          className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-500"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                        {movie.year && (
-                          <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-mono text-white/90 backdrop-blur-sm">
-                            {movie.year}
-                          </span>
-                        )}
-                        <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                          <p className="text-xs font-semibold text-white leading-snug line-clamp-2">
-                            {movie.title}
-                          </p>
+                  <MobileCurtainBlock>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {displayedMovies.map((movie) => (
+                        <div
+                          key={movie.title}
+                          onClick={() => navigateToView('anime')}
+                          className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 cursor-pointer bg-neutral-900"
+                        >
+                          <img
+                            src={withBase((movie.cover || '').replace(/^\//, ''))}
+                            alt={movie.title}
+                            className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                          {movie.year && (
+                            <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-mono text-white/90 backdrop-blur-sm">
+                              {movie.year}
+                            </span>
+                          )}
+                          <div className="absolute bottom-2.5 left-2.5 right-2.5">
+                            <p className="text-xs font-semibold text-white leading-snug line-clamp-2">
+                              {movie.title}
+                            </p>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  </MobileCurtainBlock>
                 </div>
 
                 {/* 2. Interactive 3D Bookshelf (Middle — Between Movies and Music) */}
@@ -2098,56 +2107,58 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     </a>
                   </div>
 
-                  <div className="p-4 rounded-2xl border border-neutral-200/90 dark:border-neutral-800 space-y-3">
-                    <div className="flex flex-wrap gap-1.5">
-                      {musicScenes.map((s) => (
-                        <span
-                          key={s.scene}
-                          className="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-neutral-200/90 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300"
-                        >
-                          {s.scene}
-                        </span>
-                      ))}
-                    </div>
+                  <MobileCurtainBlock>
+                    <div className="p-4 rounded-2xl border border-neutral-200/90 dark:border-neutral-800 space-y-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {musicScenes.map((s) => (
+                          <span
+                            key={s.scene}
+                            className="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-neutral-200/90 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300"
+                          >
+                            {s.scene}
+                          </span>
+                        ))}
+                      </div>
 
-                    <div className="flex flex-wrap gap-1.5 items-center">
-                      {visibleArtists.map((artist) => (
-                        <span
-                          key={artist}
-                          className="text-xs px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700"
-                        >
-                          {artist}
-                        </span>
-                      ))}
-                      {allArtists.length > featuredArtists.length && (
-                        <button
-                          type="button"
-                          onClick={() => setShowAllMusicArtists((prev) => !prev)}
-                          className="text-xs px-2.5 py-1 rounded-md border border-neutral-200/90 dark:border-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
-                        >
-                          {showAllMusicArtists
-                            ? lang === 'id'
-                              ? 'Sembunyikan'
-                              : 'Show less'
-                            : `+${allArtists.length - featuredArtists.length} ${
-                                lang === 'id' ? 'artis lainnya' : 'more artists'
-                              }`}
-                        </button>
-                      )}
-                    </div>
+                      <div className="flex flex-wrap gap-1.5 items-center">
+                        {visibleArtists.map((artist) => (
+                          <span
+                            key={artist}
+                            className="text-xs px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700"
+                          >
+                            {artist}
+                          </span>
+                        ))}
+                        {allArtists.length > featuredArtists.length && (
+                          <button
+                            type="button"
+                            onClick={() => setShowAllMusicArtists((prev) => !prev)}
+                            className="text-xs px-2.5 py-1 rounded-md border border-neutral-200/90 dark:border-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
+                          >
+                            {showAllMusicArtists
+                              ? lang === 'id'
+                                ? 'Sembunyikan'
+                                : 'Show less'
+                              : `+${allArtists.length - featuredArtists.length} ${
+                                  lang === 'id' ? 'artis lainnya' : 'more artists'
+                                }`}
+                          </button>
+                        )}
+                      </div>
 
-                    <div className="pt-1">
-                      <AppleMusicCard
-                        trackId="home-sekian-terima-kasih"
-                        title={nowPlaying.title}
-                        artist={nowPlaying.artist}
-                        coverSrc={withBase(nowPlaying.cover.replace(/^\//, ''))}
-                        appleMusicUrl={nowPlaying.appleMusicUrl}
-                        previewUrl={nowPlaying.previewUrl}
-                        lang={lang}
-                      />
+                      <div className="pt-1">
+                        <AppleMusicCard
+                          trackId="home-sekian-terima-kasih"
+                          title={nowPlaying.title}
+                          artist={nowPlaying.artist}
+                          coverSrc={withBase(nowPlaying.cover.replace(/^\//, ''))}
+                          appleMusicUrl={nowPlaying.appleMusicUrl}
+                          previewUrl={nowPlaying.previewUrl}
+                          lang={lang}
+                        />
+                      </div>
                     </div>
-                  </div>
+                  </MobileCurtainBlock>
                 </div>
 
                 <div className="mt-6 flex justify-center">

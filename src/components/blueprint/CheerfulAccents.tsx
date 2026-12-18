@@ -107,91 +107,124 @@ export function BannerMoodPill({
 }
 
 /* ==========================================================================
-   2. LEFT MARGIN COMPANION (Blueprint Scroll Ruler + Redesigned Vinyl Player with Tommy)
+   2. LEFT MARGIN COMPANION (Blueprint Scroll Ruler + Redesigned Vinyl Player with Default Tommy)
    ========================================================================== */
-function VinylTommyCenterSvg() {
-  return (
-    <g>
-      {/* Miniature smiling Tommy circle label replacing the red vinyl center while playing */}
-      <circle cx="24" cy="24" r="6.9" fill="#fffaf2" />
-      {/* Tiny pixel-inspired ears */}
-      <path d="M19.3 21.4L20.1 18.7L22 20.4Z" fill="#f2a65a" stroke="#3a2a1f" strokeWidth="0.65" strokeLinejoin="round" />
-      <path d="M28.7 21.4L27.9 18.7L26 20.4Z" fill="#f2a65a" stroke="#3a2a1f" strokeWidth="0.65" strokeLinejoin="round" />
-      {/* Warm orange tabby forehead + cream face */}
-      <circle cx="24" cy="24.4" r="4.6" fill="#f2a65a" stroke="#3a2a1f" strokeWidth="0.7" />
-      <ellipse cx="24" cy="25.5" rx="3.4" ry="2.6" fill="#fffaf2" />
-      {/* Joyful ^ ^ smiling eyes */}
-      <path d="M21.4 24.4L22.2 23.6L23 24.4" stroke="#3a2a1f" strokeWidth="0.85" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <path d="M25 24.4L25.8 23.6L26.6 24.4" stroke="#3a2a1f" strokeWidth="0.85" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      {/* Rosy cheeks + cute nose & smile */}
-      <circle cx="21" cy="25.5" r="0.7" fill="#f48fa4" />
-      <circle cx="27" cy="25.5" r="0.7" fill="#f48fa4" />
-      <circle cx="24" cy="25.3" r="0.55" fill="#f07f95" />
-      <path d="M23.1 26.2Q24 27 24.9 26.2" stroke="#3a2a1f" strokeWidth="0.7" strokeLinecap="round" fill="none" />
-    </g>
-  );
-}
+const VINYL_FOLLOWUP_LINES: Record<Lang, string[]> = {
+  en: ['Hi, maybe some music?', 'Hi, want some tunes?', 'Hi, press play anytime~'],
+  id: ['Hai, dengerin lagu?', 'Hai, mau ditemenin musik?', 'Hai, klik piringannya yuk~'],
+};
 
-function VinylPerchedTommySvg() {
-  const [bigSmile, setBigSmile] = useState(true);
-  useEffect(() => {
-    const id = window.setInterval(() => setBigSmile((v) => !v), 2200);
-    return () => window.clearInterval(id);
-  }, []);
-
+/** Exact 1:1 pixel sprite matching default PeekingTommySvg in ProfileCatPet.tsx */
+function DefaultTommyPixels({ happy = false, wavingPaw = false }: { happy?: boolean; wavingPaw?: boolean }) {
   return (
-    <svg
-      viewBox="0 0 18 11"
-      width="30"
-      height="18"
-      shapeRendering="crispEdges"
-      className="block overflow-visible tommy-smile-bob"
-      aria-hidden="true"
-    >
+    <>
       {/* Ear Tips */}
       <rect x="1" y="0" width="3" height="2" fill="#3a2a1f" />
       <rect x="14" y="0" width="3" height="2" fill="#3a2a1f" />
+
       {/* Pink Inner Ears */}
       <rect x="1" y="2" width="1" height="2" fill="#3a2a1f" />
       <rect x="2" y="2" width="2" height="2" fill="#f4a6b8" />
       <rect x="4" y="2" width="1" height="2" fill="#3a2a1f" />
+
       <rect x="13" y="2" width="1" height="2" fill="#3a2a1f" />
       <rect x="14" y="2" width="2" height="2" fill="#f4a6b8" />
       <rect x="16" y="2" width="1" height="2" fill="#3a2a1f" />
-      {/* Head Outline & Tabby Forehead */}
-      <rect x="1" y="4" width="1" height="7" fill="#3a2a1f" />
-      <rect x="2" y="4" width="4" height="7" fill="#f2a65a" />
+
+      {/* Top Head Outline (with exact pink ear edge pixels) */}
+      <rect x="1" y="4" width="1" height="1" fill="#3a2a1f" />
+      <rect x="2" y="4" width="2" height="1" fill="#f2a65a" />
+      <rect x="4" y="4" width="1" height="1" fill="#f4a6b8" />
       <rect x="5" y="4" width="8" height="1" fill="#3a2a1f" />
+      <rect x="13" y="4" width="1" height="1" fill="#f4a6b8" />
+      <rect x="14" y="4" width="2" height="1" fill="#f2a65a" />
+      <rect x="16" y="4" width="1" height="1" fill="#3a2a1f" />
+
+      {/* Forehead + Tabby Stripes + Cream Blaze */}
+      <rect x="1" y="5" width="1" height="2" fill="#3a2a1f" />
+      <rect x="2" y="5" width="4" height="2" fill="#f2a65a" />
       <rect x="6" y="5" width="1" height="2" fill="#d98334" />
-      <rect x="7" y="5" width="4" height="6" fill="#fffaf2" />
+      <rect x="7" y="5" width="4" height="2" fill="#fffaf2" />
       <rect x="11" y="5" width="1" height="2" fill="#d98334" />
-      <rect x="12" y="4" width="4" height="7" fill="#f2a65a" />
-      <rect x="16" y="4" width="1" height="7" fill="#3a2a1f" />
-      <rect x="6" y="7" width="6" height="4" fill="#fffaf2" />
-      {/* Happy Smiling Eyes */}
-      {bigSmile ? (
+      <rect x="12" y="5" width="4" height="2" fill="#f2a65a" />
+      <rect x="16" y="5" width="1" height="2" fill="#3a2a1f" />
+
+      {/* Eye Band */}
+      <rect x="1" y="7" width="1" height="2" fill="#3a2a1f" />
+      <rect x="2" y="7" width="2" height="2" fill="#f2a65a" />
+      <rect x="7" y="7" width="4" height="2" fill="#fffaf2" />
+      <rect x="14" y="7" width="2" height="2" fill="#f2a65a" />
+      <rect x="16" y="7" width="1" height="2" fill="#3a2a1f" />
+
+      {happy ? (
         <>
-          <rect x="4" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="4" y="7" width="3" height="2" fill="#f2a65a" />
           <rect x="5" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="4" y="8" width="1" height="1" fill="#3a2a1f" />
           <rect x="6" y="8" width="1" height="1" fill="#3a2a1f" />
-          <rect x="11" y="8" width="1" height="1" fill="#3a2a1f" />
+
+          <rect x="11" y="7" width="3" height="2" fill="#f2a65a" />
           <rect x="12" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="11" y="8" width="1" height="1" fill="#3a2a1f" />
           <rect x="13" y="8" width="1" height="1" fill="#3a2a1f" />
         </>
       ) : (
         <>
-          <rect x="4" y="7" width="2" height="2" fill="#3a2a1f" />
-          <rect x="4" y="7" width="1" height="1" fill="#ffffff" />
-          <rect x="12" y="7" width="2" height="2" fill="#3a2a1f" />
-          <rect x="12" y="7" width="1" height="1" fill="#ffffff" />
+          <rect x="4" y="7" width="3" height="2" fill="#e9a23b" />
+          <rect x="5" y="7" width="1" height="2" fill="#3a2a1f" />
+          <rect x="11" y="7" width="3" height="2" fill="#e9a23b" />
+          <rect x="12" y="7" width="1" height="2" fill="#3a2a1f" />
         </>
       )}
-      {/* Rosy Cheeks & Happy Smile */}
-      <rect x="3" y="9" width="2" height="1" fill="#f48fa4" />
-      <rect x="13" y="9" width="2" height="1" fill="#f48fa4" />
-      <rect x="8" y="9" width="2" height="1" fill="#f07f95" />
-      <rect x="7" y="10" width="1" height="1" fill="#3a2a1f" />
-      <rect x="10" y="10" width="1" height="1" fill="#3a2a1f" />
+
+      {/* Cheeks + Full Pink Nose + Little White Paws */}
+      <rect x="1" y="9" width="1" height="2" fill="#3a2a1f" />
+      <rect x="2" y="9" width="2" height="1" fill="#f2a65a" />
+      <rect x="2" y="10" width="2" height="1" fill="#fffaf2" />
+      <rect x="4" y="9" width="3" height="2" fill={happy ? '#fda4af' : '#fbe1c7'} />
+      <rect x="7" y="9" width="1" height="2" fill="#fffaf2" />
+      <rect x="8" y="9" width="2" height="2" fill="#f4a6b8" />
+      <rect x="10" y="9" width="1" height="2" fill="#fffaf2" />
+      <rect x="11" y="9" width="3" height="2" fill={happy ? '#fda4af' : '#fbe1c7'} />
+      <rect x="14" y="9" width="2" height="1" fill="#f2a65a" />
+      <rect x="14" y="10" width="2" height="1" fill="#fffaf2" />
+      <rect x="16" y="9" width="1" height="2" fill="#3a2a1f" />
+
+      {wavingPaw && (
+        <>
+          <rect x="-1" y="6" width="2" height="3" fill="#fffaf2" />
+          <rect x="-2" y="6" width="1" height="3" fill="#3a2a1f" />
+          <rect x="-1" y="5" width="2" height="1" fill="#3a2a1f" />
+          <rect x="-1" y="7" width="1" height="1" fill="#f4a6b8" />
+        </>
+      )}
+    </>
+  );
+}
+
+function VinylTommyCenterSvg() {
+  return (
+    <g>
+      {/* Spinning miniature Default Tommy pixel disc replacing the terracotta vinyl center while playing */}
+      <circle cx="24" cy="24" r="7.2" fill="#fffaf2" />
+      <g transform="translate(18.6, 20.5) scale(0.6)" shapeRendering="crispEdges">
+        <DefaultTommyPixels happy />
+      </g>
+    </g>
+  );
+}
+
+function VinylPerchedTommySvg({ happy }: { happy: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 18 11"
+      width="32"
+      height="20"
+      shapeRendering="crispEdges"
+      className="block overflow-visible tommy-smile-bob"
+      aria-hidden="true"
+    >
+      <DefaultTommyPixels happy={happy} />
     </svg>
   );
 }
@@ -207,6 +240,9 @@ export function LeftMarginCompanion({
   const [isVinylPlaying, setIsVinylPlaying] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
   const [hideTommyBubble, setHideTommyBubble] = useState(false);
+  const [isVinylHovered, setIsVinylHovered] = useState(false);
+  const [promptVisible, setPromptVisible] = useState(false);
+  const [promptIdx, setPromptIdx] = useState(0);
   const hideTimerRef = useRef<number>(0);
   const pctRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -219,6 +255,42 @@ export function LeftMarginCompanion({
       setAudioProgress(playing ? state.progress : 0);
     });
   }, []);
+
+  // Periodic gentle follow-up cadence for "Hi, maybe some music?" with calm silent pauses in between
+  useEffect(() => {
+    if (isVinylPlaying) {
+      setPromptVisible(false);
+      return;
+    }
+
+    let showTimer = 0;
+    let hideTimer = 0;
+    let cancelled = false;
+
+    const runCycle = (delayBeforeShow: number, isFirst: boolean) => {
+      showTimer = window.setTimeout(() => {
+        if (cancelled) return;
+        if (!isFirst) {
+          setPromptIdx((prev) => (prev + 1) % VINYL_FOLLOWUP_LINES.en.length);
+        }
+        setPromptVisible(true);
+        hideTimer = window.setTimeout(() => {
+          if (cancelled) return;
+          setPromptVisible(false);
+          runCycle(15000, false);
+        }, 4200);
+      }, delayBeforeShow);
+    };
+
+    // Wait briefly after intro/mount, greet with "Hi, maybe some music?", pause 15s, then follow up gently
+    runCycle(1400, true);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(showTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [isVinylPlaying]);
 
   useEffect(() => {
     let rafId = 0;
@@ -295,6 +367,10 @@ export function LeftMarginCompanion({
   const ringCircumference = 2 * Math.PI * ringRadius;
   const displayProgress = isVinylPlaying ? Math.max(0.14, audioProgress) : 0;
   const ringDashOffset = ringCircumference * (1 - displayProgress);
+  const showBubbleNow = !isVinylPlaying && !hideTommyBubble && (promptVisible || isVinylHovered);
+  const activePromptText = isVinylHovered
+    ? VINYL_FOLLOWUP_LINES[lang][0]
+    : VINYL_FOLLOWUP_LINES[lang][promptIdx % VINYL_FOLLOWUP_LINES[lang].length];
 
   return (
     <div
@@ -341,39 +417,41 @@ export function LeftMarginCompanion({
           </div>
         </div>
 
-        {/* 2. Standalone Redesigned Vinyl Player (Idle: Perched Smiling Tommy + Bubble -> Playing: Tommy Becomes Spinning Center Disc!) */}
+        {/* 2. Standalone Redesigned Vinyl Player (Idle: Default Tommy + Follow-up Bubble -> Playing: Default Tommy Spinning Center Disc!) */}
         <div
           ref={vinylAnchorRef}
+          onMouseEnter={() => setIsVinylHovered(true)}
+          onMouseLeave={() => setIsVinylHovered(false)}
           className="relative flex flex-col items-center mt-5"
         >
-          {/* Perched Smiling Tommy + Speech Bubble Above Vinyl (Hidden smoothly while playing) */}
+          {/* Perched Default Tommy + Periodic Follow-Up Speech Bubble Above Vinyl */}
           <div
             data-vinyl-tommy-perch="true"
             data-visible={!isVinylPlaying ? 'true' : 'false'}
             aria-hidden="true"
-            className={`pointer-events-none select-none absolute bottom-[calc(100%-3px)] left-1/2 -translate-x-1/2 z-20 flex flex-col items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            className={`pointer-events-none select-none absolute bottom-[calc(100%-2px)] left-1/2 -translate-x-1/2 z-20 flex flex-col items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               isVinylPlaying
                 ? 'opacity-0 translate-y-3 scale-75'
                 : 'opacity-100 translate-y-0 scale-100'
             }`}
           >
-            {/* Tommy Default-Style Speech Bubble */}
+            {/* Tommy Default-Style Follow-Up Speech Bubble (Pauses calmly between prompts) */}
             <span
               data-vinyl-tommy-bubble="true"
-              data-hidden={hideTommyBubble || isVinylPlaying ? 'true' : 'false'}
-              className={`relative mb-1.5 px-2 py-[2.5px] rounded-[7px] bg-white/96 dark:bg-neutral-900/96 border border-[#b8b2ac] dark:border-neutral-600 shadow-[0_3px_10px_rgba(0,0,0,0.16)] text-[9.5px] font-mono font-medium leading-tight text-neutral-700 dark:text-neutral-200 whitespace-nowrap transition-all duration-300 ${
-                hideTommyBubble || isVinylPlaying
+              data-hidden={!showBubbleNow ? 'true' : 'false'}
+              className={`relative mb-1.5 -translate-x-3 xl:translate-x-0 px-2 py-[2.5px] rounded-[7px] bg-white/96 dark:bg-neutral-900/96 border border-[#b8b2ac] dark:border-neutral-600 shadow-[0_3px_10px_rgba(0,0,0,0.16)] text-[9.5px] font-mono font-medium leading-tight text-neutral-700 dark:text-neutral-200 whitespace-nowrap transition-all duration-300 ${
+                !showBubbleNow
                   ? 'opacity-0 -translate-y-1 scale-90'
                   : 'opacity-100 translate-y-0 scale-100'
               }`}
             >
-              {lang === 'id' ? 'dengerin lagu?' : 'maybe some music?'}
+              {activePromptText}
               <span
                 aria-hidden="true"
-                className="absolute -bottom-[4px] left-1/2 -translate-x-1/2 w-[6px] h-[6px] bg-white/96 dark:bg-neutral-900/96 border-r border-b border-[#b8b2ac] dark:border-neutral-600 rotate-45"
+                className="absolute -bottom-[4px] left-[calc(50%+12px)] xl:left-1/2 -translate-x-1/2 w-[6px] h-[6px] bg-white/96 dark:bg-neutral-900/96 border-r border-b border-[#b8b2ac] dark:border-neutral-600 rotate-45"
               />
             </span>
-            <VinylPerchedTommySvg />
+            <VinylPerchedTommySvg happy={showBubbleNow} />
           </div>
 
           {/* Vinyl Turntable Card Button (Groove · Sheen · Live Progress Ring · Tonearm) */}
@@ -448,7 +526,7 @@ export function LeftMarginCompanion({
                   fillOpacity="0.12"
                 />
 
-                {/* Center Disc: Terracotta Orange Label when Idle -> Miniature Smiling Tommy Disc when Playing! */}
+                {/* Center Disc: Terracotta Orange Label when Idle -> Miniature Default Tommy Disc when Playing! */}
                 {isVinylPlaying ? (
                   <VinylTommyCenterSvg />
                 ) : (
@@ -481,7 +559,7 @@ export function LeftMarginCompanion({
 }
 
 /* ==========================================================================
-   3. RIGHT MARGIN WAVE / HIGH-FIVE COUNTER WITH INTERACTIVE TOMMY
+   3. RIGHT MARGIN WAVE / HIGH-FIVE COUNTER WITH INTERACTIVE DEFAULT TOMMY
    ========================================================================== */
 const WAVE_REPLIES = {
   id: ['Meong! Halo!', 'Makasih udah nyapa!', 'High-five~!', 'Purr~ semangat ya!'],
@@ -502,9 +580,9 @@ const CONFETTI_ANGLES = [
 function WaveTommySvg({ excited }: { excited: boolean }) {
   return (
     <svg
-      viewBox="0 0 18 12"
-      width="19"
-      height="13"
+      viewBox="0 0 18 11"
+      width="20"
+      height="12"
       shapeRendering="crispEdges"
       className={`shrink-0 overflow-visible transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         excited
@@ -520,56 +598,7 @@ function WaveTommySvg({ excited }: { excited: boolean }) {
           <rect x="15" y="-1" width="3" height="1" fill="#f59e0b" />
         </>
       )}
-      {/* Ear Tips */}
-      <rect x="1" y="0" width="3" height="2" fill="#3a2a1f" />
-      <rect x="14" y="0" width="3" height="2" fill="#3a2a1f" />
-      {/* Pink Inner Ears */}
-      <rect x="1" y="2" width="1" height="2" fill="#3a2a1f" />
-      <rect x="2" y="2" width="2" height="2" fill="#f4a6b8" />
-      <rect x="4" y="2" width="1" height="2" fill="#3a2a1f" />
-      <rect x="13" y="2" width="1" height="2" fill="#3a2a1f" />
-      <rect x="14" y="2" width="2" height="2" fill="#f4a6b8" />
-      <rect x="16" y="2" width="1" height="2" fill="#3a2a1f" />
-      {/* Head Outline & Tabby Forehead */}
-      <rect x="1" y="4" width="1" height="7" fill="#3a2a1f" />
-      <rect x="2" y="4" width="4" height="7" fill="#f2a65a" />
-      <rect x="5" y="4" width="8" height="1" fill="#3a2a1f" />
-      <rect x="6" y="5" width="1" height="2" fill="#d98334" />
-      <rect x="7" y="5" width="4" height="6" fill="#fffaf2" />
-      <rect x="11" y="5" width="1" height="2" fill="#d98334" />
-      <rect x="12" y="4" width="4" height="7" fill="#f2a65a" />
-      <rect x="16" y="4" width="1" height="7" fill="#3a2a1f" />
-      <rect x="6" y="7" width="6" height="4" fill="#fffaf2" />
-      <rect x="2" y="11" width="14" height="1" fill="#3a2a1f" />
-      {/* Eyes: Bright idle -> Joyful ^ ^ smile when clicked */}
-      {excited ? (
-        <>
-          <rect x="4" y="8" width="1" height="1" fill="#3a2a1f" />
-          <rect x="5" y="7" width="1" height="1" fill="#3a2a1f" />
-          <rect x="6" y="8" width="1" height="1" fill="#3a2a1f" />
-          <rect x="11" y="8" width="1" height="1" fill="#3a2a1f" />
-          <rect x="12" y="7" width="1" height="1" fill="#3a2a1f" />
-          <rect x="13" y="8" width="1" height="1" fill="#3a2a1f" />
-          {/* Cute Raised Waving Paw */}
-          <rect x="-1" y="6" width="2" height="3" fill="#fffaf2" />
-          <rect x="-2" y="6" width="1" height="3" fill="#3a2a1f" />
-          <rect x="-1" y="5" width="2" height="1" fill="#3a2a1f" />
-          <rect x="-1" y="7" width="1" height="1" fill="#f48fa4" />
-        </>
-      ) : (
-        <>
-          <rect x="4" y="7" width="2" height="2" fill="#3a2a1f" />
-          <rect x="4" y="7" width="1" height="1" fill="#ffffff" />
-          <rect x="12" y="7" width="2" height="2" fill="#3a2a1f" />
-          <rect x="12" y="7" width="1" height="1" fill="#ffffff" />
-        </>
-      )}
-      {/* Rosy Cheeks, Nose & Smile */}
-      <rect x="3" y="9" width="2" height="1" fill={excited ? '#fb7185' : '#f48fa4'} />
-      <rect x="13" y="9" width="2" height="1" fill={excited ? '#fb7185' : '#f48fa4'} />
-      <rect x="8" y="9" width="2" height="1" fill="#f07f95" />
-      <rect x="7" y="10" width="1" height="1" fill="#3a2a1f" />
-      <rect x="10" y="10" width="1" height="1" fill="#3a2a1f" />
+      <DefaultTommyPixels happy={excited} wavingPaw={excited} />
     </svg>
   );
 }

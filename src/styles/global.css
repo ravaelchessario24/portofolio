@@ -1879,36 +1879,37 @@ html.tommy-cursor-stolen * {
   will-change: auto;
 }
 
-/* Mobile-Only Lightweight Editorial Curtain Lift Reveal */
-.mobile-curtain-reveal {
-  display: inline-block;
-  vertical-align: baseline;
+/* Mobile-Only (< 768px) UI/UX Content Curtain Lift Reveal */
+.mobile-curtain-block {
+  position: relative;
 }
 
-.mobile-curtain-reveal[data-mobile-curtain="armed"] {
-  opacity: 0;
-  transform: translate3d(0, 14px, 0);
-  clip-path: inset(0 0 100% 0);
-  will-change: clip-path, transform, opacity;
-  transition: none;
-}
+@media (max-width: 767px) {
+  .mobile-curtain-block[data-mobile-curtain-block="armed"] {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.985);
+    clip-path: inset(0 0 28% 0 round 16px);
+    will-change: clip-path, transform, opacity;
+    transition: none;
+  }
 
-.mobile-curtain-reveal[data-mobile-curtain="revealing"] {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-  clip-path: inset(-4px 0 -14% 0);
-  will-change: clip-path, transform, opacity;
-  transition:
-    clip-path 560ms cubic-bezier(0.76, 0, 0.24, 1),
-    transform 560ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 380ms ease-out;
-}
+  .mobile-curtain-block[data-mobile-curtain-block="revealing"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0 0 0% 0 round 16px);
+    will-change: clip-path, transform, opacity;
+    transition:
+      clip-path 620ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 420ms ease-out;
+  }
 
-.mobile-curtain-reveal[data-mobile-curtain="done"] {
-  opacity: 1;
-  transform: none;
-  clip-path: none;
-  will-change: auto;
+  .mobile-curtain-block[data-mobile-curtain-block="done"] {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    will-change: auto;
+  }
 }
 
 /* Dynamic Day/Night Habitat Banner + Inline Clock Tick + Handwritten Caption */
@@ -2193,7 +2194,7 @@ html.tommy-cursor-stolen * {
   .mob-editorial-sheet,
   .intro-editorial-curtain,
   .hero-stagger,
-  .mobile-curtain-reveal,
+  .mobile-curtain-block,
   .hey-arrow-path,
   .hey-arrow-head,
   .hey-caption-reveal {
@@ -2207,7 +2208,7 @@ html.tommy-cursor-stolen * {
     opacity: 1 !important;
     transform: translate3d(0, 2px, 0) rotate(-2deg) !important;
   }
-  .mobile-curtain-reveal[data-mobile-curtain="armed"] {
+  .mobile-curtain-block[data-mobile-curtain-block="armed"] {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;

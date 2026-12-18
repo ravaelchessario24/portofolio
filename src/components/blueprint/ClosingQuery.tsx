@@ -7,7 +7,7 @@ import {
   pick,
 } from './blueprintData';
 import { isSoundEnabled, triggerHapticAndSound } from '../../lib/feedback';
-import { MobileCurtainReveal } from './MobileCurtainReveal';
+import { MobileCurtainBlock, MobileCurtainReveal } from './MobileCurtainReveal';
 
 type QueryState = 'idle' | 'running' | 'done';
 
@@ -181,10 +181,11 @@ export function ClosingQuery({ lang }: ClosingQueryProps) {
       </h2>
 
       {/* Monochrome SQL Card */}
-      <div
-        ref={cardRef}
-        className="mt-8 max-w-[720px] w-full mx-auto rounded-[16px] bg-[#0a0a0a] text-[#fafafa] overflow-hidden text-left border border-transparent dark:border-white/[0.12]"
-      >
+      <MobileCurtainBlock className="mt-8 max-w-[720px] w-full mx-auto">
+        <div
+          ref={cardRef}
+          className="w-full rounded-[16px] bg-[#0a0a0a] text-[#fafafa] overflow-hidden text-left border border-transparent dark:border-white/[0.12]"
+        >
         {/* Localized SQL Code */}
         <pre className="m-0 p-[24px] font-mono text-[13px] sm:text-[14px] leading-[1.9] text-[#d4d4d4] overflow-x-auto">
           <code>
@@ -318,7 +319,8 @@ export function ClosingQuery({ lang }: ClosingQueryProps) {
             </button>
           )}
         </div>
-      </div>
+        </div>
+      </MobileCurtainBlock>
     </section>
   );
 }
