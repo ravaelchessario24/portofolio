@@ -26,6 +26,7 @@ import {
 import { LiquidGlassIntro } from './blueprint/LiquidGlassIntro';
 import { MobileCurtainBlock, MobileCurtainReveal } from './blueprint/MobileCurtainReveal';
 import {
+  FooterTommyBadge,
   LeftMarginCompanion,
   RightWaveWidget,
 } from './blueprint/CheerfulAccents';
@@ -2264,21 +2265,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     {footerCopy.dot ? (
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                     ) : (
-                      <svg
-                        viewBox="0 0 20 20"
-                        className="footer-wave-hand w-3.5 h-3.5 text-amber-500 origin-bottom-right"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="M12.5 5.5V3.8a1.2 1.2 0 1 1 2.4 0v5.7" />
-                        <path d="M10.1 5V2.8a1.2 1.2 0 1 1 2.4 0v4.2" />
-                        <path d="M7.7 6V4.2a1.2 1.2 0 1 1 2.4 0v3.3" />
-                        <path d="M7.7 9.5V7.8a1.2 1.2 0 1 0-2.4 0v4.1c0 3 2.3 5.3 5.2 5.3 2.8 0 4.8-2.1 4.8-5.1V8.4a1.2 1.2 0 1 0-2.4 0" />
-                      </svg>
+                      <FooterTommyBadge />
                     )}
                     <span>{footerCopy.kicker}</span>
                   </div>

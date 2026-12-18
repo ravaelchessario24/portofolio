@@ -603,6 +603,44 @@ function WaveTommySvg({ excited }: { excited: boolean }) {
   );
 }
 
+/** Idle animated miniature Default Tommy for the "END OF PAGE" footer kicker */
+export function FooterTommyBadge() {
+  const [phase, setPhase] = useState<'idle' | 'happy' | 'wave'>('idle');
+
+  useEffect(() => {
+    const seq: Array<'idle' | 'happy' | 'wave'> = ['idle', 'happy', 'idle', 'wave'];
+    let idx = 0;
+    const id = window.setInterval(() => {
+      idx = (idx + 1) % seq.length;
+      setPhase(seq[idx]);
+    }, 1800);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const isHappy = phase === 'happy' || phase === 'wave';
+  const isWaving = phase === 'wave';
+
+  return (
+    <svg
+      viewBox="0 0 18 11"
+      width="20"
+      height="12"
+      shapeRendering="crispEdges"
+      data-footer-tommy="true"
+      className="shrink-0 overflow-visible tommy-smile-bob"
+      aria-hidden="true"
+    >
+      {isWaving && (
+        <>
+          <rect x="16" y="-2" width="1" height="3" fill="#f59e0b" />
+          <rect x="15" y="-1" width="3" height="1" fill="#f59e0b" />
+        </>
+      )}
+      <DefaultTommyPixels happy={isHappy} wavingPaw={isWaving} />
+    </svg>
+  );
+}
+
 export function RightWaveWidget({ lang }: { lang: Lang }) {
   const [count, setCount] = useState<number>(24);
   const [burstKey, setBurstKey] = useState<number>(0);
