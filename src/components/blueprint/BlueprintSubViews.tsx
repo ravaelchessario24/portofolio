@@ -668,7 +668,7 @@ export function ExperienceTimelineView({
 }
 
 /* ============================================================================
-   4. ALL HIGHLIGHTS VIEW (/highlights - 2 Verified Training Certifications)
+   4. ALL HIGHLIGHTS VIEW (/highlights - Achievements & Verified Certifications)
    ============================================================================ */
 export function AllHighlightsView({
   lang,
@@ -694,8 +694,8 @@ export function AllHighlightsView({
         </button>
         <h1 className="mt-3 text-xl md:text-2xl font-bold tracking-tight">
           {lang === 'id'
-            ? 'Highlights: Sertifikasi Pelatihan Profesional'
-            : 'Highlights: Professional Training Certifications'}
+            ? 'Highlights: Pencapaian & Sertifikasi'
+            : 'Highlights: Achievements & Certifications'}
         </h1>
       </div>
 
@@ -764,7 +764,7 @@ export function AllAnimeMusicView({
   onBack: () => void;
 }) {
   const [selectedAnime, setSelectedAnime] = useState<AnimeItem | null>(null);
-  const [zoomedInlinePhoto, setZoomedInlinePhoto] = useState<'then' | 'now' | null>(null);
+  const [zoomedInlineMedia, setZoomedInlineMedia] = useState<'then' | 'now' | 'bike' | null>(null);
   const [artistAnim, setArtistAnim] = useState<{
     idx: number;
     prevIdx: number | null;
@@ -783,13 +783,13 @@ export function AllAnimeMusicView({
   }, []);
 
   useEffect(() => {
-    if (!zoomedInlinePhoto) return;
+    if (!zoomedInlineMedia) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setZoomedInlinePhoto(null);
+      if (e.key === 'Escape') setZoomedInlineMedia(null);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [zoomedInlinePhoto]);
+  }, [zoomedInlineMedia]);
 
   const advanceRollingArtist = () => {
     triggerHapticAndSound('tap');
@@ -800,26 +800,27 @@ export function AllAnimeMusicView({
     }));
   };
 
-  const toggleInlinePhoto = (which: 'then' | 'now') => {
+  const toggleInlineMedia = (which: 'then' | 'now' | 'bike') => {
     triggerHapticAndSound('tap');
-    setZoomedInlinePhoto((prev) => (prev === which ? null : which));
+    setZoomedInlineMedia((prev) => (prev === which ? null : which));
   };
 
   const thenPhotoSrc = withBase('images/ravael-then.webp');
   const nowPhotoSrc = withBase('images/ravael-now.webp');
+  const bikeVideoSrc = withBase('videos/gowes-strava.mp4');
+  const bikePosterSrc = withBase('videos/gowes-strava-poster.webp');
 
   const inlineThenPhoto = (
     <button
       type="button"
       data-inline-photo="then"
-      onClick={() => toggleInlinePhoto('then')}
-      aria-label={lang === 'id' ? 'Perbesar foto masa kecil (Then)' : 'Zoom in childhood photo (Then)'}
-      title="Then"
+      onClick={() => toggleInlineMedia('then')}
+      aria-label={lang === 'id' ? 'Perbesar foto masa kecil' : 'Zoom in childhood photo'}
       className="inline-photo-then relative inline-flex align-middle mx-1.5 -my-2 w-[36px] h-[40px] sm:w-[44px] sm:h-[48px] rounded-[10px] p-[2px] bg-white dark:bg-neutral-800 ring-1 ring-black/[0.12] dark:ring-white/[0.16] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.34)] cursor-pointer transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
     >
       <img
         src={thenPhotoSrc}
-        alt="Then"
+        alt="Ravael childhood"
         draggable={false}
         className="w-full h-full object-cover rounded-[8px]"
       />
@@ -830,16 +831,36 @@ export function AllAnimeMusicView({
     <button
       type="button"
       data-inline-photo="now"
-      onClick={() => toggleInlinePhoto('now')}
-      aria-label={lang === 'id' ? 'Perbesar foto sekarang (Now)' : 'Zoom in current photo (Now)'}
-      title="Now"
+      onClick={() => toggleInlineMedia('now')}
+      aria-label={lang === 'id' ? 'Perbesar foto sekarang' : 'Zoom in current photo'}
       className="inline-photo-now relative inline-flex align-middle mx-1.5 -my-2 w-[36px] h-[40px] sm:w-[44px] sm:h-[48px] rounded-[10px] p-[2px] bg-white dark:bg-neutral-800 ring-1 ring-black/[0.12] dark:ring-white/[0.16] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.34)] cursor-pointer transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
     >
       <img
         src={nowPhotoSrc}
-        alt="Now"
+        alt="Ravael portrait"
         draggable={false}
         className="w-full h-full object-cover rounded-[8px]"
+      />
+    </button>
+  );
+
+  const inlineBikeVideo = (
+    <button
+      type="button"
+      data-inline-photo="bike"
+      onClick={() => toggleInlineMedia('bike')}
+      aria-label={lang === 'id' ? 'Perbesar klip bersepeda' : 'Zoom in biking clip'}
+      className="inline-photo-bike relative inline-flex align-middle mx-1.5 -my-2 w-[36px] h-[40px] sm:w-[44px] sm:h-[48px] rounded-[10px] p-[2px] bg-white dark:bg-neutral-800 ring-1 ring-black/[0.12] dark:ring-white/[0.16] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.34)] cursor-pointer transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+    >
+      <video
+        src={bikeVideoSrc}
+        poster={bikePosterSrc}
+        autoPlay
+        loop
+        muted
+        playsInline
+        disablePictureInPicture
+        className="w-full h-full object-cover rounded-[8px] pointer-events-none"
       />
     </button>
   );
@@ -925,7 +946,7 @@ export function AllAnimeMusicView({
       <div className="w-full h-[1px]" style={dashedX} />
 
       {/* ====================================================================
-          ABOUT ME EDITORIAL STORY (Full-Width Type + Inline Micro-Frames + Signature & Memories Folder Row)
+          ABOUT ME EDITORIAL STORY (Full-Width Type + Inline Micro-Frames + Looping Biking Video + Signature & Memories Folder Row)
           ==================================================================== */}
       <section
         data-about-story="true"
@@ -969,7 +990,11 @@ export function AllAnimeMusicView({
                   menjaga sistem tetap tenang tanpa drama, dan merangkai sudut internet yang
                   rapi seperti halaman ini. Begitu laptop ditutup, biasanya aku lagi berburu es
                   kopi enak, nonton balapan F1 di Minggu malam, muter LANY atau{' '}
-                  {rollingArtistSlot}, atau tenggelam dalam film dan buku favorit.
+                  {rollingArtistSlot}, tenggelam dalam film dan buku favorit, atau{' '}
+                  <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                    terkadang bersepeda
+                  </span>
+                  {inlineBikeVideo}.
                 </p>
               </>
             ) : (
@@ -993,7 +1018,11 @@ export function AllAnimeMusicView({
                   everyday systems calm under pressure, and crafting clean little corners of the
                   internet like this one. Once the laptop closes, you&apos;ll usually catch me
                   hunting for good iced coffee, watching Formula 1 Sundays, replaying LANY or{' '}
-                  {rollingArtistSlot}, and getting lost in a great film or book.
+                  {rollingArtistSlot}, getting lost in a great film or book, or{' '}
+                  <span className="font-medium text-neutral-900 dark:text-neutral-100">
+                    sometimes biking
+                  </span>
+                  {inlineBikeVideo}.
                 </p>
               </>
             )}
@@ -1048,16 +1077,20 @@ export function AllAnimeMusicView({
         </div>
       </section>
 
-      {/* Modest Spring Zoom Popover for Inline Then & Now Photos (Not Full-Screen Huge) */}
-      {zoomedInlinePhoto && (
+      {/* Modest Spring Zoom Popover for Inline Photos & Looping Biking Video (Clean, No Text Badges) */}
+      {zoomedInlineMedia && (
         <div
           role="dialog"
           aria-modal="true"
           data-inline-photo-zoom="true"
-          aria-label={zoomedInlinePhoto === 'then' ? 'Then photo preview' : 'Now photo preview'}
+          aria-label={
+            zoomedInlineMedia === 'bike'
+              ? 'Biking clip preview'
+              : 'About Me photo preview'
+          }
           onClick={() => {
             triggerHapticAndSound('tap');
-            setZoomedInlinePhoto(null);
+            setZoomedInlineMedia(null);
           }}
           className="fixed inset-0 z-50 bg-black/22 dark:bg-black/52 backdrop-blur-[3px] flex items-center justify-center p-4"
         >
@@ -1066,20 +1099,34 @@ export function AllAnimeMusicView({
             onClick={(e) => {
               e.stopPropagation();
               triggerHapticAndSound('tap');
-              setZoomedInlinePhoto(null);
+              setZoomedInlineMedia(null);
             }}
             className="inline-photo-zoom-card relative w-[208px] sm:w-[228px] p-2 rounded-[20px] bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/[0.14] shadow-[0_24px_56px_-16px_rgba(0,0,0,0.42)] cursor-zoom-out text-left focus:outline-none"
           >
-            <div className="relative aspect-[4/5] w-full rounded-[13px] overflow-hidden bg-neutral-100 dark:bg-neutral-950">
-              <img
-                src={zoomedInlinePhoto === 'then' ? thenPhotoSrc : nowPhotoSrc}
-                alt={zoomedInlinePhoto === 'then' ? 'Then' : 'Now'}
-                draggable={false}
-                className="w-full h-full object-cover"
-              />
-              <span className="absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[10.5px] font-mono bg-white/90 dark:bg-neutral-950/82 text-neutral-900 dark:text-neutral-100 border border-black/[0.06] dark:border-white/[0.1] backdrop-blur-md">
-                {zoomedInlinePhoto === 'then' ? 'Then' : 'Now'}
-              </span>
+            <div
+              className={`relative ${
+                zoomedInlineMedia === 'bike' ? 'aspect-square' : 'aspect-[4/5]'
+              } w-full rounded-[13px] overflow-hidden bg-neutral-100 dark:bg-neutral-950`}
+            >
+              {zoomedInlineMedia === 'bike' ? (
+                <video
+                  src={bikeVideoSrc}
+                  poster={bikePosterSrc}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  disablePictureInPicture
+                  className="w-full h-full object-cover pointer-events-none"
+                />
+              ) : (
+                <img
+                  src={zoomedInlineMedia === 'then' ? thenPhotoSrc : nowPhotoSrc}
+                  alt="Ravael portrait"
+                  draggable={false}
+                  className="w-full h-full object-cover"
+                />
+              )}
             </div>
           </button>
         </div>

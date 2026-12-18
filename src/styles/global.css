@@ -2084,8 +2084,14 @@ html.tommy-cursor-stolen * {
   will-change: transform;
 }
 
+.inline-photo-bike {
+  animation: inline-photo-float-then 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
 .inline-photo-then:hover,
-.inline-photo-now:hover {
+.inline-photo-now:hover,
+.inline-photo-bike:hover {
   animation-play-state: paused;
   transform: translate3d(0, -2.5px, 0) scale(1.14) rotate(0deg);
 }
@@ -2096,6 +2102,34 @@ html.tommy-cursor-stolen * {
 
 .tommy-smile-bob {
   animation: tommy-smile-bob 2.2s ease-in-out infinite;
+}
+
+/* Highlights Continuous Left-Sliding Showcase Marquee (Desktop & Mobile) */
+@keyframes highlights-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.highlights-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: highlights-marquee-left 28s linear infinite;
+  will-change: transform;
+}
+
+.highlights-marquee-wrap:hover .highlights-marquee-track,
+.highlights-marquee-wrap:active .highlights-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (max-width: 639px) {
+  .highlights-marquee-track {
+    animation-duration: 24s;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2197,8 +2231,10 @@ html.tommy-cursor-stolen * {
   .habitat-firefly,
   .inline-photo-then,
   .inline-photo-now,
+  .inline-photo-bike,
   .inline-photo-zoom-card,
-  .tommy-smile-bob {
+  .tommy-smile-bob,
+  .highlights-marquee-track {
     animation: none !important;
   }
   .hero-role-exit,

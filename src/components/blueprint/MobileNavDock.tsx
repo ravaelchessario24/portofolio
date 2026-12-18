@@ -63,7 +63,7 @@ export function MobileNavDock({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  const showTopAction = view === 'home' ? !isAtTop : true;
+  const showTopAction = view === 'home' && !isAtTop;
 
   const activeKey = useMemo<DockTabKey | 'none'>(() => {
     if (view === 'contact') return 'contact';
@@ -114,7 +114,7 @@ export function MobileNavDock({
   if (!isMobileViewport) return null;
 
   const navTabClass = (isActive: boolean) =>
-    `relative z-10 inline-flex items-center justify-center gap-1 sm:gap-1.5 h-[32px] sm:h-[36px] px-2.5 sm:px-3.5 rounded-full text-[10.5px] sm:text-[12.5px] tracking-[-0.015em] whitespace-nowrap transition-colors duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.95] cursor-pointer shrink-0 select-none ${
+    `relative z-10 inline-flex items-center justify-center gap-1 sm:gap-1.5 h-[32px] sm:h-[36px] px-2.5 sm:px-3.5 rounded-full text-[10.5px] sm:text-[12.5px] tracking-[-0.015em] whitespace-nowrap transition-colors duration-200 ease-out active:scale-[0.95] cursor-pointer shrink-0 select-none ${
       isActive
         ? 'text-white dark:text-neutral-950 font-semibold'
         : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white font-medium'
@@ -143,7 +143,7 @@ export function MobileNavDock({
             }}
             className={`pointer-events-none absolute left-0 top-0 bottom-0 rounded-full bg-gradient-to-b from-neutral-800 to-neutral-950 dark:from-white dark:to-neutral-200 shadow-[0_3px_10px_-2px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.2)] will-change-[transform,width,opacity] ${
               hasMeasuredRef.current
-                ? 'transition-[transform,width,opacity] duration-[360ms] ease-[cubic-bezier(0.32,0.72,0,1)]'
+                ? 'transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.25,0.9,0.3,1)]'
                 : ''
             }`}
           />

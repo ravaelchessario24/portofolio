@@ -107,96 +107,94 @@ export function BannerMoodPill({
 }
 
 /* ==========================================================================
-   2. LEFT MARGIN COMPANION (Blueprint Scroll Ruler + 3 Personal Doodle Stickers)
+   2. LEFT MARGIN COMPANION (Blueprint Scroll Ruler + Redesigned Vinyl Player with Tommy)
    ========================================================================== */
-interface StickerItem {
-  id: 'coffee' | 'f1' | 'vinyl';
-  note: { id: string; en: string };
-  tilt: string;
-  renderSvg: () => React.ReactNode;
+function VinylTommyCenterSvg() {
+  return (
+    <g>
+      {/* Miniature smiling Tommy circle label replacing the red vinyl center while playing */}
+      <circle cx="24" cy="24" r="6.9" fill="#fffaf2" />
+      {/* Tiny pixel-inspired ears */}
+      <path d="M19.3 21.4L20.1 18.7L22 20.4Z" fill="#f2a65a" stroke="#3a2a1f" strokeWidth="0.65" strokeLinejoin="round" />
+      <path d="M28.7 21.4L27.9 18.7L26 20.4Z" fill="#f2a65a" stroke="#3a2a1f" strokeWidth="0.65" strokeLinejoin="round" />
+      {/* Warm orange tabby forehead + cream face */}
+      <circle cx="24" cy="24.4" r="4.6" fill="#f2a65a" stroke="#3a2a1f" strokeWidth="0.7" />
+      <ellipse cx="24" cy="25.5" rx="3.4" ry="2.6" fill="#fffaf2" />
+      {/* Joyful ^ ^ smiling eyes */}
+      <path d="M21.4 24.4L22.2 23.6L23 24.4" stroke="#3a2a1f" strokeWidth="0.85" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M25 24.4L25.8 23.6L26.6 24.4" stroke="#3a2a1f" strokeWidth="0.85" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {/* Rosy cheeks + cute nose & smile */}
+      <circle cx="21" cy="25.5" r="0.7" fill="#f48fa4" />
+      <circle cx="27" cy="25.5" r="0.7" fill="#f48fa4" />
+      <circle cx="24" cy="25.3" r="0.55" fill="#f07f95" />
+      <path d="M23.1 26.2Q24 27 24.9 26.2" stroke="#3a2a1f" strokeWidth="0.7" strokeLinecap="round" fill="none" />
+    </g>
+  );
 }
 
-const PERSONAL_STICKERS: StickerItem[] = [
-  {
-    id: 'coffee',
-    note: { id: 'Bahan bakar ngoding', en: 'Iced coffee fueled' },
-    tilt: '-rotate-[5deg]',
-    renderSvg: () => (
-      <svg viewBox="0 0 28 28" className="w-6 h-6" fill="none" aria-hidden="true">
-        {/* Straw */}
-        <path d="M16.5 3.5L14.5 11" stroke="#18181b" strokeWidth="1.8" strokeLinecap="round" className="dark:stroke-neutral-100" />
-        {/* Cup lid */}
-        <path d="M8 10.5C8 8.3 10.7 6.8 14 6.8C17.3 6.8 20 8.3 20 10.5H8Z" fill="#fafafa" stroke="#18181b" strokeWidth="1.5" className="dark:fill-neutral-800 dark:stroke-neutral-200" />
-        {/* Cup body */}
-        <path d="M8.5 10.5H19.5L18.1 23.2C18 24 17.3 24.5 16.5 24.5H11.5C10.7 24.5 10 24 9.9 23.2L8.5 10.5Z" fill="#fef3c7" stroke="#18181b" strokeWidth="1.5" strokeLinejoin="round" className="dark:fill-amber-950/60 dark:stroke-neutral-200" />
-        {/* Coffee fill */}
-        <path d="M9.5 15.5H18.5L17.8 22.8C17.7 23.3 17.2 23.6 16.6 23.6H11.4C10.8 23.6 10.3 23.3 10.2 22.8L9.5 15.5Z" fill="#92400e" />
-        {/* Ice cubes */}
-        <rect x="11" y="13" width="3" height="2.6" rx="0.6" transform="rotate(-8 11 13)" fill="#ffffff" fillOpacity="0.9" />
-        <rect x="14.5" y="14.2" width="2.8" height="2.4" rx="0.6" transform="rotate(10 14.5 14.2)" fill="#ffffff" fillOpacity="0.85" />
-      </svg>
-    ),
-  },
-  {
-    id: 'f1',
-    note: { id: 'Max Verstappen #1 · Simply lovely!', en: 'Max Verstappen #1 · Simply lovely!' },
-    tilt: 'rotate-[4deg]',
-    renderSvg: () => (
-      <svg viewBox="0 0 32 32" className="w-[26px] h-[26px]" fill="none" aria-hidden="true">
-        {/* Crisp White Helmet Base Shell (Max Verstappen Signature White & Navy) */}
-        <path
-          d="M5.5 17.5C5.5 10.6 10.1 6 16.4 6C22.4 6 26.2 9.8 26.4 16L26.6 21C26.6 22.8 25.3 24 23.6 24H12.4C8.4 24 5.5 21.5 5.5 17.5Z"
-          fill="#ffffff"
-          stroke="#18181b"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          className="dark:stroke-neutral-200"
-        />
-        {/* Oracle Red Bull Deep Navy Crown & Rear Aero Fin */}
-        <path
-          d="M8.8 9.2C11.1 7.1 13.7 6.3 16.7 6.3C20.5 6.3 23.2 7.8 24.8 10.3L18.2 12.2L11.4 12.6L8.8 9.2Z"
-          fill="#0f172a"
-        />
-        {/* Iconic Max Verstappen Dutch Orange Lion Crown Crest on Top */}
-        <path
-          d="M14.2 7.6L15.4 6.7L16.3 7.7L17.4 6.7L18.4 7.7L17.6 9.3H14.8L14.2 7.6Z"
-          fill="#f97316"
-        />
-        {/* Dutch Orange & Racing Red Geometric Side Swooshes */}
-        <path d="M7.2 14.4L14.6 13.4L13.1 16.2L6.6 17.1L7.2 14.4Z" fill="#f97316" />
-        <path d="M6.8 17.6L13.4 16.8L15.2 19.3L8.2 20.1L6.8 17.6Z" fill="#ef4444" />
-        {/* Red Bull Golden Sun Cheek Accent */}
-        <circle cx="11.2" cy="21.3" r="1.45" fill="#facc15" />
-        {/* Mirrored Orange-Gold Visor with Navy Trim */}
-        <path
-          d="M15.4 13.2H25.7C26.1 14.6 26.2 16 26 17.7H17C15.5 17.7 14.6 16.6 14.6 15.2V14.3C14.6 13.7 14.9 13.2 15.4 13.2Z"
-          fill="#ea580c"
-          stroke="#0f172a"
-          strokeWidth="1.25"
-        />
-        {/* Visor Amber Highlight + Crisp Specular Glint */}
-        <path d="M16.2 14.5H24.6L24.3 16.1H16.6L16.2 14.5Z" fill="#fbbf24" fillOpacity="0.82" />
-        <path d="M17.2 14.6H21.6" stroke="#ffffff" strokeWidth="1.25" strokeLinecap="round" />
-        {/* Chin Spoiler Accent */}
-        <path d="M18.6 21.8H24.4" stroke="#0f172a" strokeWidth="1.4" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    id: 'vinyl',
-    note: { id: 'Lagi muter LANY', en: 'On repeat: LANY' },
-    tilt: '-rotate-[3deg]',
-    renderSvg: () => (
-      <svg viewBox="0 0 28 28" className="w-6 h-6" fill="none" aria-hidden="true">
-        <circle cx="14" cy="14" r="9.5" fill="#18181b" stroke="#18181b" strokeWidth="1.4" className="dark:fill-neutral-900 dark:stroke-neutral-300" />
-        <circle cx="14" cy="14" r="6.8" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="0.9" />
-        <circle cx="14" cy="14" r="4.8" stroke="#ffffff" strokeOpacity="0.14" strokeWidth="0.8" />
-        <circle cx="14" cy="14" r="3.4" fill="#fb7185" />
-        <circle cx="14" cy="14" r="1.1" fill="#ffffff" />
-      </svg>
-    ),
-  },
-];
+function VinylPerchedTommySvg() {
+  const [bigSmile, setBigSmile] = useState(true);
+  useEffect(() => {
+    const id = window.setInterval(() => setBigSmile((v) => !v), 2200);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <svg
+      viewBox="0 0 18 11"
+      width="30"
+      height="18"
+      shapeRendering="crispEdges"
+      className="block overflow-visible tommy-smile-bob"
+      aria-hidden="true"
+    >
+      {/* Ear Tips */}
+      <rect x="1" y="0" width="3" height="2" fill="#3a2a1f" />
+      <rect x="14" y="0" width="3" height="2" fill="#3a2a1f" />
+      {/* Pink Inner Ears */}
+      <rect x="1" y="2" width="1" height="2" fill="#3a2a1f" />
+      <rect x="2" y="2" width="2" height="2" fill="#f4a6b8" />
+      <rect x="4" y="2" width="1" height="2" fill="#3a2a1f" />
+      <rect x="13" y="2" width="1" height="2" fill="#3a2a1f" />
+      <rect x="14" y="2" width="2" height="2" fill="#f4a6b8" />
+      <rect x="16" y="2" width="1" height="2" fill="#3a2a1f" />
+      {/* Head Outline & Tabby Forehead */}
+      <rect x="1" y="4" width="1" height="7" fill="#3a2a1f" />
+      <rect x="2" y="4" width="4" height="7" fill="#f2a65a" />
+      <rect x="5" y="4" width="8" height="1" fill="#3a2a1f" />
+      <rect x="6" y="5" width="1" height="2" fill="#d98334" />
+      <rect x="7" y="5" width="4" height="6" fill="#fffaf2" />
+      <rect x="11" y="5" width="1" height="2" fill="#d98334" />
+      <rect x="12" y="4" width="4" height="7" fill="#f2a65a" />
+      <rect x="16" y="4" width="1" height="7" fill="#3a2a1f" />
+      <rect x="6" y="7" width="6" height="4" fill="#fffaf2" />
+      {/* Happy Smiling Eyes */}
+      {bigSmile ? (
+        <>
+          <rect x="4" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="5" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="6" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="11" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="12" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="13" y="8" width="1" height="1" fill="#3a2a1f" />
+        </>
+      ) : (
+        <>
+          <rect x="4" y="7" width="2" height="2" fill="#3a2a1f" />
+          <rect x="4" y="7" width="1" height="1" fill="#ffffff" />
+          <rect x="12" y="7" width="2" height="2" fill="#3a2a1f" />
+          <rect x="12" y="7" width="1" height="1" fill="#ffffff" />
+        </>
+      )}
+      {/* Rosy Cheeks & Happy Smile */}
+      <rect x="3" y="9" width="2" height="1" fill="#f48fa4" />
+      <rect x="13" y="9" width="2" height="1" fill="#f48fa4" />
+      <rect x="8" y="9" width="2" height="1" fill="#f07f95" />
+      <rect x="7" y="10" width="1" height="1" fill="#3a2a1f" />
+      <rect x="10" y="10" width="1" height="1" fill="#3a2a1f" />
+    </svg>
+  );
+}
 
 export function LeftMarginCompanion({
   lang,
@@ -205,10 +203,10 @@ export function LeftMarginCompanion({
   lang: Lang;
   withBase: (p: string) => string;
 }) {
-  const [activeSticker, setActiveSticker] = useState<string | null>(null);
-  const [poppedSticker, setPoppedSticker] = useState<string | null>(null);
+  const [poppedVinyl, setPoppedVinyl] = useState(false);
   const [isVinylPlaying, setIsVinylPlaying] = useState(false);
-  const [hideMusicHint, setHideMusicHint] = useState(false);
+  const [audioProgress, setAudioProgress] = useState(0);
+  const [hideTommyBubble, setHideTommyBubble] = useState(false);
   const hideTimerRef = useRef<number>(0);
   const pctRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -216,7 +214,9 @@ export function LeftMarginCompanion({
 
   useEffect(() => {
     return subscribeAudio((state) => {
-      setIsVinylPlaying(state.activeId === 'vibes-lany-stuck');
+      const playing = state.activeId === 'vibes-lany-stuck';
+      setIsVinylPlaying(playing);
+      setAudioProgress(playing ? state.progress : 0);
     });
   }, []);
 
@@ -243,7 +243,7 @@ export function LeftMarginCompanion({
         }
       }
 
-      // Fade out "maybe some music?" well before reaching the blue Memories folder to prevent any overlap
+      // Hide Tommy's speech bubble well before approaching the blue Memories folder
       const folderEl = document.querySelector<HTMLElement>('.mem-folder-anchor');
       const anchorEl = vinylAnchorRef.current;
       let nearMemories = false;
@@ -256,7 +256,7 @@ export function LeftMarginCompanion({
       }
       if (nearMemories !== lastNearMemories) {
         lastNearMemories = nearMemories;
-        setHideMusicHint(nearMemories);
+        setHideTommyBubble(nearMemories);
       }
     };
 
@@ -279,27 +279,22 @@ export function LeftMarginCompanion({
     };
   }, []);
 
-  const handleStickerTap = (id: string) => {
+  const handleVinylTap = () => {
     triggerHapticAndSound('tap');
-    if (id === 'vinyl') {
-      const fullStuckUrl = withBase('memories/audio/lany-ziva-stuck.mp3');
-      toggleTrackPreview('vibes-lany-stuck', fullStuckUrl, { loop: true });
-      setPoppedSticker(id);
-      window.clearTimeout(hideTimerRef.current);
-      hideTimerRef.current = window.setTimeout(() => {
-        setPoppedSticker(null);
-      }, 420);
-      return;
-    }
-    setActiveSticker(id);
-    setPoppedSticker(id);
+    const fullStuckUrl = withBase('memories/audio/lany-ziva-stuck.mp3');
+    toggleTrackPreview('vibes-lany-stuck', fullStuckUrl, { loop: true });
+    setPoppedVinyl(true);
     window.clearTimeout(hideTimerRef.current);
     hideTimerRef.current = window.setTimeout(() => {
-      setPoppedSticker(null);
-    }, 520);
+      setPoppedVinyl(false);
+    }, 380);
   };
 
-  const shouldHideMusicHint = hideMusicHint || isVinylPlaying;
+  // Outer progress ring geometry (radius 21.5 -> circumference ~135.09)
+  const ringRadius = 21.5;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const displayProgress = isVinylPlaying ? Math.max(0.14, audioProgress) : 0;
+  const ringDashOffset = ringCircumference * (1 - displayProgress);
 
   return (
     <div
@@ -308,7 +303,7 @@ export function LeftMarginCompanion({
     >
       <div
         data-bp="left-rail"
-        className="absolute top-[22vh] right-[calc(82%+24px)] xl:right-[calc(74%+32px)] flex flex-col items-end gap-5 mt-3 pointer-events-auto"
+        className="absolute top-[22vh] right-[calc(82%+24px)] xl:right-[calc(74%+32px)] flex flex-col items-end gap-8 mt-3 pointer-events-auto"
       >
         {/* 1. Architectural Scroll Progress Ruler */}
         <div
@@ -346,154 +341,139 @@ export function LeftMarginCompanion({
           </div>
         </div>
 
-        {/* 2. Cheerful Mini Personal Doodle Stickers */}
-        <div className="flex flex-col items-end gap-2.5 pt-2">
-          <span className="text-[9.5px] font-mono uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-600 select-none">
-            {lang === 'id' ? 'VIBE' : 'VIBES'}
-          </span>
-
-          <div className="flex flex-col items-end gap-2">
-            {PERSONAL_STICKERS.map((sticker) => {
-              const isVinyl = sticker.id === 'vinyl';
-              const isOpen = !isVinyl && activeSticker === sticker.id;
-              const isPop = poppedSticker === sticker.id;
-              return (
-                <div
-                  key={sticker.id}
-                  ref={isVinyl ? vinylAnchorRef : undefined}
-                  className="relative flex items-center justify-end"
-                  onMouseEnter={() => {
-                    if (!isVinyl) setActiveSticker(sticker.id);
-                  }}
-                  onMouseLeave={() => {
-                    if (!isVinyl) setActiveSticker(null);
-                  }}
-                >
-                  {/* Floating Note Chip on Left (Suppressed for Vinyl — click vinyl directly plays LANY ft. Ziva Magnolya - Stuck) */}
-                  {!isVinyl && (
-                    <span
-                      className={`pointer-events-none absolute right-full top-1/2 -translate-y-1/2 mr-2 px-2 py-1 rounded-md text-[10px] font-mono whitespace-nowrap bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-200 shadow-xs transition-all duration-200 ${
-                        isOpen
-                          ? 'opacity-100 translate-x-0'
-                          : 'opacity-0 translate-x-1.5'
-                      }`}
-                    >
-                      {sticker.note[lang]}
-                    </span>
-                  )}
-
-                  {/* Handwritten "maybe some music?" + Looped Arrow (Matches "hey, that's me!", auto-hides before Memories folder) */}
-                  {isVinyl && (
-                    <div
-                      aria-hidden="true"
-                      data-music-hint="true"
-                      data-music-hint-hidden={shouldHideMusicHint ? 'true' : 'false'}
-                      className={`pointer-events-none select-none hidden xl:inline-flex items-end gap-1.5 absolute right-full top-1/2 -translate-y-[36%] mr-2.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        shouldHideMusicHint
-                          ? 'opacity-0 -translate-x-2 scale-[0.96]'
-                          : 'opacity-100 translate-x-0 scale-100'
-                      }`}
-                    >
-                      <span className="hey-caption-reveal font-handwritten text-[16.5px] font-medium leading-none text-neutral-500 dark:text-neutral-400 whitespace-nowrap pb-0.5">
-                        {lang === 'id' ? 'dengerin lagu dulu?' : 'maybe some music?'}
-                      </span>
-                      <svg
-                        viewBox="0 0 68 28"
-                        fill="none"
-                        className="w-[46px] h-[20px] text-neutral-500/80 dark:text-neutral-400/80 shrink-0 -translate-y-[1px]"
-                      >
-                        <g transform="translate(68 0) scale(-1 1)">
-                          <path
-                            className="hey-arrow-path"
-                            d="M64 21C49 23 36 18 35 10.5C34.3 5.5 39.5 4.2 42 7.5C44.8 11.2 39.5 18 28 17.5C18.5 17 11 12.5 5 7.5"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          <path
-                            className="hey-arrow-head"
-                            d="M11.5 6.8L4.5 7.2L6.6 13.8"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </g>
-                      </svg>
-                    </div>
-                  )}
-
-                  {/* Compact Stacked Variant for Medium Desktop (lg: 1024px-1279px) */}
-                  {isVinyl && (
-                    <div
-                      aria-hidden="true"
-                      className={`pointer-events-none select-none flex xl:hidden flex-col items-end gap-0.5 absolute top-full right-0.5 mt-1.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        shouldHideMusicHint
-                          ? 'opacity-0 translate-y-1 scale-[0.96]'
-                          : 'opacity-100 translate-y-0 scale-100'
-                      }`}
-                    >
-                      <svg
-                        viewBox="0 0 28 32"
-                        fill="none"
-                        className="w-[20px] h-[22px] text-neutral-500/80 dark:text-neutral-400/80 mr-2"
-                      >
-                        <path
-                          className="hey-arrow-path"
-                          d="M6 29C8 21 15 19 18 14C20 10.5 16 8.5 14 11C12 13.5 16 17 20 12C22 9.5 22 6 20 3"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          className="hey-arrow-head"
-                          d="M16 5.5L20.5 2.5L23 7"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <span className="hey-caption-reveal font-handwritten text-[14.5px] font-medium leading-none text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
-                        {lang === 'id' ? 'dengerin lagu dulu?' : 'maybe some music?'}
-                      </span>
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    data-sticker={sticker.id}
-                    data-vinyl-playing={isVinyl && isVinylPlaying ? 'true' : undefined}
-                    onClick={() => handleStickerTap(sticker.id)}
-                    aria-label={
-                      isVinyl
-                        ? isVinylPlaying
-                          ? 'Pause LANY ft. Ziva Magnolya - Stuck'
-                          : 'Play LANY ft. Ziva Magnolya - Stuck'
-                        : sticker.note[lang]
-                    }
-                    className={`cheerful-sticker w-10 h-10 rounded-xl bg-white dark:bg-neutral-900 border shadow-[0_6px_16px_-8px_rgba(0,0,0,0.22)] flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-110 hover:rotate-0 active:scale-95 ${
-                      isVinyl && isVinylPlaying
-                        ? 'border-neutral-900 dark:border-neutral-100 ring-2 ring-neutral-900/12 dark:ring-white/18 rotate-0'
-                        : `border-neutral-200/90 dark:border-neutral-800 ${sticker.tilt}`
-                    } ${isPop ? 'cheerful-sticker-pop' : ''}`}
-                  >
-                    <span
-                      className={
-                        isVinyl && isVinylPlaying
-                          ? 'inline-flex animate-[spin_4s_linear_infinite]'
-                          : 'inline-flex'
-                      }
-                    >
-                      {sticker.renderSvg()}
-                    </span>
-                  </button>
-                </div>
-              );
-            })}
+        {/* 2. Standalone Redesigned Vinyl Player (Idle: Perched Smiling Tommy + Bubble -> Playing: Tommy Becomes Spinning Center Disc!) */}
+        <div
+          ref={vinylAnchorRef}
+          className="relative flex flex-col items-center mt-5"
+        >
+          {/* Perched Smiling Tommy + Speech Bubble Above Vinyl (Hidden smoothly while playing) */}
+          <div
+            data-vinyl-tommy-perch="true"
+            data-visible={!isVinylPlaying ? 'true' : 'false'}
+            aria-hidden="true"
+            className={`pointer-events-none select-none absolute bottom-[calc(100%-3px)] left-1/2 -translate-x-1/2 z-20 flex flex-col items-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isVinylPlaying
+                ? 'opacity-0 translate-y-3 scale-75'
+                : 'opacity-100 translate-y-0 scale-100'
+            }`}
+          >
+            {/* Tommy Default-Style Speech Bubble */}
+            <span
+              data-vinyl-tommy-bubble="true"
+              data-hidden={hideTommyBubble || isVinylPlaying ? 'true' : 'false'}
+              className={`relative mb-1.5 px-2 py-[2.5px] rounded-[7px] bg-white/96 dark:bg-neutral-900/96 border border-[#b8b2ac] dark:border-neutral-600 shadow-[0_3px_10px_rgba(0,0,0,0.16)] text-[9.5px] font-mono font-medium leading-tight text-neutral-700 dark:text-neutral-200 whitespace-nowrap transition-all duration-300 ${
+                hideTommyBubble || isVinylPlaying
+                  ? 'opacity-0 -translate-y-1 scale-90'
+                  : 'opacity-100 translate-y-0 scale-100'
+              }`}
+            >
+              {lang === 'id' ? 'dengerin lagu?' : 'maybe some music?'}
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-[4px] left-1/2 -translate-x-1/2 w-[6px] h-[6px] bg-white/96 dark:bg-neutral-900/96 border-r border-b border-[#b8b2ac] dark:border-neutral-600 rotate-45"
+              />
+            </span>
+            <VinylPerchedTommySvg />
           </div>
+
+          {/* Vinyl Turntable Card Button (Groove · Sheen · Live Progress Ring · Tonearm) */}
+          <button
+            type="button"
+            data-sticker="vinyl"
+            data-vinyl-playing={isVinylPlaying ? 'true' : 'false'}
+            onClick={handleVinylTap}
+            aria-label={
+              isVinylPlaying
+                ? 'Pause LANY ft. Ziva Magnolya - Stuck'
+                : 'Play LANY ft. Ziva Magnolya - Stuck'
+            }
+            className={`group relative w-[50px] h-[50px] rounded-[15px] bg-white dark:bg-neutral-900 border shadow-[0_10px_24px_-10px_rgba(0,0,0,0.24)] dark:shadow-[0_10px_24px_-10px_rgba(0,0,0,0.72)] flex items-center justify-center cursor-pointer transition-all duration-300 hover:scale-[1.06] active:scale-95 ${
+              isVinylPlaying
+                ? 'border-neutral-300 dark:border-neutral-700'
+                : 'border-neutral-200/90 dark:border-neutral-800'
+            } ${poppedVinyl ? 'cheerful-sticker-pop' : ''}`}
+          >
+            <svg
+              viewBox="0 0 48 48"
+              className="w-[42px] h-[42px] overflow-visible"
+              fill="none"
+              aria-hidden="true"
+            >
+              {/* Outer Track & Live Playback Progress Ring (Visible when playing) */}
+              <circle
+                cx="24"
+                cy="24"
+                r={ringRadius}
+                stroke="currentColor"
+                strokeWidth="1.6"
+                className={`text-neutral-200 dark:text-neutral-800 transition-opacity duration-300 ${
+                  isVinylPlaying ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              <circle
+                cx="24"
+                cy="24"
+                r={ringRadius}
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringDashOffset}
+                transform="rotate(-90 24 24)"
+                className={`text-neutral-900 dark:text-neutral-100 transition-all duration-300 ${
+                  isVinylPlaying ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+
+              {/* Spinning Vinyl Disc Group */}
+              <g
+                style={{ transformOrigin: '24px 24px' }}
+                className={isVinylPlaying ? 'animate-[spin_4.5s_linear_infinite]' : ''}
+              >
+                {/* Main Black Vinyl Disc */}
+                <circle cx="24" cy="24" r="17.5" fill="#171719" />
+                {/* Concentric Vinyl Grooves */}
+                <circle cx="24" cy="24" r="15" stroke="#ffffff" strokeOpacity="0.11" strokeWidth="0.65" />
+                <circle cx="24" cy="24" r="12.5" stroke="#ffffff" strokeOpacity="0.1" strokeWidth="0.65" />
+                <circle cx="24" cy="24" r="10" stroke="#ffffff" strokeOpacity="0.1" strokeWidth="0.65" />
+                {/* Diagonal Glossy Light Sheen (Kilau) */}
+                <path
+                  d="M24 24L9.5 14.5A17.5 17.5 0 0 1 15 9.2Z"
+                  fill="#ffffff"
+                  fillOpacity="0.14"
+                />
+                <path
+                  d="M24 24L38.5 33.5A17.5 17.5 0 0 1 33 38.8Z"
+                  fill="#ffffff"
+                  fillOpacity="0.12"
+                />
+
+                {/* Center Disc: Terracotta Orange Label when Idle -> Miniature Smiling Tommy Disc when Playing! */}
+                {isVinylPlaying ? (
+                  <VinylTommyCenterSvg />
+                ) : (
+                  <>
+                    <circle cx="24" cy="24" r="6.2" fill="#D96B43" />
+                    <circle cx="24" cy="24" r="1.5" fill="#ffffff" />
+                  </>
+                )}
+              </g>
+
+              {/* Pivoting Miniature Tonearm (Lengan Jarum) */}
+              <g
+                style={{
+                  transformOrigin: '40px 9px',
+                  transform: isVinylPlaying ? 'rotate(16deg)' : 'rotate(-4deg)',
+                }}
+                className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              >
+                <circle cx="40" cy="9" r="3" fill="#f4f4f5" stroke="#18181b" strokeWidth="1.2" className="dark:fill-neutral-800 dark:stroke-neutral-200" />
+                <circle cx="40" cy="9" r="1" fill="#18181b" className="dark:fill-neutral-200" />
+                <path d="M38.2 10.8L31.4 18.6" stroke="#18181b" strokeWidth="1.5" strokeLinecap="round" className="dark:stroke-neutral-200" />
+                <rect x="29.5" y="17.8" width="3.2" height="1.9" rx="0.5" transform="rotate(-48 29.5 17.8)" fill="#18181b" className="dark:fill-neutral-200" />
+              </g>
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -501,11 +481,11 @@ export function LeftMarginCompanion({
 }
 
 /* ==========================================================================
-   3. RIGHT MARGIN WAVE / HIGH-FIVE COUNTER (Beneath INDEX Navbar)
+   3. RIGHT MARGIN WAVE / HIGH-FIVE COUNTER WITH INTERACTIVE TOMMY
    ========================================================================== */
 const WAVE_REPLIES = {
-  id: ['Halo juga!', 'Makasih udah mampir!', 'High-five!', 'Semangat hari ini!'],
-  en: ['Hi right back!', 'Thanks for visiting!', 'High-five!', 'Have a great day!'],
+  id: ['Meong! Halo!', 'Makasih udah nyapa!', 'High-five~!', 'Purr~ semangat ya!'],
+  en: ['Meow! Hi back!', 'Thanks for saying hi!', 'High-five~!', 'Purr~ have a great day!'],
 };
 
 const CONFETTI_ANGLES = [
@@ -519,12 +499,89 @@ const CONFETTI_ANGLES = [
   { tx: '20px', ty: '18px', color: '#f97316' },
 ];
 
+function WaveTommySvg({ excited }: { excited: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 18 12"
+      width="19"
+      height="13"
+      shapeRendering="crispEdges"
+      className={`shrink-0 overflow-visible transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        excited
+          ? '-translate-y-0.5 scale-[1.16] -rotate-[6deg]'
+          : 'group-hover:-translate-y-[1px] group-hover:rotate-[4deg]'
+      }`}
+      aria-hidden="true"
+    >
+      {/* Golden Sparkle when Excited */}
+      {excited && (
+        <>
+          <rect x="16" y="-2" width="1" height="3" fill="#f59e0b" />
+          <rect x="15" y="-1" width="3" height="1" fill="#f59e0b" />
+        </>
+      )}
+      {/* Ear Tips */}
+      <rect x="1" y="0" width="3" height="2" fill="#3a2a1f" />
+      <rect x="14" y="0" width="3" height="2" fill="#3a2a1f" />
+      {/* Pink Inner Ears */}
+      <rect x="1" y="2" width="1" height="2" fill="#3a2a1f" />
+      <rect x="2" y="2" width="2" height="2" fill="#f4a6b8" />
+      <rect x="4" y="2" width="1" height="2" fill="#3a2a1f" />
+      <rect x="13" y="2" width="1" height="2" fill="#3a2a1f" />
+      <rect x="14" y="2" width="2" height="2" fill="#f4a6b8" />
+      <rect x="16" y="2" width="1" height="2" fill="#3a2a1f" />
+      {/* Head Outline & Tabby Forehead */}
+      <rect x="1" y="4" width="1" height="7" fill="#3a2a1f" />
+      <rect x="2" y="4" width="4" height="7" fill="#f2a65a" />
+      <rect x="5" y="4" width="8" height="1" fill="#3a2a1f" />
+      <rect x="6" y="5" width="1" height="2" fill="#d98334" />
+      <rect x="7" y="5" width="4" height="6" fill="#fffaf2" />
+      <rect x="11" y="5" width="1" height="2" fill="#d98334" />
+      <rect x="12" y="4" width="4" height="7" fill="#f2a65a" />
+      <rect x="16" y="4" width="1" height="7" fill="#3a2a1f" />
+      <rect x="6" y="7" width="6" height="4" fill="#fffaf2" />
+      <rect x="2" y="11" width="14" height="1" fill="#3a2a1f" />
+      {/* Eyes: Bright idle -> Joyful ^ ^ smile when clicked */}
+      {excited ? (
+        <>
+          <rect x="4" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="5" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="6" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="11" y="8" width="1" height="1" fill="#3a2a1f" />
+          <rect x="12" y="7" width="1" height="1" fill="#3a2a1f" />
+          <rect x="13" y="8" width="1" height="1" fill="#3a2a1f" />
+          {/* Cute Raised Waving Paw */}
+          <rect x="-1" y="6" width="2" height="3" fill="#fffaf2" />
+          <rect x="-2" y="6" width="1" height="3" fill="#3a2a1f" />
+          <rect x="-1" y="5" width="2" height="1" fill="#3a2a1f" />
+          <rect x="-1" y="7" width="1" height="1" fill="#f48fa4" />
+        </>
+      ) : (
+        <>
+          <rect x="4" y="7" width="2" height="2" fill="#3a2a1f" />
+          <rect x="4" y="7" width="1" height="1" fill="#ffffff" />
+          <rect x="12" y="7" width="2" height="2" fill="#3a2a1f" />
+          <rect x="12" y="7" width="1" height="1" fill="#ffffff" />
+        </>
+      )}
+      {/* Rosy Cheeks, Nose & Smile */}
+      <rect x="3" y="9" width="2" height="1" fill={excited ? '#fb7185' : '#f48fa4'} />
+      <rect x="13" y="9" width="2" height="1" fill={excited ? '#fb7185' : '#f48fa4'} />
+      <rect x="8" y="9" width="2" height="1" fill="#f07f95" />
+      <rect x="7" y="10" width="1" height="1" fill="#3a2a1f" />
+      <rect x="10" y="10" width="1" height="1" fill="#3a2a1f" />
+    </svg>
+  );
+}
+
 export function RightWaveWidget({ lang }: { lang: Lang }) {
   const [count, setCount] = useState<number>(24);
   const [burstKey, setBurstKey] = useState<number>(0);
+  const [excited, setExcited] = useState<boolean>(false);
   const [reply, setReply] = useState<string | null>(null);
   const replyTimerRef = useRef<number>(0);
   const burstTimerRef = useRef<number>(0);
+  const excitedTimerRef = useRef<number>(0);
 
   useEffect(() => {
     try {
@@ -534,6 +591,7 @@ export function RightWaveWidget({ lang }: { lang: Lang }) {
     return () => {
       window.clearTimeout(replyTimerRef.current);
       window.clearTimeout(burstTimerRef.current);
+      window.clearTimeout(excitedTimerRef.current);
     };
   }, []);
 
@@ -548,42 +606,57 @@ export function RightWaveWidget({ lang }: { lang: Lang }) {
       setReply(list[next % list.length]);
       return next;
     });
+    setExcited(true);
     setBurstKey((k) => k + 1);
     window.clearTimeout(burstTimerRef.current);
-    burstTimerRef.current = window.setTimeout(() => setBurstKey(0), 720);
+    burstTimerRef.current = window.setTimeout(() => setBurstKey(0), 760);
+    window.clearTimeout(excitedTimerRef.current);
+    excitedTimerRef.current = window.setTimeout(() => setExcited(false), 1500);
     window.clearTimeout(replyTimerRef.current);
-    replyTimerRef.current = window.setTimeout(() => setReply(null), 2200);
+    replyTimerRef.current = window.setTimeout(() => setReply(null), 2400);
   }, [lang]);
 
   return (
     <div className="mt-5 pt-4 border-t border-neutral-200/90 dark:border-neutral-800 flex flex-col items-start gap-2">
       <div className="relative">
+        {/* Interactive Tommy Reply Speech Bubble on Click */}
+        <span
+          aria-live="polite"
+          data-wave-reply={reply ? 'true' : 'false'}
+          className={`pointer-events-none select-none absolute bottom-[calc(100%+7px)] left-0 whitespace-nowrap px-2 py-[2.5px] rounded-[7px] bg-white/96 dark:bg-neutral-900/96 border border-[#b8b2ac] dark:border-neutral-600 shadow-[0_3px_10px_rgba(0,0,0,0.16)] text-[9.5px] font-mono font-medium leading-tight text-neutral-700 dark:text-neutral-200 transition-all duration-200 z-30 ${
+            reply
+              ? 'opacity-100 translate-y-0 scale-100'
+              : 'opacity-0 translate-y-1 scale-95'
+          }`}
+        >
+          {reply || ' '}
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-[4px] left-[16px] w-[6px] h-[6px] bg-white/96 dark:bg-neutral-900/96 border-r border-b border-[#b8b2ac] dark:border-neutral-600 rotate-45"
+          />
+        </span>
+
         <button
           type="button"
           data-bp="wave"
           data-wave-btn="true"
+          data-wave-excited={excited ? 'true' : 'false'}
           onClick={handleWave}
-          className="group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-50 hover:bg-neutral-100 dark:bg-neutral-900 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-[11.5px] font-medium text-neutral-800 dark:text-neutral-200 shadow-2xs transition-all duration-200 active:scale-[0.94] cursor-pointer"
+          className={`group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-[11.5px] font-medium shadow-2xs transition-all duration-200 active:scale-[0.94] cursor-pointer ${
+            excited
+              ? 'bg-amber-50/90 dark:bg-amber-950/35 border-amber-300/90 dark:border-amber-700/80 text-neutral-900 dark:text-neutral-100'
+              : 'bg-neutral-50 hover:bg-neutral-100 dark:bg-neutral-900 dark:hover:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200'
+          }`}
         >
-          <svg
-            viewBox="0 0 20 20"
-            className="w-3.5 h-3.5 text-amber-500 transition-transform duration-300 group-hover:rotate-[18deg] origin-bottom-right shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12.5 5.5V3.8a1.2 1.2 0 1 1 2.4 0v5.7" />
-            <path d="M10.1 5V2.8a1.2 1.2 0 1 1 2.4 0v4.2" />
-            <path d="M7.7 6V4.2a1.2 1.2 0 1 1 2.4 0v3.3" />
-            <path d="M7.7 9.5V7.8a1.2 1.2 0 1 0-2.4 0v4.1c0 3 2.3 5.3 5.2 5.3 2.8 0 4.8-2.1 4.8-5.1V8.4a1.2 1.2 0 1 0-2.4 0" />
-          </svg>
+          <WaveTommySvg excited={excited} />
           <span>{lang === 'id' ? 'Sapa' : 'Say Hi'}</span>
           <span
             data-wave-count={count}
-            className="font-mono text-[10.5px] px-1.5 py-[1px] rounded-full bg-neutral-200/80 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 tabular-nums"
+            className={`font-mono text-[10.5px] px-1.5 py-[1px] rounded-full tabular-nums transition-transform duration-200 ${
+              excited
+                ? 'bg-amber-200/80 dark:bg-amber-900/60 text-amber-950 dark:text-amber-100 scale-110'
+                : 'bg-neutral-200/80 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+            }`}
           >
             {count}
           </span>
@@ -612,16 +685,6 @@ export function RightWaveWidget({ lang }: { lang: Lang }) {
           </span>
         )}
       </div>
-
-      {/* Cheerful Micro-Reply Toast */}
-      <span
-        aria-live="polite"
-        className={`text-[10.5px] font-mono text-neutral-500 dark:text-neutral-400 transition-all duration-200 ${
-          reply ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1 pointer-events-none'
-        }`}
-      >
-        {reply || ' '}
-      </span>
     </div>
   );
 }

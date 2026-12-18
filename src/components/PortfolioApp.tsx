@@ -34,7 +34,6 @@ import { InteractiveFooterGrass } from './blueprint/InteractiveFooterGrass';
 import { AppleMusicCard } from './blueprint/AppleMusicCard';
 import {
   IconMoon,
-  IconResume,
   IconSearch,
   IconSun,
 } from './blueprint/BlueprintIcons';
@@ -238,16 +237,19 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         document.body.scrollHeight,
         document.documentElement.scrollHeight,
       );
+      const isLocked = Date.now() < scrollLockUntilRef.current;
 
       const nextTop = scrollY < 160;
       const nextScrolledTop = scrollY > 6;
       const nextBottom = docHeight - (scrollY + vh) <= 28;
-      setIsAtTop((prev) => (prev === nextTop ? prev : nextTop));
+      if (!isLocked) {
+        setIsAtTop((prev) => (prev === nextTop ? prev : nextTop));
+      }
       setHasScrolledTop((prev) => (prev === nextScrolledTop ? prev : nextScrolledTop));
       setIsAtBottom((prev) => (prev === nextBottom ? prev : nextBottom));
 
       if (view !== 'home' || sectionPairs.length === 0) return;
-      if (Date.now() < scrollLockUntilRef.current) return;
+      if (isLocked) return;
 
       if (scrollY < 80) {
         const firstId = ids[0];
@@ -282,14 +284,24 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
       });
     };
 
+    const onManualScrollIntent = () => {
+      if (scrollLockUntilRef.current > Date.now()) {
+        scrollLockUntilRef.current = 0;
+      }
+    };
+
     computeScrollState();
     window.addEventListener('scroll', onScrollOrResize, { passive: true });
     window.addEventListener('resize', onScrollOrResize, { passive: true });
+    window.addEventListener('wheel', onManualScrollIntent, { passive: true });
+    window.addEventListener('touchmove', onManualScrollIntent, { passive: true });
     window.visualViewport?.addEventListener('resize', onScrollOrResize);
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScrollOrResize);
       window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('wheel', onManualScrollIntent);
+      window.removeEventListener('touchmove', onManualScrollIntent);
       window.visualViewport?.removeEventListener('resize', onScrollOrResize);
     };
   }, [view]);
@@ -513,52 +525,59 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   }, []);
 
   const scrollToTop = useCallback(() => {
+    scrollLockUntilRef.current = Date.now() + 850;
     setIsAtTop(true);
     setHasScrolledTop(false);
+    setActiveSection('experience');
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 0.95 });
+      lenisRef.current.scrollTo(0, { duration: 0.6 });
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, []);
 
   const navigateToView = useCallback((nextView: BlueprintView) => {
+    scrollLockUntilRef.current = Date.now() + 650;
     setView(nextView);
     setIsAtTop(true);
     setHasScrolledTop(false);
+    setActiveSection('experience');
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 0.9 });
+      lenisRef.current.scrollTo(0, { immediate: true });
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   }, []);
 
   const openProjectDetail = useCallback((slug: string) => {
+    scrollLockUntilRef.current = Date.now() + 500;
     setActiveProjectSlug(slug);
     setView('project-detail');
+    setIsAtTop(true);
+    setHasScrolledTop(false);
     if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { duration: 0.9 });
+      lenisRef.current.scrollTo(0, { immediate: true });
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   }, []);
 
   const scrollToSection = useCallback((sectionId: string) => {
+    scrollLockUntilRef.current = Date.now() + 850;
     setActiveSection(sectionId);
     setIsAtTop(false);
-    scrollLockUntilRef.current = Date.now() + 1100;
     setView('home');
-    setTimeout(() => {
+    requestAnimationFrame(() => {
       const el = document.getElementById(sectionId);
       if (el) {
         if (lenisRef.current) {
-          lenisRef.current.scrollTo(el, { offset: -16, duration: 1.1 });
+          lenisRef.current.scrollTo(el, { offset: -16, duration: 0.6 });
         } else {
           const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 16);
           window.scrollTo({ top: y, behavior: 'smooth' });
         }
       }
-    }, 40);
+    });
   }, []);
 
   const openLightbox = useCallback((src: string, title: string, caption?: string) => {
@@ -695,9 +714,10 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 <CurrentTime variant="inline" />
               </div>
 
-              {/* Day / Night Pill Switch (controls Light/Dark theme + WebGL2 Sky) */}
+              {/* Day / Night Pill Switch (Desktop only; mobile uses bottom floating dock theme toggle) */}
               <button
                 type="button"
+                data-topbar-theme-toggle="true"
                 onClick={toggleTheme}
                 aria-label={isDark ? 'Switch to Light Mode (Daytime)' : 'Switch to Dark Mode (Nighttime)'}
                 title={
@@ -709,7 +729,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                       ? 'Ubah ke Malam (Dark Mode)'
                       : 'Switch to Nighttime (Dark Mode)'
                 }
-                className="relative inline-flex items-center p-[2.5px] rounded-full bg-neutral-100/95 dark:bg-neutral-800/95 border border-neutral-200/90 dark:border-neutral-700/90 shadow-2xs transition cursor-pointer shrink-0"
+                className="relative hidden lg:inline-flex items-center p-[2.5px] rounded-full bg-neutral-100/95 dark:bg-neutral-800/95 border border-neutral-200/90 dark:border-neutral-700/90 shadow-2xs transition cursor-pointer shrink-0"
               >
                 <span
                   className={`relative z-10 w-[21px] h-[21px] rounded-full inline-flex items-center justify-center transition-all duration-300 ${
@@ -786,16 +806,16 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           </div>
         </div>
 
-        {/* Overlap Profile Row: Squircle Avatar + Animated "hey, that's me!" + Tommy Resting Above Open to Work/Internship Pill */}
+        {/* Overlap Profile Row: Enlarged Squircle Avatar + Tommy Resting Above Open to Work/Internship Pill */}
         <div
           data-bp="profile"
           data-step="2"
           className="hero-stagger relative z-20 px-4 sm:px-5 flex items-end justify-between gap-2 sm:gap-4"
         >
-          <div className="flex items-end gap-1.5 sm:gap-3 min-w-0">
+          <div className="flex items-end min-w-0">
             <div
               data-bp="avatar"
-              className="-mt-[44px] sm:-mt-[52px] ml-2 sm:ml-4 w-[82px] h-[82px] sm:w-[100px] sm:h-[100px] rounded-[22px] overflow-hidden shrink-0 bg-neutral-100 dark:bg-neutral-900 border-[4px] border-[var(--background)] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.08)] dark:shadow-[0_14px_30px_-10px_rgba(0,0,0,0.75),0_0_0_1px_rgba(255,255,255,0.14)] select-none"
+              className="-mt-[52px] sm:-mt-[62px] ml-2 sm:ml-4 w-[96px] h-[96px] sm:w-[116px] sm:h-[116px] rounded-[24px] overflow-hidden shrink-0 bg-neutral-100 dark:bg-neutral-900 border-[4px] border-[var(--background)] shadow-[0_14px_30px_-10px_rgba(0,0,0,0.3),0_0_0_1px_rgba(0,0,0,0.08)] dark:shadow-[0_16px_32px_-10px_rgba(0,0,0,0.78),0_0_0_1px_rgba(255,255,255,0.14)] select-none"
             >
               <img
                 src={withBase('images/ravael-profile.webp')}
@@ -803,39 +823,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 draggable={false}
                 className="w-full h-full object-cover"
               />
-            </div>
-
-            {/* Post-Hello Animated Hand-Drawn Looped Arrow + Handwritten Caption */}
-            <div
-              aria-hidden="true"
-              data-hey-me="true"
-              className="inline-flex items-end gap-1 sm:gap-1.5 pb-1 sm:pb-1.5 select-none pointer-events-none"
-            >
-              <svg
-                viewBox="0 0 68 28"
-                fill="none"
-                className="w-[32px] sm:w-[56px] h-[15px] sm:h-[24px] text-neutral-500/80 dark:text-neutral-400/80 shrink-0 -translate-y-[1px]"
-              >
-                <path
-                  className="hey-arrow-path"
-                  d="M64 21C49 23 36 18 35 10.5C34.3 5.5 39.5 4.2 42 7.5C44.8 11.2 39.5 18 28 17.5C18.5 17 11 12.5 5 7.5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  className="hey-arrow-head"
-                  d="M11.5 6.8L4.5 7.2L6.6 13.8"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span className="hey-caption-reveal font-handwritten text-[14px] sm:text-[18.5px] font-medium leading-none text-neutral-500 dark:text-neutral-400 whitespace-nowrap">
-                {lang === 'id' ? 'hai, itu aku!' : "hey, that's me!"}
-              </span>
             </div>
           </div>
 
@@ -1025,8 +1012,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 >
                   {lang === 'id' ? (
                     <>
-                      Aku terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu, magang,
-                      maupun proyek yang memungkinkan aku berkembang sebagai{' '}
+                      Hai, aku terbuka untuk kesempatan berkontribusi melalui posisi penuh waktu,
+                      magang, maupun proyek yang memungkinkan aku berkembang sebagai{' '}
                       <span className="font-medium text-neutral-950 dark:text-neutral-100">
                         Data Analyst
                       </span>
@@ -1046,7 +1033,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     </>
                   ) : (
                     <>
-                      I&apos;m open to contributing through full-time roles, internships, or
+                      Hi, I&apos;m open to contributing through full-time roles, internships, or
                       projects that allow me to grow as a{' '}
                       <span className="font-medium text-neutral-950 dark:text-neutral-100">
                         Data Analyst
@@ -1068,6 +1055,37 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   )}
                 </p>
 
+                {/* Inline Formal Resume Link (Only 'here.' highlighted in matching role ink, medium weight) */}
+                <p className="mt-2 text-[14px] sm:text-[15px] text-neutral-600 dark:text-neutral-400 leading-[1.7]">
+                  {lang === 'id' ? (
+                    <>
+                      Lihat resume formal saya di{' '}
+                      <a
+                        data-hero-resume-link="true"
+                        href={withBase('files/CV_Ravael_Chessario.pdf')}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-neutral-950 dark:text-neutral-100 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:decoration-neutral-900 dark:hover:decoration-neutral-200 transition"
+                      >
+                        sini.
+                      </a>
+                    </>
+                  ) : (
+                    <>
+                      Get my formal resume{' '}
+                      <a
+                        data-hero-resume-link="true"
+                        href={withBase('files/CV_Ravael_Chessario.pdf')}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium text-neutral-950 dark:text-neutral-100 underline decoration-neutral-300 dark:decoration-neutral-700 underline-offset-4 hover:decoration-neutral-900 dark:hover:decoration-neutral-200 transition"
+                      >
+                        here.
+                      </a>
+                    </>
+                  )}
+                </p>
+
                 {/* Primary & Secondary Pill CTAs */}
                 <div data-bp="cta" className="mt-4 flex flex-wrap items-center gap-2">
                   <button
@@ -1082,7 +1100,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     type="button"
                     data-hero-about-btn="true"
                     onClick={() => navigateToView('anime')}
-                    className="group inline-flex items-center gap-2 h-[36px] px-4 rounded-full text-xs sm:text-[12.5px] font-medium bg-neutral-100/90 dark:bg-neutral-900/90 text-neutral-900 dark:text-neutral-100 border border-neutral-200/90 dark:border-neutral-800 hover:bg-neutral-200/75 dark:hover:bg-neutral-800/90 transition cursor-pointer"
+                    className="group inline-flex items-center gap-2 h-[36px] px-4 rounded-full text-xs sm:text-[12.5px] font-medium bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition cursor-pointer"
                   >
                     <SmilingTommyBadge />
                     <span>{lang === 'id' ? 'Tentangku' : 'About Me'}</span>
@@ -1098,7 +1116,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 </div>
               </div>
 
-              {/* Hairline-Separated Social & Resume Footer Strip (Stagger Beat 4) */}
+              {/* Hairline-Separated Social Footer Strip (Stagger Beat 4) */}
               <div
                 data-bp="pills"
                 data-step="4"
@@ -1196,16 +1214,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     <span className="text-neutral-900 dark:text-neutral-100">Discord</span>
                   </a>
                 </div>
-
-                <a
-                  href={withBase('files/CV_Ravael_Chessario.pdf')}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full bg-neutral-50 dark:bg-neutral-800/90 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-700/70 transition"
-                >
-                  <IconResume className="w-3.5 h-3.5 shrink-0" />
-                  Resume
-                </a>
               </div>
             </div>
 
@@ -1942,37 +1950,60 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
             {/* ================================================================
-               5. HIGHLIGHTS SECTION (Strictly 2 Training Certifications)
+               5. HIGHLIGHTS SECTION (Continuous Left-Sliding Showcase Marquee)
                ================================================================ */}
             <section id="highlights" className="bp-reveal w-full py-2 scroll-mt-16">
-              <div className="px-4">
+              <div className="px-4 flex items-center justify-between gap-2">
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
                   <MobileCurtainReveal text="Highlights" />
                 </h2>
+                <button
+                  type="button"
+                  onClick={() => navigateToView('highlights')}
+                  className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
+                >
+                  <span>{lang === 'id' ? 'Lihat Semua' : 'View All'}</span>
+                  <ArrowUpRight className="w-3 h-3 shrink-0" />
+                </button>
+              </div>
 
-                <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {blueprintHighlights.map((item) => (
+              <div
+                data-highlights-marquee="true"
+                className="highlights-marquee-wrap relative mt-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+              >
+                <div className="highlights-marquee-track py-0.5">
+                  {[0, 1].map((dupIndex) => (
                     <div
-                      key={item.id}
-                      onClick={() =>
-                        openLightbox(withBase(item.image), pick(item.title, lang), item.badge)
-                      }
-                      className="group relative aspect-[16/11] rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 cursor-zoom-in bg-neutral-100 dark:bg-neutral-900"
+                      key={dupIndex}
+                      aria-hidden={dupIndex === 1 ? 'true' : undefined}
+                      className="flex items-stretch gap-3.5 sm:gap-4 pr-3.5 sm:pr-4 shrink-0"
                     >
-                      <img
-                        src={withBase(item.image)}
-                        alt={pick(item.title, lang)}
-                        className="w-full h-full object-cover grayscale group-hover:grayscale-0 scale-105 group-hover:scale-100 transition duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-                      <span className="absolute top-3 left-3 text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded bg-black/75 text-white backdrop-blur-sm">
-                        {item.badge}
-                      </span>
-                      <div className="absolute bottom-3 left-3.5 right-3.5">
-                        <h3 className="text-xs sm:text-sm font-semibold text-white leading-snug">
-                          {pick(item.title, lang)}
-                        </h3>
-                      </div>
+                      {blueprintHighlights.map((item) => (
+                        <div
+                          key={`${dupIndex}-${item.id}`}
+                          data-highlight-card={item.id}
+                          onClick={() =>
+                            openLightbox(withBase(item.image), pick(item.title, lang), item.badge)
+                          }
+                          className="group relative w-[258px] sm:w-[324px] shrink-0 aspect-[16/10] rounded-xl overflow-hidden border border-neutral-200/90 dark:border-neutral-800 cursor-zoom-in bg-neutral-100 dark:bg-neutral-900 shadow-[0_6px_20px_-14px_rgba(0,0,0,0.28)]"
+                        >
+                          <img
+                            src={withBase(item.image)}
+                            alt={pick(item.title, lang)}
+                            draggable={false}
+                            className="w-full h-full object-cover scale-[1.03] group-hover:scale-100 transition-transform duration-500 ease-out"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                          <span className="absolute top-2.5 left-2.5 text-[9.5px] sm:text-[10px] font-mono uppercase tracking-wider px-2 sm:px-2.5 py-0.5 sm:py-1 rounded bg-black/75 text-white backdrop-blur-sm">
+                            {item.badge}
+                          </span>
+                          <div className="absolute bottom-2.5 sm:bottom-3 left-3 sm:left-3.5 right-3 sm:right-3.5">
+                            <h3 className="text-[11.5px] sm:text-[13px] font-semibold text-white leading-snug line-clamp-2">
+                              {pick(item.title, lang)}
+                            </h3>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   ))}
                 </div>
@@ -2142,143 +2173,232 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         <FooterBackground>
           <footer
             data-footer-upgraded="true"
+            data-footer-view={view}
             className="footer-wave-trigger w-full pt-12 pb-6 sm:pb-8 text-xs text-neutral-500"
           >
-            <div className="px-4 sm:px-6 flex flex-col items-center text-center">
-              {/* Cheerful Kicker */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100/80 dark:bg-neutral-900/80 border border-neutral-200 dark:border-neutral-800 text-[10.5px] font-mono uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
-                {view === 'contact' ? (
-                  <>
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    <span>
-                      {lang === 'id' ? 'TERBUKA UNTUK PELUANG' : 'OPEN FOR OPPORTUNITIES'}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <svg
-                      viewBox="0 0 20 20"
-                      className="footer-wave-hand w-3.5 h-3.5 text-amber-500 origin-bottom-right"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <path d="M12.5 5.5V3.8a1.2 1.2 0 1 1 2.4 0v5.7" />
-                      <path d="M10.1 5V2.8a1.2 1.2 0 1 1 2.4 0v4.2" />
-                      <path d="M7.7 6V4.2a1.2 1.2 0 1 1 2.4 0v3.3" />
-                      <path d="M7.7 9.5V7.8a1.2 1.2 0 1 0-2.4 0v4.1c0 3 2.3 5.3 5.2 5.3 2.8 0 4.8-2.1 4.8-5.1V8.4a1.2 1.2 0 1 0-2.4 0" />
-                    </svg>
-                    <span>{lang === 'id' ? 'AKHIR HALAMAN' : 'END OF PAGE'}</span>
-                  </>
-                )}
-              </div>
+            {(() => {
+              const footerCopy = {
+                home: {
+                  kicker: lang === 'id' ? 'AKHIR HALAMAN' : 'END OF PAGE',
+                  line1: lang === 'id' ? 'Makasih udah mampir,' : 'Thanks for scrolling,',
+                  line2: lang === 'id' ? 'yuk bikin sesuatu yang seru.' : "let's build something fun.",
+                  dot: false,
+                },
+                projects: {
+                  kicker: lang === 'id' ? 'ARSIP PROYEK' : 'PROJECT ARCHIVE',
+                  line1: lang === 'id' ? 'Tertarik sama proyeknya?' : 'Liked what you saw?',
+                  line2:
+                    lang === 'id'
+                      ? 'yuk wujudkan proyek berikutnya.'
+                      : "let's turn ideas into impact.",
+                  dot: true,
+                },
+                'project-detail': {
+                  kicker: lang === 'id' ? 'STUDI KASUS' : 'CASE STUDY',
+                  line1: lang === 'id' ? 'Punya ide serupa?' : 'Got a similar challenge?',
+                  line2:
+                    lang === 'id'
+                      ? 'mari diskusikan solusinya bersama.'
+                      : "let's craft the solution together.",
+                  dot: true,
+                },
+                experience: {
+                  kicker: lang === 'id' ? 'PERJALANAN KARIER' : 'CAREER JOURNEY',
+                  line1: lang === 'id' ? 'Siap untuk langkah berikutnya,' : 'Ready for the next chapter,',
+                  line2:
+                    lang === 'id'
+                      ? 'mari bertumbuh dan berkarya bersama.'
+                      : "let's grow and create together.",
+                  dot: true,
+                },
+                highlights: {
+                  kicker: lang === 'id' ? 'PENCAPAIAN & DAMPAK' : 'MILESTONES & IMPACT',
+                  line1:
+                    lang === 'id'
+                      ? 'Setiap pencapaian jadi pijakan,'
+                      : 'Every milestone is a stepping stone,',
+                  line2: lang === 'id' ? 'masih banyak cerita ke depan.' : 'more chapters ahead.',
+                  dot: true,
+                },
+                anime: {
+                  kicker: lang === 'id' ? 'DI BALIK LAYAR' : 'BEHIND THE SCREEN',
+                  line1:
+                    lang === 'id'
+                      ? 'Makasih udah kenal lebih dekat,'
+                      : 'Thanks for getting to know me,',
+                  line2:
+                    lang === 'id'
+                      ? 'selalu terbuka untuk ngobrol santai.'
+                      : 'always down for a good chat.',
+                  dot: true,
+                },
+                contact: {
+                  kicker: lang === 'id' ? 'TERBUKA UNTUK PELUANG' : 'OPEN FOR OPPORTUNITIES',
+                  line1:
+                    lang === 'id'
+                      ? 'Senang bisa terhubung,'
+                      : 'Looking forward to hearing from you,',
+                  line2:
+                    lang === 'id'
+                      ? 'mari mulai obrolan yang seru.'
+                      : "let's start a conversation.",
+                  dot: true,
+                },
+              }[view];
 
-              {/* Editorial Display Closing Statement (Context-Aware for Contact Page vs Portfolio Views) */}
-              <p className="mt-4 text-[24px] sm:text-[32px] font-semibold tracking-[-0.03em] leading-[1.15] text-neutral-950 dark:text-neutral-50">
-                {view === 'contact' ? (
-                  lang === 'id' ? (
-                    <>
-                      Senang bisa terhubung,
-                      <br />
-                      <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
-                        mari mulai obrolan yang seru.
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      Looking forward to hearing from you,
-                      <br />
-                      <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
-                        let&apos;s start a conversation.
-                      </span>
-                    </>
-                  )
-                ) : lang === 'id' ? (
-                  <>
-                    <MobileCurtainReveal text="Makasih udah mampir," />
-                    <br />
-                    <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
-                      <MobileCurtainReveal text="yuk bikin sesuatu yang seru." delayMs={140} />
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <MobileCurtainReveal text="Thanks for scrolling," />
-                    <br />
-                    <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
-                      <MobileCurtainReveal text="let's build something fun." delayMs={140} />
-                    </span>
-                  </>
-                )}
-              </p>
+              return (
+                <div className="px-4 sm:px-6 flex flex-col items-center text-center">
+                  {/* Context-Aware Kicker */}
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100/80 dark:bg-neutral-900/80 border border-neutral-200 dark:border-neutral-800 text-[10.5px] font-mono uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
+                    {footerCopy.dot ? (
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    ) : (
+                      <svg
+                        viewBox="0 0 20 20"
+                        className="footer-wave-hand w-3.5 h-3.5 text-amber-500 origin-bottom-right"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M12.5 5.5V3.8a1.2 1.2 0 1 1 2.4 0v5.7" />
+                        <path d="M10.1 5V2.8a1.2 1.2 0 1 1 2.4 0v4.2" />
+                        <path d="M7.7 6V4.2a1.2 1.2 0 1 1 2.4 0v3.3" />
+                        <path d="M7.7 9.5V7.8a1.2 1.2 0 1 0-2.4 0v4.1c0 3 2.3 5.3 5.2 5.3 2.8 0 4.8-2.1 4.8-5.1V8.4a1.2 1.2 0 1 0-2.4 0" />
+                      </svg>
+                    )}
+                    <span>{footerCopy.kicker}</span>
+                  </div>
 
-              {/* Interactive Utility Row (Contextual Navigation on Contact Page; Copy Email + Back to Top elsewhere) */}
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-                {view === 'contact' ? (
-                  <>
-                    <button
-                      type="button"
-                      data-contact-footer-projects="true"
-                      onClick={() => navigateToView('projects')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition active:scale-[0.97] cursor-pointer shadow-2xs"
-                    >
-                      <span>{lang === 'id' ? 'Lihat Proyek' : 'View Projects'}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-                    </button>
-                    <button
-                      type="button"
-                      data-contact-footer-home="true"
-                      onClick={() => navigateToView('home')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-medium hover:opacity-90 transition active:scale-[0.96] cursor-pointer"
-                    >
-                      <span>{lang === 'id' ? 'Kembali ke Beranda' : 'Back to Home'}</span>
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      data-footer-copy-email="true"
-                      onClick={copyFooterEmail}
-                      className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs font-mono text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition active:scale-[0.97] cursor-pointer shadow-2xs"
-                    >
-                      {copiedFooterEmail ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                            {lang === 'id' ? 'Email tersalin!' : 'Email copied!'}
+                  {/* Editorial Display Closing Statement */}
+                  <p className="mt-4 text-[24px] sm:text-[32px] font-semibold tracking-[-0.03em] leading-[1.15] text-neutral-950 dark:text-neutral-50">
+                    {view === 'home' ? (
+                      <>
+                        <MobileCurtainReveal text={footerCopy.line1} />
+                        <br />
+                        <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
+                          <MobileCurtainReveal text={footerCopy.line2} delayMs={140} />
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        {footerCopy.line1}
+                        <br />
+                        <span className="hero-editorial-role font-normal text-[1.18em] text-neutral-800 dark:text-neutral-200">
+                          {footerCopy.line2}
+                        </span>
+                      </>
+                    )}
+                  </p>
+
+                  {/* Interactive Utility Row (Context-Aware Per Page) */}
+                  <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                    {view === 'home' ? (
+                      <>
+                        <button
+                          type="button"
+                          data-footer-copy-email="true"
+                          onClick={copyFooterEmail}
+                          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs font-mono text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition active:scale-[0.97] cursor-pointer shadow-2xs"
+                        >
+                          {copiedFooterEmail ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                                {lang === 'id' ? 'Email tersalin!' : 'Email copied!'}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+                              <span>ravaelchessario@gmail.com</span>
+                            </>
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          data-back-to-top="true"
+                          onClick={() => {
+                            triggerHapticAndSound('tap');
+                            scrollToTop();
+                          }}
+                          className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-medium hover:opacity-90 transition active:scale-[0.96] cursor-pointer"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                          <span>{lang === 'id' ? 'Ke atas' : 'Back to top'}</span>
+                        </button>
+                      </>
+                    ) : view === 'contact' ? (
+                      <>
+                        <button
+                          type="button"
+                          data-contact-footer-projects="true"
+                          onClick={() => navigateToView('projects')}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition active:scale-[0.97] cursor-pointer shadow-2xs"
+                        >
+                          <span>{lang === 'id' ? 'Lihat Proyek' : 'View Projects'}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                        </button>
+                        <button
+                          type="button"
+                          data-contact-footer-home="true"
+                          onClick={() => navigateToView('home')}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-medium hover:opacity-90 transition active:scale-[0.96] cursor-pointer"
+                        >
+                          <span>{lang === 'id' ? 'Kembali ke Beranda' : 'Back to Home'}</span>
+                        </button>
+                      </>
+                    ) : view === 'projects' || view === 'project-detail' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => navigateToView('contact')}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition active:scale-[0.97] cursor-pointer shadow-2xs"
+                        >
+                          <span>{lang === 'id' ? 'Hubungi Saya' : 'Get in Touch'}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigateToView(view === 'project-detail' ? 'projects' : 'home')
+                          }
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-medium hover:opacity-90 transition active:scale-[0.96] cursor-pointer"
+                        >
+                          <span>
+                            {view === 'project-detail'
+                              ? lang === 'id'
+                                ? 'Semua Proyek'
+                                : 'All Projects'
+                              : lang === 'id'
+                                ? 'Kembali ke Beranda'
+                                : 'Back to Home'}
                           </span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
-                          <span>ravaelchessario@gmail.com</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      data-back-to-top="true"
-                      onClick={() => {
-                        triggerHapticAndSound('tap');
-                        if (lenisRef.current) {
-                          lenisRef.current.scrollTo(0, { duration: 1.1 });
-                        } else {
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }
-                      }}
-                      className="group inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-medium hover:opacity-90 transition active:scale-[0.96] cursor-pointer"
-                    >
-                      <ArrowUp className="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover:-translate-y-0.5" />
-                      <span>{lang === 'id' ? 'Ke atas' : 'Back to top'}</span>
-                    </button>
-                  </>
-                )}
-              </div>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => navigateToView('projects')}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-xs font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition active:scale-[0.97] cursor-pointer shadow-2xs"
+                        >
+                          <span>{lang === 'id' ? 'Lihat Proyek' : 'View Projects'}</span>
+                          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigateToView('contact')}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-neutral-950 text-white dark:bg-neutral-100 dark:text-neutral-950 text-xs font-medium hover:opacity-90 transition active:scale-[0.96] cursor-pointer"
+                        >
+                          <span>{lang === 'id' ? 'Hubungi Saya' : 'Get in Touch'}</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
 
               {/* Divider */}
               <div className="w-full max-w-md h-[1px] my-6" style={dashedX} />
@@ -2395,6 +2515,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
               </div>
 
             </div>
+              );
+            })()}
           </footer>
         </FooterBackground>
       </div>

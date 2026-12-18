@@ -820,6 +820,17 @@ export const blueprintHighlights: BlueprintHighlight[] = [
     imageFit: 'contain',
     cardWidth: 340,
   },
+  {
+    id: 'kkn-mi-program-completion',
+    title: {
+      id: 'Penyerahan Kenang-Kenangan & Keberhasilan Program Kerja kepada Kepala Sekolah MI (Nov 2025)',
+      en: 'Program Completion & Plaque Presentation to Madrasah Ibtidaiyah (MI) School Principal (Nov 2025)',
+    },
+    badge: 'MI · Community Program',
+    image: 'images/highlight-mi-program.webp',
+    imageFit: 'cover',
+    cardWidth: 340,
+  },
 ];
 
 // Movies & Music data helpers
