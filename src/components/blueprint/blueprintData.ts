@@ -401,6 +401,8 @@ export interface BlueprintProject {
   title: { id: string; en: string };
   imageTitle: string;
   src: string;
+  previewFit?: 'cover' | 'contain';
+  previewBg?: string;
   videoSrc?: string;
   videoCaption?: { id: string; en: string };
   gallery: { src: string; caption: { id: string; en: string } }[];
@@ -483,7 +485,7 @@ export const blueprintProjects: BlueprintProject[] = [
       ],
     },
     tech: ['python', 'sklearn', 'pandas', 'numpy', 'streamlit', 'matplotlib', 'seaborn', 'nlp'],
-    live: 'https://ravaelchessario24.github.io/mobile-jkn-landing-page/',
+    live: 'https://dashboard-mobilejkn.streamlit.app/',
     downloads: [
       {
         file: 'files/mobile-jkn-hybrid-labeling.xlsx',
@@ -599,14 +601,19 @@ export const blueprintProjects: BlueprintProject[] = [
       id: 'CleanFlow: Profiling, Pembersihan Data & Prapemrosesan NLP',
       en: 'CleanFlow: Data Profiling, Cleaning & NLP Preprocessing',
     },
-    imageTitle: 'CleanFlow Interactive Demo',
-    src: 'images/projects/cleanflow-poster.webp',
-    videoSrc: 'videos/cleanflow-demo.mp4',
-    videoCaption: {
-      id: 'Demo Alur Kerja CleanFlow: Unggah CSV/Excel, Profiling Otomatis, 21 Operasi Pembersihan, Audit Kualitas & Ekspor Skrip Python',
-      en: 'CleanFlow Workflow Demo: CSV/Excel Ingestion, Automatic Profiling, 21 Cleaning Operations, Quality Audit & Python Script Export',
-    },
-    gallery: [],
+    imageTitle: 'CleanFlow Interface',
+    src: 'images/projects/cleanflow-ui.webp',
+    previewFit: 'contain',
+    previewBg: '#f5f4f0',
+    gallery: [
+      {
+        src: 'images/projects/cleanflow-ui.webp',
+        caption: {
+          id: 'Antarmuka CleanFlow: Unggah CSV/Excel, Walkthrough Interaktif Pembersihan Data & Ekspor Skrip Pandas Python',
+          en: 'CleanFlow Interface: CSV/Excel Ingestion, Interactive Tabular Cleaning Walkthrough & Reproducible Pandas Script Export',
+        },
+      },
+    ],
     description: {
       id: 'Aplikasi web hybrid untuk data profiling, 21 operasi pembersihan tabular + 4 tahap NLP, dan kompilasi otomatis ke skrip Python (pandas>=3.0). Berjalan 100% di browser (IndexedDB) maupun full-stack bersama FastAPI & PyArrow.',
       en: 'Hybrid web app for automated data profiling, 21 tabular cleaning operations + 4 NLP stages, and automatic Python (pandas>=3.0) script export. Runs 100% locally in-browser (IndexedDB) or full-stack with FastAPI & PyArrow.',

@@ -1796,6 +1796,21 @@ html.tommy-cursor-stolen * {
   animation: cmd-modal-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes cmd-preview-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cmd-preview-fade {
+  animation: cmd-preview-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Waving Pixel Indonesian Flag Column Ripple */
 @keyframes pixel-flag-wave {
   0%,
@@ -2224,6 +2239,7 @@ html.tommy-cursor-stolen * {
   .wave-confetti-dot,
   .footer-wave-hand,
   .cmd-editorial-modal,
+  .cmd-preview-fade,
   .pixel-flag-col,
   .pixel-satellite,
   .habitat-sunbeam,

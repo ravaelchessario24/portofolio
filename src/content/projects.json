@@ -32,7 +32,7 @@
       "Pandas",
       "Streamlit"
     ],
-    "demo": "https://ravaelchessario24.github.io/mobile-jkn-landing-page/",
+    "demo": "https://dashboard-mobilejkn.streamlit.app/",
     "caseStudy": "#/proyek/mobile-jkn",
     "featured": true,
     "cs": {

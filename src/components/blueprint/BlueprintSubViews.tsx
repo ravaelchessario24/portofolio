@@ -17,9 +17,10 @@ import {
   Download,
   Mail,
 } from 'lucide-react';
-import { FaDiscord, FaInstagram, FaLinkedin } from 'react-icons/fa6';
+import { FaDiscord, FaGithub, FaInstagram, FaLinkedin, FaTiktok, FaXTwitter } from 'react-icons/fa6';
 import type Lenis from 'lenis';
 import { triggerHapticAndSound } from '../../lib/feedback';
+import githubContribSnapshot from '../../content/github-contributions.json';
 import { AboutPerchedTommy } from './ProfileCatPet';
 import { RavaelSignature } from './RavaelSignature';
 import { MemoriesFolder } from './MemoriesFolder';
@@ -203,11 +204,19 @@ export function ProjectDetailView({
           </div>
         ) : currentSlide ? (
           <div className="rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-100/70 dark:bg-neutral-900/60 p-3 md:p-4">
-            <div className="relative aspect-[16/10] w-full rounded-lg overflow-hidden bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 group">
+            <div
+              className={`relative w-full rounded-lg overflow-hidden bg-white dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 group ${
+                slides.length > 1 ? 'aspect-[16/10]' : ''
+              }`}
+            >
               <img
                 src={withBase(currentSlide.src)}
                 alt={pick(currentSlide.caption, lang)}
-                className="w-full h-full object-contain"
+                className={
+                  slides.length > 1
+                    ? 'w-full h-full object-contain'
+                    : 'w-full h-auto block object-cover'
+                }
               />
               <button
                 type="button"
@@ -250,19 +259,22 @@ export function ProjectDetailView({
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-mono text-neutral-600 dark:text-neutral-300">
-                <span className="font-semibold text-neutral-900 dark:text-white">
-                  [{activeSlide + 1}/{slides.length}]
-                </span>{' '}
+                {slides.length > 1 && (
+                  <span className="font-semibold text-neutral-900 dark:text-white">
+                    [{activeSlide + 1}/{slides.length}]{' '}
+                  </span>
+                )}
                 {pick(currentSlide.caption, lang)}
               </p>
             </div>
 
-            {/* Thumbnail Strip */}
-            <div
-              className={`mt-3 grid gap-2 ${
-                slides.length === 6 ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-5'
-              }`}
-            >
+            {/* Thumbnail Strip (Only shown for multi-slide galleries) */}
+            {slides.length > 1 && (
+              <div
+                className={`mt-3 grid gap-2 ${
+                  slides.length === 6 ? 'grid-cols-3 sm:grid-cols-6' : 'grid-cols-5'
+                }`}
+              >
               {slides.map((slide, idx) => (
                 <button
                   key={slide.src}
@@ -281,7 +293,8 @@ export function ProjectDetailView({
                   />
                 </button>
               ))}
-            </div>
+              </div>
+            )}
           </div>
         ) : null}
       </div>
@@ -455,7 +468,10 @@ export function AllProjectsView({
               onClick={() => onSelectProject(project.slug)}
               className="group p-5 transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-900/40 border-b border-neutral-200/90 dark:border-neutral-800 cursor-pointer"
             >
-              <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 mb-4">
+              <div
+                style={project.previewBg ? { backgroundColor: project.previewBg } : undefined}
+                className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 mb-4"
+              >
                 {project.videoSrc ? (
                   <LazyLoopVideo
                     src={withBase(project.videoSrc)}
@@ -467,7 +483,11 @@ export function AllProjectsView({
                   <img
                     src={withBase(project.src)}
                     alt={pick(project.title, lang)}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    className={`w-full h-full ${
+                      project.previewFit === 'contain'
+                        ? 'object-contain object-center p-1.5'
+                        : 'object-cover'
+                    } group-hover:scale-[1.02] transition-transform duration-300`}
                   />
                 )}
               </div>
@@ -1555,9 +1575,21 @@ export function ContactPageView({
 }
 
 /* ============================================================================
-   7. COMMAND MENU MODAL (⌘K / Ctrl+K)
+   7. EDITORIAL PORTFOLIO SPOTLIGHT SEARCH (⌘K / Ctrl+K / /)
    ============================================================================ */
-type CommandCategory = 'all' | 'pages' | 'projects' | 'skills' | 'actions';
+type CommandCategory = 'all' | 'projects' | 'pages' | 'skills' | 'actions';
+
+interface CommandPreview {
+  summary: string;
+  meta?: string;
+  image?: string;
+  previewFit?: 'cover' | 'contain';
+  previewBg?: string;
+  tags?: string[];
+  ctaLabel: string;
+  liveUrl?: string;
+  isGithubContrib?: boolean;
+}
 
 interface CommandItem {
   id: string;
@@ -1566,10 +1598,104 @@ interface CommandItem {
   label: string;
   subtitle: string;
   keywords?: string;
-  tone: 'emerald' | 'amber' | 'sky' | 'neutral';
   icon: React.ReactNode;
+  iconColorClass?: string;
   external?: boolean;
+  preview: CommandPreview;
   action: () => void;
+}
+
+function renderHighlightedText(text: string, query: string): React.ReactNode {
+  const q = query.trim();
+  if (!q) return text;
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="bg-amber-200/70 dark:bg-amber-400/25 text-inherit rounded-[3px] px-0.5 font-semibold">
+        {text.slice(idx, idx + q.length)}
+      </mark>
+      {text.slice(idx + q.length)}
+    </>
+  );
+}
+
+function CuriousTommyMini() {
+  return (
+    <svg
+      viewBox="0 0 28 20"
+      className="w-14 h-10 mx-auto"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      {/* Question mark beside Tommy's ear */}
+      <rect x="23" y="2" width="3" height="1" fill="#d97706" />
+      <rect x="25" y="3" width="1" height="2" fill="#d97706" />
+      <rect x="24" y="5" width="1" height="1" fill="#d97706" />
+      <rect x="24" y="7" width="1" height="1" fill="#d97706" />
+      {/* Ears */}
+      <rect x="4" y="4" width="3" height="3" fill="#c25e1e" />
+      <rect x="5" y="5" width="1" height="2" fill="#f3a6b2" />
+      <rect x="15" y="4" width="3" height="3" fill="#c25e1e" />
+      <rect x="16" y="5" width="1" height="2" fill="#f3a6b2" />
+      {/* Head */}
+      <rect x="4" y="7" width="14" height="9" fill="#e58638" />
+      <rect x="5" y="6" width="12" height="1" fill="#c25e1e" />
+      {/* Forehead stripes */}
+      <rect x="9" y="7" width="1" height="2" fill="#9a4412" />
+      <rect x="12" y="7" width="1" height="2" fill="#9a4412" />
+      {/* White muzzle */}
+      <rect x="6" y="11" width="10" height="5" fill="#fff7ed" />
+      {/* Curious wide eyes */}
+      <rect x="7" y="10" width="2" height="2" fill="#18181b" />
+      <rect x="7" y="10" width="1" height="1" fill="#ffffff" />
+      <rect x="13" y="10" width="2" height="2" fill="#18181b" />
+      <rect x="13" y="10" width="1" height="1" fill="#ffffff" />
+      {/* Nose & tiny 'o' mouth */}
+      <rect x="10" y="12" width="2" height="1" fill="#e06d7d" />
+      <rect x="10" y="14" width="2" height="1" fill="#7c2d12" />
+      {/* Whiskers */}
+      <rect x="2" y="12" width="2" height="1" fill="#78716c" />
+      <rect x="18" y="12" width="2" height="1" fill="#78716c" />
+      {/* Little paws */}
+      <rect x="6" y="16" width="3" height="2" fill="#fff7ed" />
+      <rect x="13" y="16" width="3" height="2" fill="#fff7ed" />
+    </svg>
+  );
+}
+
+function MiniTommyContribRow() {
+  const swatches = [
+    { bg: 'bg-neutral-100 dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700', fill: null, crown: false },
+    { bg: 'bg-[#fff7ed] dark:bg-[#2a1f16] border-[#fed7aa] dark:border-[#5c3a1e]', fill: '#f0b27a', crown: false },
+    { bg: 'bg-[#ffedd5] dark:bg-[#3a2515] border-[#fdba74] dark:border-[#7c471e]', fill: '#e67e22', crown: false },
+    { bg: 'bg-[#fed7aa] dark:bg-[#4c2b14] border-[#fb923c] dark:border-[#9a4d19]', fill: '#d35400', crown: false },
+    { bg: 'bg-[#fde68a] dark:bg-[#523012] border-[#f59e0b] dark:border-[#d97706]', fill: '#c84b14', crown: true },
+  ];
+  return (
+    <div className="flex items-center gap-1.5" aria-hidden="true">
+      {swatches.map((sw, i) => (
+        <span
+          key={i}
+          className={`w-7 h-7 rounded-[7px] border inline-flex items-center justify-center ${sw.bg}`}
+        >
+          {sw.fill && (
+            <svg viewBox="0 0 14 11" className="w-[18px] h-[14px]" shapeRendering="crispEdges">
+              {sw.crown && <rect x="6" y="0" width="2" height="2" fill="#facc15" />}
+              <rect x="2" y="2" width="2" height="2" fill={sw.fill} />
+              <rect x="10" y="2" width="2" height="2" fill={sw.fill} />
+              <rect x="2" y="4" width="10" height="6" fill={sw.fill} />
+              <rect x="4" y="7" width="6" height="3" fill="#fff7ed" />
+              <rect x="4" y="6" width="1" height="1" fill="#18181b" />
+              <rect x="9" y="6" width="1" height="1" fill="#18181b" />
+              <rect x="6" y="7" width="2" height="1" fill="#e06d7d" />
+            </svg>
+          )}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 export function CommandMenuModal({
@@ -1596,34 +1722,81 @@ export function CommandMenuModal({
   withBase: (p: string) => string;
 }) {
   const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<CommandCategory>('all');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
     if (!open) {
       setQuery('');
+      setScope('all');
       setSelectedIdx(0);
     } else {
-      window.setTimeout(() => inputRef.current?.focus(), 30);
+      window.setTimeout(() => inputRef.current?.focus(), 35);
     }
   }, [open]);
 
-  const items = useMemo<CommandItem[]>(() => {
-    const pagesGroup = lang === 'id' ? 'Navigasi' : 'Navigation';
-    const projectsGroup = lang === 'id' ? 'Proyek' : 'Projects';
-    const skillsGroup = lang === 'id' ? 'Keahlian & Teknologi' : 'Skills & Stack';
-    const actionsGroup = lang === 'id' ? 'Aksi & Tautan' : 'Actions & Links';
+  const contribTotal = githubContribSnapshot?.totalContributions ?? 162;
 
-    const list: CommandItem[] = [
+  const items = useMemo<CommandItem[]>(() => {
+    const projectsGroup = lang === 'id' ? 'Proyek' : 'Projects';
+    const pagesGroup = lang === 'id' ? 'Halaman' : 'Pages';
+    const skillsGroup = lang === 'id' ? 'Keahlian' : 'Skills';
+    const actionsGroup = lang === 'id' ? 'Tautan & Aksi' : 'Links & Actions';
+
+    const list: CommandItem[] = [];
+
+    // 1. Live Projects FIRST — opens the spotlight with Ravael's real work
+    for (const proj of blueprintProjects) {
+      const catLabel = pick(projectCategoryLabels[proj.category], lang);
+      const topTech = (proj.homeTech ?? proj.tech.slice(0, 4))
+        .slice(0, 4)
+        .map((t) => techNames[t] || t);
+      list.push({
+        id: `proj-${proj.slug}`,
+        category: 'projects',
+        groupLabel: projectsGroup,
+        label: pick(proj.title, lang),
+        subtitle: `${catLabel}, ${proj.year}`,
+        keywords: `${proj.slug} ${catLabel} ${proj.tech.join(' ')} ${pick(proj.description, lang)}`,
+        icon: <IconProjects className="w-4 h-4" filled />,
+        preview: {
+          summary: pick(proj.description, lang),
+          meta: `${catLabel}, ${proj.year}`,
+          image: withBase(proj.src),
+          previewFit: proj.previewFit,
+          previewBg: proj.previewBg,
+          tags: topTech,
+          ctaLabel: lang === 'id' ? 'Buka studi kasus' : 'Open case study',
+          liveUrl: proj.live,
+        },
+        action: () => {
+          onSelectProject(proj.slug);
+          onClose();
+        },
+      });
+    }
+
+    // 2. Navigation Pages & Sections
+    list.push(
       {
         id: 'nav-home',
         category: 'pages',
         groupLabel: pagesGroup,
         label: lang === 'id' ? 'Beranda' : 'Home',
-        subtitle: lang === 'id' ? 'Profil utama & ringkasan' : 'Profile overview & highlights',
-        keywords: 'home beranda top atas ravael',
-        tone: 'emerald',
-        icon: <IconHome className="w-[17px] h-[17px]" />,
+        subtitle: lang === 'id' ? 'Profil utama & ringkasan' : 'Profile overview and bio',
+        keywords: 'home beranda top atas ravael profil',
+        icon: <IconHome className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Kembali ke bagian paling atas beranda, profil Ravael, serta header lukisan dan langit dinamis.'
+              : "Return to the top of Ravael's portfolio with the interactive header painting, live sky, and role summary.",
+          meta: lang === 'id' ? 'Halaman utama' : 'Main landing',
+          tags: ['Data Analyst', 'Data Scientist', 'IT Support'],
+          ctaLabel: lang === 'id' ? 'Ke beranda' : 'Go to home',
+        },
         action: () => {
           onNavigateView('home');
           onClose();
@@ -1634,10 +1807,18 @@ export function CommandMenuModal({
         category: 'pages',
         groupLabel: pagesGroup,
         label: lang === 'id' ? 'Pengalaman' : 'Experience',
-        subtitle: lang === 'id' ? 'Riwayat kerja, magang & organisasi' : 'Work, internship & campus roles',
-        keywords: 'experience pengalaman kerja work donshiro paud',
-        tone: 'emerald',
-        icon: <IconWork className="w-[17px] h-[17px]" />,
+        subtitle: lang === 'id' ? 'Kerja, magang, dan organisasi' : 'Work, internships, and campus roles',
+        keywords: 'experience pengalaman kerja work donshiro paud itb',
+        icon: <IconWork className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Rekam jejak operasional di Donshiro, pengalaman administrasi & IT, hingga keterlibatan organisasi kampus.'
+              : 'Hands-on operational work at Donshiro alongside administration, data support, and campus roles.',
+          meta: lang === 'id' ? '3 peran tercatat' : '3 documented roles',
+          tags: ['Donshiro', 'Administration', 'Operations'],
+          ctaLabel: lang === 'id' ? 'Lihat pengalaman' : 'Jump to experience',
+        },
         action: () => {
           onScrollToSection('experience');
           onClose();
@@ -1648,12 +1829,45 @@ export function CommandMenuModal({
         category: 'pages',
         groupLabel: pagesGroup,
         label: lang === 'id' ? 'Semua Proyek' : 'All Projects',
-        subtitle: lang === 'id' ? 'Machine Learning, Data & Full-Stack' : 'Machine Learning, Data & Full-Stack',
-        keywords: 'projects proyek portfolio karya',
-        tone: 'emerald',
-        icon: <IconProjects className="w-[17px] h-[17px]" />,
+        subtitle: lang === 'id' ? 'Machine Learning, Data, dan Full-Stack' : 'Machine Learning, Data, and Full-Stack',
+        keywords: 'projects proyek portfolio karya studi kasus',
+        icon: <IconProjects className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Kumpulan studi kasus utama mulai dari sentimen Mobile JKN, analisis 10.000 data Klinik Medinara, hingga CleanFlow.'
+              : 'Selected case studies spanning Mobile JKN sentiment analytics, Klinik Medinara records, and CleanFlow.',
+          meta: lang === 'id' ? `${blueprintProjects.length} proyek pilihan` : `${blueprintProjects.length} featured projects`,
+          tags: ['Machine Learning', 'Data & Analytics', 'Full-Stack'],
+          ctaLabel: lang === 'id' ? 'Buka daftar proyek' : 'Browse projects',
+        },
         action: () => {
           onScrollToSection('projects');
+          onClose();
+        },
+      },
+      {
+        id: 'nav-github-activity',
+        category: 'pages',
+        groupLabel: pagesGroup,
+        label: lang === 'id' ? 'Kontribusi GitHub' : 'GitHub Contributions',
+        subtitle:
+          lang === 'id'
+            ? `${contribTotal} kontribusi edisi Tommy`
+            : `${contribTotal} contributions, Tommy edition`,
+        keywords: 'github contributions graph tommy commits activity aktivitas',
+        icon: <FaGithub className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Grafik aktivitas GitHub @ravaelchessario24 dengan ekspresi piksel Tommy yang bisa diinspeksi per hari.'
+              : 'Live contribution matrix for @ravaelchessario24 rendered as expressive pixel Tommy tiles with daily inspection.',
+          meta: lang === 'id' ? `${contribTotal} kontribusi tahun ini` : `${contribTotal} contributions this year`,
+          ctaLabel: lang === 'id' ? 'Lihat grafik GitHub' : 'Jump to GitHub graph',
+          isGithubContrib: true,
+        },
+        action: () => {
+          onScrollToSection('activity');
           onClose();
         },
       },
@@ -1662,10 +1876,18 @@ export function CommandMenuModal({
         category: 'pages',
         groupLabel: pagesGroup,
         label: lang === 'id' ? 'Keahlian & Teknologi' : 'Skills & Technologies',
-        subtitle: lang === 'id' ? 'Python, SQL, AI & Web Stack' : 'Python, SQL, AI & Web Stack',
-        keywords: 'skills keahlian stack tech teknologi',
-        tone: 'emerald',
-        icon: <IconSkills className="w-[17px] h-[17px]" />,
+        subtitle: lang === 'id' ? 'Python, SQL, TypeScript, dan perangkat data' : 'Python, SQL, TypeScript, and data tools',
+        keywords: 'skills keahlian stack tech teknologi bahasa',
+        icon: <IconSkills className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Bahasa pemrograman, database, dan alat kerja harian yang dipakai untuk membangun produk data dan web.'
+              : 'Core languages, databases, and day-to-day tooling used across analytics, engineering, and IT support.',
+          meta: lang === 'id' ? 'Teknologi utama' : 'Core stack',
+          tags: ['Python', 'SQL', 'JavaScript', 'TypeScript'],
+          ctaLabel: lang === 'id' ? 'Lihat keahlian' : 'Jump to skills',
+        },
         action: () => {
           onScrollToSection('skills');
           onClose();
@@ -1676,10 +1898,18 @@ export function CommandMenuModal({
         category: 'pages',
         groupLabel: pagesGroup,
         label: lang === 'id' ? 'Pendidikan & Sertifikasi' : 'Education & Certifications',
-        subtitle: lang === 'id' ? 'S.Kom Cum Laude · IPK 3,77' : 'B.Sc. IT Cum Laude · GPA 3.77',
-        keywords: 'education pendidikan kuliah itb sertifikat cert',
-        tone: 'emerald',
-        icon: <IconEducation className="w-[17px] h-[17px]" />,
+        subtitle: lang === 'id' ? 'S.Kom Cum Laude, IPK 3,77' : 'B.Sc. IT Cum Laude, 3.77 GPA',
+        keywords: 'education pendidikan kuliah itb ahmad dahlan sertifikat cert cum laude',
+        icon: <IconEducation className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Lulusan Cum Laude Teknologi Informasi ITB Ahmad Dahlan Jakarta (IPK 3,77) beserta sertifikasi kompetensi.'
+              : 'Graduated Cum Laude in Information Technology from ITB Ahmad Dahlan Jakarta (3.77 GPA) with verified certifications.',
+          meta: lang === 'id' ? 'ITB Ahmad Dahlan Jakarta' : 'ITB Ahmad Dahlan Jakarta',
+          tags: ['Cum Laude', 'GPA 3.77', 'BNSP'],
+          ctaLabel: lang === 'id' ? 'Lihat pendidikan' : 'Jump to education',
+        },
         action: () => {
           onScrollToSection('education');
           onClose();
@@ -1690,10 +1920,17 @@ export function CommandMenuModal({
         category: 'pages',
         groupLabel: pagesGroup,
         label: 'Highlights',
-        subtitle: lang === 'id' ? 'Galeri sertifikasi pelatihan' : 'Training certification gallery',
-        keywords: 'highlights sertifikat training bnsp',
-        tone: 'emerald',
-        icon: <IconHighlights className="w-[17px] h-[17px]" />,
+        subtitle: lang === 'id' ? 'Dokumentasi pelatihan & pencapaian' : 'Training gallery and milestones',
+        keywords: 'highlights sertifikat training bnsp dokumentasi galeri',
+        icon: <IconHighlights className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Momen pelatihan, sertifikasi, dan penyerahan program kerja lapangan yang terdokumentasi.'
+              : 'Captured moments from technical training programs, certifications, and community program handovers.',
+          meta: lang === 'id' ? `${blueprintHighlights.length} momen terpilih` : `${blueprintHighlights.length} selected moments`,
+          ctaLabel: lang === 'id' ? 'Lihat highlights' : 'Jump to highlights',
+        },
         action: () => {
           onScrollToSection('highlights');
           onClose();
@@ -1704,10 +1941,18 @@ export function CommandMenuModal({
         category: 'pages',
         groupLabel: pagesGroup,
         label: lang === 'id' ? 'Tentang Diriku' : 'About Me',
-        subtitle: lang === 'id' ? 'Cerita, Film, Buku & Musik' : 'Story, Films, Books & Music',
-        keywords: 'about tentang film anime buku musik music lany memories',
-        tone: 'emerald',
-        icon: <IconAbout className="w-[17px] h-[17px]" />,
+        subtitle: lang === 'id' ? 'Cerita, film, buku, dan musik' : 'Story, films, books, and music',
+        keywords: 'about tentang film buku musik music lany hindia memories sepeda strava',
+        icon: <IconAbout className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Sisi personal di balik layar: foto masa kecil sampai sekarang, klip bersepeda, rak buku 3D, film favorit, dan daftar putar.'
+              : 'The person behind the screen: growing-up snapshots, biking clips, 3D bookshelf, favorite films, and records on repeat.',
+          meta: lang === 'id' ? 'Halaman lengkap' : 'Full profile page',
+          tags: ['Story', 'Films', 'Bookshelf', 'Music'],
+          ctaLabel: lang === 'id' ? 'Buka About Me' : 'Open About Me',
+        },
         action: () => {
           onNavigateView('anime');
           onClose();
@@ -1718,53 +1963,67 @@ export function CommandMenuModal({
         category: 'pages',
         groupLabel: pagesGroup,
         label: lang === 'id' ? 'Kontak' : 'Contact',
-        subtitle: lang === 'id' ? 'Kirim pesan langsung ke Ravael' : 'Send a message to Ravael',
-        keywords: 'contact kontak email hubungi pesan',
-        tone: 'emerald',
-        icon: <IconContact className="w-[17px] h-[17px]" />,
+        subtitle: lang === 'id' ? 'Kirim pesan langsung ke Ravael' : 'Send a message directly to Ravael',
+        keywords: 'contact kontak email hubungi pesan kolaborasi hire',
+        icon: <IconContact className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Terbuka untuk peran full-time, magang, freelance, maupun kolaborasi proyek data dan teknologi.'
+              : 'Open to full-time roles, internships, freelance engagements, and data or product collaborations.',
+          meta: 'ravaelchessario@gmail.com',
+          tags: ['Full-time', 'Internship', 'Freelance'],
+          ctaLabel: lang === 'id' ? 'Buka halaman kontak' : 'Open contact page',
+        },
         action: () => {
           onNavigateView('contact');
           onClose();
         },
       },
-    ];
+    );
 
-    // Live Projects from blueprintProjects
-    for (const proj of blueprintProjects) {
-      const catLabel = pick(projectCategoryLabels[proj.category], lang);
-      list.push({
-        id: `proj-${proj.slug}`,
-        category: 'projects',
-        groupLabel: projectsGroup,
-        label: pick(proj.title, lang),
-        subtitle: `${catLabel} · ${(proj.homeTech ?? proj.tech.slice(0, 3))
-          .slice(0, 3)
-          .map((t) => techNames[t] || t)
-          .join(', ')}`,
-        keywords: `${proj.slug} ${catLabel} ${proj.tech.join(' ')}`,
-        tone: 'amber',
-        icon: <IconProjects className="w-[17px] h-[17px]" filled />,
-        action: () => {
-          onSelectProject(proj.slug);
-          onClose();
-        },
-      });
-    }
-
-    // Live Skills from blueprintSkillGroups
+    // 3. Live Skills from blueprintSkillGroups — cross-referenced against actual projects
     for (const grp of blueprintSkillGroups) {
       const grpName = pick(grp.group, lang);
       for (const sk of grp.skills) {
         const SkIcon = sk.icon;
+        const relatedProjects = blueprintProjects
+          .filter((p) => {
+            const techLower = p.tech.map((t) => (techNames[t] || t).toLowerCase());
+            return techLower.some(
+              (t) =>
+                t.includes(sk.name.toLowerCase()) ||
+                sk.name.toLowerCase().includes(t),
+            );
+          })
+          .map((p) => {
+            const raw = pick(p.title, lang);
+            if (raw.toLowerCase().includes('mobile jkn')) return 'Mobile JKN';
+            if (raw.toLowerCase().includes('klinik medinara')) return 'Klinik Medinara';
+            return raw.split(':')[0].trim();
+          });
+
         list.push({
           id: `skill-${sk.name}`,
           category: 'skills',
           groupLabel: skillsGroup,
           label: sk.name,
           subtitle: grpName,
-          keywords: `${sk.name} ${grpName} skill keahlian`,
-          tone: 'sky',
+          keywords: `${sk.name} ${grpName} skill keahlian teknologi`,
           icon: <SkIcon className="w-4 h-4" />,
+          preview: {
+            summary:
+              relatedProjects.length > 0
+                ? lang === 'id'
+                  ? `Digunakan langsung pada proyek ${relatedProjects.join(', ')} dalam kategori ${grpName}.`
+                  : `Applied directly across ${relatedProjects.join(', ')} under ${grpName}.`
+                : lang === 'id'
+                  ? `Bagian dari keahlian ${grpName} yang digunakan Ravael dalam pekerjaan sehari-hari.`
+                  : `Part of Ravael's ${grpName.toLowerCase()} toolkit for analytics, engineering, and operations.`,
+            meta: grpName,
+            tags: relatedProjects.length > 0 ? relatedProjects : [grpName],
+            ctaLabel: lang === 'id' ? 'Lihat di bagian Skills' : 'Jump to Skills',
+          },
           action: () => {
             onScrollToSection('skills');
             onClose();
@@ -1773,18 +2032,26 @@ export function CommandMenuModal({
       }
     }
 
-    // Quick Actions & Links
+    // 4. Quick Actions & Verified Social Links (with official brand colors)
     list.push(
       {
         id: 'act-resume',
         category: 'actions',
         groupLabel: actionsGroup,
-        label: lang === 'id' ? 'Buka Resume' : 'Open Resume',
+        label: lang === 'id' ? 'Buka Resume (PDF)' : 'Open Resume (PDF)',
         subtitle: 'CV Muhammad Ravael Chessario Ramdoni',
-        keywords: 'cv resume unduh download',
-        tone: 'neutral',
-        icon: <IconResume className="w-[17px] h-[17px]" />,
+        keywords: 'cv resume unduh download pdf lamaran',
+        icon: <IconResume className="w-4 h-4" />,
         external: true,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Versi CV formal terbaru lengkap dengan pengalaman kerja, proyek data, pendidikan, dan sertifikasi.'
+              : 'Latest formal resume covering work history, data and engineering projects, education, and certifications.',
+          meta: 'CV_Ravael_Chessario.pdf',
+          tags: ['PDF', 'Updated 2026'],
+          ctaLabel: lang === 'id' ? 'Buka PDF di tab baru' : 'Open PDF in new tab',
+        },
         action: () => {
           window.open(withBase('files/CV_Ravael_Chessario.pdf'), '_blank');
           onClose();
@@ -1796,10 +2063,18 @@ export function CommandMenuModal({
         groupLabel: actionsGroup,
         label: 'LinkedIn',
         subtitle: 'Ravael Chessario',
-        keywords: 'linkedin profil sosial',
-        tone: 'neutral',
+        keywords: 'linkedin profil sosial karir kerja',
         icon: <FaLinkedin className="w-4 h-4" />,
+        iconColorClass: 'text-[#0A66C2]',
         external: true,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Terhubung secara profesional di LinkedIn untuk peluang kerja, magang, atau diskusi teknologi.'
+              : 'Connect professionally on LinkedIn for full-time opportunities, internships, or data conversations.',
+          meta: 'linkedin.com/in/ravaelchessario',
+          ctaLabel: lang === 'id' ? 'Buka LinkedIn' : 'Open LinkedIn',
+        },
         action: () => {
           window.open('https://www.linkedin.com/in/ravaelchessario/', '_blank');
           onClose();
@@ -1811,12 +2086,66 @@ export function CommandMenuModal({
         groupLabel: actionsGroup,
         label: 'Instagram',
         subtitle: '@ravaelchessario',
-        keywords: 'instagram ig sosial',
-        tone: 'neutral',
+        keywords: 'instagram ig sosial foto',
         icon: <FaInstagram className="w-4 h-4" />,
+        iconColorClass: 'text-[#E4405F]',
         external: true,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Keseharian, fotografi kasual, dan update singkat dari Ravael.'
+              : 'Everyday snapshots, casual photography, and short updates.',
+          meta: '@ravaelchessario',
+          ctaLabel: lang === 'id' ? 'Buka Instagram' : 'Open Instagram',
+        },
         action: () => {
           window.open('https://www.instagram.com/ravaelchessario/', '_blank');
+          onClose();
+        },
+      },
+      {
+        id: 'act-x',
+        category: 'actions',
+        groupLabel: actionsGroup,
+        label: 'X (Twitter)',
+        subtitle: '@youknwmynameis',
+        keywords: 'x twitter sosial sosmed rvl youknwmynameis',
+        icon: <FaXTwitter className="w-3.5 h-3.5" />,
+        iconColorClass: 'text-neutral-950 dark:text-white',
+        external: true,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Catatan singkat soal teknologi, F1, musik, dan eksperimen harian.'
+              : 'Quick thoughts on tech, Formula 1, music, and side experiments.',
+          meta: '@youknwmynameis',
+          ctaLabel: lang === 'id' ? 'Buka X' : 'Open X',
+        },
+        action: () => {
+          window.open('https://x.com/youknwmynameis', '_blank');
+          onClose();
+        },
+      },
+      {
+        id: 'act-tiktok',
+        category: 'actions',
+        groupLabel: actionsGroup,
+        label: 'TikTok',
+        subtitle: '@youknwmynameis',
+        keywords: 'tiktok video sosial sosmed youknwmynameis',
+        icon: <FaTiktok className="w-3.5 h-3.5" />,
+        iconColorClass: 'text-neutral-950 dark:text-white',
+        external: true,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Klip video pendek dan momen santai di luar layar kerja.'
+              : 'Short-form clips and off-duty moments.',
+          meta: '@youknwmynameis',
+          ctaLabel: lang === 'id' ? 'Buka TikTok' : 'Open TikTok',
+        },
+        action: () => {
+          window.open('https://www.tiktok.com/@youknwmynameis', '_blank');
           onClose();
         },
       },
@@ -1826,10 +2155,18 @@ export function CommandMenuModal({
         groupLabel: actionsGroup,
         label: 'Discord',
         subtitle: lang === 'id' ? 'Profil Discord' : 'Discord Profile',
-        keywords: 'discord chat',
-        tone: 'neutral',
+        keywords: 'discord chat komunitas',
         icon: <FaDiscord className="w-4 h-4" />,
+        iconColorClass: 'text-[#5865F2]',
         external: true,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Ngobrol santai soal coding, proyek sampingan, atau komunitas.'
+              : 'Say hello on Discord for casual chats about code, projects, or ideas.',
+          meta: 'Discord',
+          ctaLabel: lang === 'id' ? 'Buka Discord' : 'Open Discord',
+        },
         action: () => {
           window.open('https://discord.com/users/1181626131166802054', '_blank');
           onClose();
@@ -1841,10 +2178,18 @@ export function CommandMenuModal({
         groupLabel: actionsGroup,
         label: 'WhatsApp',
         subtitle: '+62 877-4441-5565',
-        keywords: 'whatsapp wa chat telepon',
-        tone: 'neutral',
+        keywords: 'whatsapp wa chat telepon cepat',
         icon: <Send className="w-4 h-4" />,
+        iconColorClass: 'text-[#25D366]',
         external: true,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Jalur tercepat untuk menjadwalkan interview atau membicarakan kebutuhan proyek.'
+              : 'Fastest direct line for interview scheduling or quick project inquiries.',
+          meta: '+62 877-4441-5565',
+          ctaLabel: lang === 'id' ? 'Chat di WhatsApp' : 'Message on WhatsApp',
+        },
         action: () => {
           window.open('https://wa.me/6287744415565', '_blank');
           onClose();
@@ -1861,10 +2206,17 @@ export function CommandMenuModal({
           : lang === 'id'
             ? 'Ganti ke Mode Gelap'
             : 'Switch to Dark Mode',
-        subtitle: lang === 'id' ? 'Preferensi tampilan' : 'Appearance preference',
-        keywords: 'theme tema dark light gelap terang',
-        tone: 'neutral',
-        icon: isDark ? <IconSun className="w-[17px] h-[17px]" /> : <IconMoon className="w-[17px] h-[17px]" />,
+        subtitle: lang === 'id' ? 'Ubah tampilan siang atau malam' : 'Toggle daylight or night appearance',
+        keywords: 'theme tema dark light gelap terang mode',
+        icon: isDark ? <IconSun className="w-4 h-4" /> : <IconMoon className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Mengubah tema halaman sekaligus menyelaraskan pencahayaan langit dinamis dan rumput interaktif.'
+              : 'Switches the full palette along with the dynamic sky shader and interactive footer grass.',
+          meta: isDark ? (lang === 'id' ? 'Saat ini: Gelap' : 'Currently dark') : (lang === 'id' ? 'Saat ini: Terang' : 'Currently light'),
+          ctaLabel: lang === 'id' ? 'Terapkan tema' : 'Switch appearance',
+        },
         action: () => {
           onToggleTheme();
           onClose();
@@ -1876,12 +2228,19 @@ export function CommandMenuModal({
         groupLabel: actionsGroup,
         label:
           lang === 'id'
-            ? 'Ganti Bahasa ke English (EN)'
-            : 'Switch Language to Bahasa Indonesia (ID)',
-        subtitle: lang === 'id' ? 'Bahasa antarmuka' : 'Interface language',
-        keywords: 'language bahasa id en english indonesia',
-        tone: 'neutral',
-        icon: <IconGlobe className="w-[17px] h-[17px]" />,
+            ? 'Ganti Bahasa ke English'
+            : 'Switch Language to Bahasa Indonesia',
+        subtitle: lang === 'id' ? 'Bahasa antarmuka portofolio' : 'Portfolio interface language',
+        keywords: 'language bahasa id en english indonesia terjemahan',
+        icon: <IconGlobe className="w-4 h-4" />,
+        preview: {
+          summary:
+            lang === 'id'
+              ? 'Beralih instan antara Bahasa Indonesia dan English di seluruh halaman, proyek, dan dialog Tommy.'
+              : "Instantly switch every section, case study, and Tommy's dialogue between English and Indonesian.",
+          meta: lang === 'id' ? 'Aktif: Bahasa Indonesia' : 'Active: English',
+          ctaLabel: lang === 'id' ? 'Ganti bahasa' : 'Switch language',
+        },
         action: () => {
           onToggleLang();
           onClose();
@@ -1890,36 +2249,70 @@ export function CommandMenuModal({
     );
 
     return list;
-  }, [lang, isDark, onClose, onNavigateView, onScrollToSection, onSelectProject, onToggleLang, onToggleTheme, withBase]);
+  }, [
+    contribTotal,
+    isDark,
+    lang,
+    onClose,
+    onNavigateView,
+    onScrollToSection,
+    onSelectProject,
+    onToggleLang,
+    onToggleTheme,
+    withBase,
+  ]);
+
+  const scopeOptions: { key: CommandCategory; label: string }[] = [
+    { key: 'all', label: lang === 'id' ? 'Semua' : 'All' },
+    { key: 'projects', label: lang === 'id' ? 'Proyek' : 'Projects' },
+    { key: 'pages', label: lang === 'id' ? 'Halaman' : 'Pages' },
+    { key: 'skills', label: lang === 'id' ? 'Keahlian' : 'Skills' },
+    { key: 'actions', label: lang === 'id' ? 'Tautan' : 'Links' },
+  ];
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const scoped = scope === 'all' ? items : items.filter((item) => item.category === scope);
+
     if (!q) {
-      // Calm, curated default shortlist when search input is empty (zero visual clutter)
-      const defaultIds = new Set([
-        'nav-exp',
-        'nav-projects',
-        'nav-about',
-        'nav-contact',
-        'act-resume',
-      ]);
-      return items.filter(
-        (item) => item.category === 'projects' || defaultIds.has(item.id),
-      );
+      if (scope === 'all') {
+        const spotlightIds = new Set([
+          'nav-exp',
+          'nav-github-activity',
+          'nav-about',
+          'nav-contact',
+          'act-resume',
+        ]);
+        return scoped.filter(
+          (item) => item.category === 'projects' || spotlightIds.has(item.id),
+        );
+      }
+      return scoped;
     }
-    return items.filter(
+
+    return scoped.filter(
       (item) =>
         item.label.toLowerCase().includes(q) ||
         item.subtitle.toLowerCase().includes(q) ||
+        item.preview.summary.toLowerCase().includes(q) ||
         (item.keywords && item.keywords.toLowerCase().includes(q)),
     );
-  }, [items, query]);
+  }, [items, query, scope]);
 
   useEffect(() => {
     setSelectedIdx(0);
-  }, [query]);
+  }, [query, scope]);
 
-  // Keyboard navigation inside Search Modal
+  // Keep active keyboard-selected row smoothly visible inside scroll area
+  useEffect(() => {
+    if (!open) return;
+    const node = optionRefs.current[selectedIdx];
+    if (node) {
+      node.scrollIntoView({ block: 'nearest' });
+    }
+  }, [open, selectedIdx]);
+
+  // Keyboard navigation inside Spotlight Search
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1954,112 +2347,383 @@ export function CommandMenuModal({
     }
   });
 
+  const activeItem = filtered[selectedIdx] ?? filtered[0] ?? null;
+  const quickSuggestions = ['CleanFlow', 'Python', 'Resume', 'GitHub'];
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       data-command-palette-v2="true"
-      aria-label={lang === 'id' ? 'Pencarian Cepat' : 'Quick Search'}
-      className="fixed inset-0 z-50 bg-black/32 dark:bg-black/62 backdrop-blur-[5px] flex items-start justify-center pt-[12vh] sm:pt-[14vh] px-3.5"
+      data-search-spotlight-v3="true"
+      aria-label={lang === 'id' ? 'Pencarian Portofolio' : 'Portfolio Search'}
+      className="fixed inset-0 z-50 bg-black/36 dark:bg-black/68 backdrop-blur-[8px] flex items-start justify-center pt-[4vh] sm:pt-[10vh] px-3 sm:px-5"
       onClick={onClose}
     >
       <div
-        className="cmd-editorial-modal w-full max-w-[460px] rounded-[20px] bg-white/95 dark:bg-[#161618]/95 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.11] shadow-[0_24px_64px_-18px_rgba(0,0,0,0.28)] dark:shadow-[0_28px_72px_-16px_rgba(0,0,0,0.82)] overflow-hidden"
+        className="cmd-editorial-modal w-full max-w-[440px] md:max-w-[740px] rounded-[24px] bg-white/96 dark:bg-[#131315]/96 backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.11] shadow-[0_30px_90px_-20px_rgba(0,0,0,0.32)] dark:shadow-[0_32px_96px_-18px_rgba(0,0,0,0.88)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Minimalist Apple Spotlight Input Row */}
-        <div className="flex items-center gap-2.5 px-4 py-3.5 border-b border-black/[0.06] dark:border-white/[0.08]">
-          <IconSearch className="w-4 h-4 text-neutral-400 dark:text-neutral-500 shrink-0" />
+        {/* Top Editorial Input Row */}
+        <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-black/[0.06] dark:border-white/[0.08]">
+          <div className="flex items-center gap-3">
+            <IconSearch className="w-[18px] h-[18px] text-neutral-400 dark:text-neutral-500 shrink-0" />
 
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              lang === 'id'
-                ? 'Cari proyek, keahlian, halaman...'
-                : 'Search projects, skills, pages...'
-            }
-            className="w-full text-[14px] bg-transparent focus:outline-none text-neutral-950 dark:text-neutral-50 placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
-          />
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                lang === 'id'
+                  ? 'Cari proyek, keahlian, halaman...'
+                  : 'Search projects, skills, pages...'
+              }
+              className="w-full text-[15px] sm:text-[16px] tracking-[-0.01em] bg-transparent focus:outline-none text-neutral-950 dark:text-neutral-50 placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
+            />
 
-          <button
-            type="button"
-            onClick={() => (query ? setQuery('') : onClose())}
-            aria-label={query ? 'Clear search' : 'Close search'}
-            className="w-6 h-6 rounded-full inline-flex items-center justify-center text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0"
+            {query.trim() && (
+              <span className="hidden sm:inline-flex shrink-0 text-[11.5px] text-neutral-400 dark:text-neutral-500 tabular-nums">
+                {filtered.length}{' '}
+                {lang === 'id' ? 'hasil' : filtered.length === 1 ? 'match' : 'matches'}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => (query ? setQuery('') : onClose())}
+              aria-label={query ? 'Clear search' : 'Close search'}
+              className="w-7 h-7 rounded-full inline-flex items-center justify-center text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Minimalist Scope Filter Rail */}
+          <div
+            role="tablist"
+            aria-label={lang === 'id' ? 'Filter kategori pencarian' : 'Search scope'}
+            className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <X className="w-3.5 h-3.5" />
-          </button>
+            {scopeOptions.map((opt) => {
+              const isSelected = scope === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  data-search-scope={opt.key}
+                  onClick={() => {
+                    triggerHapticAndSound('switch');
+                    setScope(opt.key);
+                    inputRef.current?.focus();
+                  }}
+                  className={`px-3 py-1 rounded-full text-[12px] leading-none transition-colors duration-150 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 ${
+                    isSelected
+                      ? 'bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 font-medium'
+                      : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100/80 dark:hover:bg-white/[0.06]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Serene Single-Line Search Results */}
-        <div
-          data-lenis-prevent
-          className="max-h-[60vh] sm:max-h-[410px] overflow-y-auto px-2 py-2 space-y-2.5"
-        >
-          {groupedSections.map((sec) => (
-            <div key={sec.group}>
-              <p className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-neutral-400 dark:text-neutral-500">
-                {sec.group}
-              </p>
-              <div className="space-y-0.5">
-                {sec.entries.map(({ item, flatIdx }) => {
-                  const isFocused = flatIdx === selectedIdx;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onMouseEnter={() => setSelectedIdx(flatIdx)}
+        {/* Body: Full-Width Centered Empty State OR Two-Pane Results + Live Editorial Inspector */}
+        {filtered.length === 0 ? (
+          <div className="min-h-[300px] sm:min-h-[350px] flex flex-col items-center justify-center px-6 py-12 text-center">
+            <CuriousTommyMini />
+            <p className="mt-3.5 text-[14.5px] font-medium text-neutral-900 dark:text-neutral-100">
+              {lang === 'id'
+                ? `Tommy tidak menemukan "${query.trim()}"`
+                : `Tommy couldn't find "${query.trim()}"`}
+            </p>
+            <p className="mt-1 text-[12.5px] text-neutral-500 dark:text-neutral-400">
+              {lang === 'id'
+                ? 'Coba kata kunci lain atau pilih cepat di bawah:'
+                : 'Try another keyword or jump straight to one of these:'}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+              {quickSuggestions.map((term) => (
+                <button
+                  key={term}
+                  type="button"
+                  onClick={() => {
+                    triggerHapticAndSound('tap');
+                    setScope('all');
+                    setQuery(term);
+                    inputRef.current?.focus();
+                  }}
+                  className="px-3.5 py-1.5 rounded-full text-[12px] border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800/80 text-neutral-700 dark:text-neutral-200 hover:border-neutral-400 dark:hover:border-neutral-500 transition cursor-pointer"
+                >
+                  {term}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+        <div className="grid grid-cols-1 md:grid-cols-[1.12fr_0.88fr] min-h-[300px] sm:min-h-[360px]">
+          {/* Left Column — Scrollable Result List */}
+          <div
+            role="listbox"
+            data-lenis-prevent
+            className="max-h-[58vh] md:max-h-[410px] overflow-y-auto px-2.5 sm:px-3 py-2.5 space-y-3 [scrollbar-width:thin]"
+          >
+            {groupedSections.map((sec) => (
+              <div key={sec.group}>
+                <p className="px-2.5 pb-1.5 text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+                  {sec.group}
+                </p>
+                <div className="space-y-0.5">
+                  {sec.entries.map(({ item, flatIdx }) => {
+                    const isFocused = flatIdx === selectedIdx;
+                    const isProject = item.category === 'projects' && item.preview.image;
+                    return (
+                      <button
+                        key={item.id}
+                        ref={(el) => {
+                          optionRefs.current[flatIdx] = el;
+                        }}
+                        type="button"
+                        role="option"
+                        aria-selected={isFocused}
+                        data-search-result-id={item.id}
+                        onMouseEnter={() => setSelectedIdx(flatIdx)}
+                        onFocus={() => setSelectedIdx(flatIdx)}
+                        onClick={() => {
+                          triggerHapticAndSound('tap');
+                          item.action();
+                        }}
+                        className={`w-full flex items-center justify-between gap-3 px-2.5 py-2.5 rounded-[13px] text-left transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400/70 ${
+                          isFocused
+                            ? 'bg-neutral-100 dark:bg-white/[0.08]'
+                            : 'hover:bg-neutral-100/60 dark:hover:bg-white/[0.04]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-3 min-w-0">
+                          {/* Rich Thumbnail on Mobile for Projects; Quiet Tactile Icon Tile Otherwise */}
+                          {isProject ? (
+                            <>
+                              <span
+                                style={
+                                  item.preview.previewBg
+                                    ? { backgroundColor: item.preview.previewBg }
+                                    : undefined
+                                }
+                                className="md:hidden w-11 h-8 rounded-[8px] overflow-hidden border border-black/[0.08] dark:border-white/[0.10] bg-neutral-100 dark:bg-neutral-900 shrink-0 flex items-center justify-center"
+                              >
+                                <img
+                                  src={item.preview.image}
+                                  alt=""
+                                  loading="lazy"
+                                  className={`w-full h-full ${
+                                    item.preview.previewFit === 'contain'
+                                      ? 'object-contain p-0.5'
+                                      : 'object-cover object-top'
+                                  }`}
+                                />
+                              </span>
+                              <span
+                                className={`hidden md:inline-flex w-7 h-7 rounded-[9px] items-center justify-center shrink-0 transition-colors ${
+                                  isFocused
+                                    ? 'bg-white dark:bg-neutral-900 text-neutral-950 dark:text-white shadow-2xs border border-black/[0.06] dark:border-white/[0.10]'
+                                    : 'bg-neutral-100/80 dark:bg-white/[0.05] text-neutral-500 dark:text-neutral-400'
+                                }`}
+                              >
+                                {item.icon}
+                              </span>
+                            </>
+                          ) : (
+                            <span
+                              className={`w-7 h-7 rounded-[9px] inline-flex items-center justify-center shrink-0 transition-colors ${
+                                isFocused
+                                  ? 'bg-white dark:bg-neutral-900 shadow-2xs border border-black/[0.06] dark:border-white/[0.10]'
+                                  : 'bg-neutral-100/80 dark:bg-white/[0.05]'
+                              } ${
+                                item.iconColorClass
+                                  ? item.iconColorClass
+                                  : isFocused
+                                    ? 'text-neutral-950 dark:text-white'
+                                    : 'text-neutral-500 dark:text-neutral-400'
+                              }`}
+                            >
+                              {item.icon}
+                            </span>
+                          )}
+
+                          <span className="min-w-0 flex flex-col">
+                            <span className="text-[13.5px] font-medium text-neutral-950 dark:text-neutral-100 truncate leading-snug">
+                              {renderHighlightedText(item.label, query)}
+                            </span>
+                            <span className="text-[11.5px] text-neutral-500 dark:text-neutral-400 truncate leading-tight mt-0.5 md:hidden">
+                              {item.subtitle}
+                            </span>
+                          </span>
+                        </span>
+
+                        <span className="shrink-0 inline-flex items-center text-neutral-400 dark:text-neutral-500">
+                          {item.external ? (
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          ) : isFocused ? (
+                            <CornerDownLeft className="hidden md:inline w-3.5 h-3.5 text-neutral-700 dark:text-neutral-200" />
+                          ) : null}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Right Column — Live Editorial Preview Inspector (Desktop md+) */}
+          <aside
+            data-search-inspector="true"
+            aria-live="polite"
+            className="hidden md:flex flex-col justify-between border-l border-black/[0.06] dark:border-white/[0.08] bg-neutral-50/75 dark:bg-white/[0.02] p-5"
+          >
+            {activeItem && (
+              <div key={activeItem.id} className="cmd-preview-fade flex flex-col h-full justify-between gap-4">
+                <div>
+                  {/* Visual Preview Area */}
+                  {activeItem.preview.image ? (
+                    <div
+                      style={
+                        activeItem.preview.previewBg
+                          ? { backgroundColor: activeItem.preview.previewBg }
+                          : undefined
+                      }
+                      className="relative aspect-[16/10] w-full rounded-[14px] overflow-hidden border border-black/[0.08] dark:border-white/[0.10] bg-neutral-100 dark:bg-neutral-900 shadow-[0_8px_24px_-12px_rgba(0,0,0,0.18)]"
+                    >
+                      <img
+                        src={activeItem.preview.image}
+                        alt={activeItem.label}
+                        className={`w-full h-full ${
+                          activeItem.preview.previewFit === 'contain'
+                            ? 'object-contain object-center p-2'
+                            : 'object-cover object-top'
+                        }`}
+                      />
+                    </div>
+                  ) : activeItem.preview.isGithubContrib ? (
+                    <div className="rounded-[14px] border border-black/[0.07] dark:border-white/[0.09] bg-white dark:bg-neutral-900/70 p-4 space-y-3">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-[26px] font-bold tracking-[-0.03em] leading-none text-neutral-950 dark:text-neutral-50 tabular-nums">
+                          {contribTotal}
+                        </span>
+                        <span className="text-[12px] text-neutral-500 dark:text-neutral-400">
+                          {lang === 'id' ? 'kontribusi' : 'contributions'}
+                        </span>
+                      </div>
+                      <MiniTommyContribRow />
+                    </div>
+                  ) : (
+                    <div className="inline-flex w-11 h-11 rounded-[14px] items-center justify-center bg-white dark:bg-neutral-900 border border-black/[0.07] dark:border-white/[0.10] shadow-2xs">
+                      <span
+                        className={
+                          activeItem.iconColorClass || 'text-neutral-900 dark:text-neutral-100'
+                        }
+                      >
+                        {activeItem.icon}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Editorial Metadata + Title + Natural Summary */}
+                  {activeItem.preview.meta && (
+                    <p className="mt-3.5 text-[11.5px] text-neutral-500 dark:text-neutral-400">
+                      {activeItem.preview.meta}
+                    </p>
+                  )}
+
+                  <h3 className="mt-1 text-[16px] font-semibold tracking-[-0.02em] text-neutral-950 dark:text-neutral-50 leading-snug">
+                    {activeItem.label}
+                  </h3>
+
+                  <p className="mt-2 text-[12.5px] leading-[1.6] text-neutral-600 dark:text-neutral-400 line-clamp-3">
+                    {activeItem.preview.summary}
+                  </p>
+
+                  {activeItem.preview.tags && activeItem.preview.tags.length > 0 && (
+                    <div className="mt-3.5 flex flex-wrap gap-1.5">
+                      {activeItem.preview.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="px-2.5 py-0.5 rounded-full text-[11px] bg-white dark:bg-neutral-900 border border-black/[0.07] dark:border-white/[0.10] text-neutral-600 dark:text-neutral-300"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Primary Inspector Action Bar */}
+                <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHapticAndSound('tap');
+                      activeItem.action();
+                    }}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-neutral-950 text-white dark:bg-white dark:text-neutral-950 text-[12.5px] font-medium hover:opacity-90 transition cursor-pointer"
+                  >
+                    <span>{activeItem.preview.ctaLabel}</span>
+                    {activeItem.external ? (
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    ) : (
+                      <CornerDownLeft className="w-3.5 h-3.5 opacity-75" />
+                    )}
+                  </button>
+
+                  {activeItem.preview.liveUrl && (
+                    <a
+                      href={activeItem.preview.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       onClick={() => {
                         triggerHapticAndSound('tap');
-                        item.action();
+                        onClose();
                       }}
-                      className={`w-full flex items-center justify-between gap-3 px-2.5 py-2 rounded-[11px] text-left transition-colors duration-150 cursor-pointer ${
-                        isFocused
-                          ? 'bg-neutral-100/95 dark:bg-neutral-800/85'
-                          : 'hover:bg-neutral-100/65 dark:hover:bg-neutral-800/50'
-                      }`}
+                      className="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-[12px] font-medium text-neutral-800 dark:text-neutral-200 hover:border-neutral-500 dark:hover:border-neutral-500 transition"
                     >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={`inline-flex items-center justify-center shrink-0 transition-colors duration-150 ${
-                            isFocused
-                              ? 'text-neutral-900 dark:text-neutral-100'
-                              : 'text-neutral-400 dark:text-neutral-500'
-                          }`}
-                        >
-                          {item.icon}
-                        </span>
-                        <span className="text-[13px] font-medium text-neutral-900 dark:text-neutral-100 truncate">
-                          {item.label}
-                        </span>
-                      </span>
-
-                      <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-neutral-400 dark:text-neutral-500">
-                        {item.external ? (
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        ) : (
-                          <span className="hidden sm:inline max-w-[140px] truncate">
-                            {item.subtitle.split('·')[0].trim()}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  );
-                })}
+                      <span>Live</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            )}
+          </aside>
+        </div>
+        )}
 
-          {filtered.length === 0 && (
-            <div className="py-10 text-center">
-              <p className="text-[13px] text-neutral-500 dark:text-neutral-400">
-                {lang === 'id' ? 'Tidak ada hasil yang cocok.' : 'No matching results.'}
-              </p>
-            </div>
-          )}
+        {/* Quiet Desktop Keyboard Bar */}
+        <div className="hidden md:flex items-center justify-between px-5 py-2.5 border-t border-black/[0.06] dark:border-white/[0.08] bg-neutral-50/50 dark:bg-white/[0.015] text-[11px] text-neutral-400 dark:text-neutral-500">
+          <div className="flex items-center gap-4">
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-neutral-800 border border-black/[0.08] dark:border-white/[0.10] text-[10px] font-mono text-neutral-600 dark:text-neutral-300">
+                ↑↓
+              </kbd>
+              <span>{lang === 'id' ? 'navigasi' : 'move'}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-neutral-800 border border-black/[0.08] dark:border-white/[0.10] text-[10px] font-mono text-neutral-600 dark:text-neutral-300">
+                ↵
+              </kbd>
+              <span>{lang === 'id' ? 'buka' : 'open'}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-neutral-800 border border-black/[0.08] dark:border-white/[0.10] text-[10px] font-mono text-neutral-600 dark:text-neutral-300">
+                esc
+              </kbd>
+              <span>{lang === 'id' ? 'tutup' : 'close'}</span>
+            </span>
+          </div>
+          <span>Ravael Chessario</span>
         </div>
       </div>
     </div>

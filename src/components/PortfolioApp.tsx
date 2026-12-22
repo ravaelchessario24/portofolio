@@ -61,6 +61,7 @@ import {
 import { ClosingQuery } from './blueprint/ClosingQuery';
 import { Bookshelf3D } from './blueprint/Bookshelf3D';
 import { MemoriesFolder } from './blueprint/MemoriesFolder';
+import { TommyContributionGraph } from './blueprint/TommyContributionGraph';
 import { ProfileCatPet, SmilingTommyBadge } from './blueprint/ProfileCatPet';
 import { MobileNavDock } from './blueprint/MobileNavDock';
 import {
@@ -81,6 +82,7 @@ interface PortfolioAppProps {
 const NAV_ITEMS = [
   { label: { id: 'Pengalaman', en: 'Experience' }, href: 'experience' },
   { label: { id: 'Proyek', en: 'Projects' }, href: 'projects' },
+  { label: { id: 'GitHub', en: 'GitHub' }, href: 'activity' },
   { label: { id: 'Keahlian', en: 'Skills' }, href: 'skills' },
   { label: { id: 'Pendidikan', en: 'Education' }, href: 'education' },
   { label: { id: 'Highlights', en: 'Highlights' }, href: 'highlights' },
@@ -378,12 +380,25 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     };
   }, []);
 
-  // Keyboard shortcut Ctrl+K / Cmd+K & Escape
+  // Keyboard shortcut Ctrl+K / Cmd+K, '/' (when outside inputs) & Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCmdOpen((prev) => !prev);
+      } else if (
+        e.key === '/' &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !(
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement ||
+          (e.target instanceof HTMLElement && e.target.isContentEditable)
+        )
+      ) {
+        e.preventDefault();
+        setCmdOpen(true);
       } else if (e.key === 'Escape') {
         setCmdOpen(false);
         setLightbox(null);
@@ -1530,7 +1545,14 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                     </span>
 
                                     {/* Floating Bottom Preview Card (Video or Screenshot) */}
-                                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900">
+                                    <div
+                                      style={
+                                        project.previewBg
+                                          ? { backgroundColor: project.previewBg }
+                                          : undefined
+                                      }
+                                      className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900"
+                                    >
                                       {project.videoSrc ? (
                                         <LazyLoopVideo
                                           src={withBase(project.videoSrc)}
@@ -1544,7 +1566,11 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                           alt={pick(project.title, lang)}
                                           loading="lazy"
                                           decoding="async"
-                                          className="w-full h-full object-cover object-top"
+                                          className={`w-full h-full ${
+                                            project.previewFit === 'contain'
+                                              ? 'object-contain object-center px-1.5 py-2'
+                                              : 'object-cover object-top'
+                                          }`}
                                         />
                                       )}
                                     </div>
@@ -1696,7 +1722,14 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                     </span>
 
                                     {/* Floating Bottom Preview Card (Video or Screenshot) */}
-                                    <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900">
+                                    <div
+                                      style={
+                                        project.previewBg
+                                          ? { backgroundColor: project.previewBg }
+                                          : undefined
+                                      }
+                                      className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900"
+                                    >
                                       {project.videoSrc ? (
                                         <LazyLoopVideo
                                           src={withBase(project.videoSrc)}
@@ -1710,7 +1743,11 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                           alt={pick(project.title, lang)}
                                           loading="lazy"
                                           decoding="async"
-                                          className="w-full h-full object-cover object-top"
+                                          className={`w-full h-full ${
+                                            project.previewFit === 'contain'
+                                              ? 'object-contain object-center px-1.5 py-2'
+                                              : 'object-cover object-top'
+                                          }`}
                                         />
                                       )}
                                     </div>
@@ -1796,6 +1833,25 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 </section>
               );
             })()}
+
+            <div className="w-full h-[1px] my-4" style={dashedX} />
+
+            {/* ================================================================
+               2B. GITHUB CONTRIBUTIONS SECTION (Tommy Edition — Real GitHub Calendar)
+               ================================================================ */}
+            <section id="activity" className="bp-reveal w-full py-2 scroll-mt-16">
+              <div className="px-4">
+                <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
+                  <MobileCurtainReveal
+                    text={lang === 'id' ? 'Kontribusi GitHub' : 'GitHub Contributions'}
+                  />
+                </h2>
+
+                <MobileCurtainBlock className="mt-4">
+                  <TommyContributionGraph lang={lang} />
+                </MobileCurtainBlock>
+              </div>
+            </section>
 
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
