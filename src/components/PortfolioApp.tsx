@@ -49,28 +49,20 @@ import {
   blueprintCertifications,
   blueprintCoursework,
   blueprintHighlights,
-  animeWithCovers,
-  musicScenes,
-  featuredArtists,
-  allArtists,
   nowPlaying,
   techNames,
   iconMap,
   pick,
 } from './blueprint/blueprintData';
 import { ClosingQuery } from './blueprint/ClosingQuery';
-import { Bookshelf3D } from './blueprint/Bookshelf3D';
-import { MemoriesFolder } from './blueprint/MemoriesFolder';
-import { TommyContributionGraph } from './blueprint/TommyContributionGraph';
-import { ProfileCatPet, SmilingTommyBadge } from './blueprint/ProfileCatPet';
+import { AboutMeHomeSection } from './blueprint/AboutMeHomeSection';
+import { ProfileCatPet } from './blueprint/ProfileCatPet';
 import { MobileNavDock } from './blueprint/MobileNavDock';
 import {
   type BlueprintView,
   ProjectDetailView,
   AllProjectsView,
   ExperienceTimelineView,
-  AllHighlightsView,
-  AllAnimeMusicView,
   ContactPageView,
   CommandMenuModal,
 } from './blueprint/BlueprintSubViews';
@@ -82,11 +74,10 @@ interface PortfolioAppProps {
 const NAV_ITEMS = [
   { label: { id: 'Pengalaman', en: 'Experience' }, href: 'experience' },
   { label: { id: 'Proyek', en: 'Projects' }, href: 'projects' },
-  { label: { id: 'GitHub', en: 'GitHub' }, href: 'activity' },
+  { label: { id: 'Tentang Diriku', en: 'About Me' }, href: 'about' },
   { label: { id: 'Keahlian', en: 'Skills' }, href: 'skills' },
   { label: { id: 'Pendidikan', en: 'Education' }, href: 'education' },
   { label: { id: 'Highlights', en: 'Highlights' }, href: 'highlights' },
-  { label: { id: 'Tentang Diriku', en: 'About Me' }, href: 'movies' },
 ];
 
 const HERO_ROLES: Record<Lang, string[]> = {
@@ -125,8 +116,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const [activeProjectSlug, setActiveProjectSlug] = useState<string>('mobile-jkn');
   const [projectCategory, setProjectCategory] = useState<ProjectCategory>('all');
   const [openExpIndex, setOpenExpIndex] = useState<number | null>(null);
-  const [showAllMovies, setShowAllMovies] = useState(false);
-  const [showAllMusicArtists, setShowAllMusicArtists] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('experience');
   const [isAtTop, setIsAtTop] = useState<boolean>(true);
@@ -580,7 +569,9 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
   const scrollToSection = useCallback((sectionId: string) => {
     scrollLockUntilRef.current = Date.now() + 850;
-    setActiveSection(sectionId);
+    const navSection =
+      sectionId === 'activity' || sectionId === 'movies' ? 'about' : sectionId;
+    setActiveSection(navSection);
     setIsAtTop(false);
     setView('home');
     requestAnimationFrame(() => {
@@ -602,9 +593,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
   const activeProject =
     blueprintProjects.find((p) => p.slug === activeProjectSlug) || blueprintProjects[0];
-
-  const displayedMovies = showAllMovies ? animeWithCovers : animeWithCovers.slice(0, 8);
-  const visibleArtists = showAllMusicArtists ? allArtists : featuredArtists;
 
   return (
     <div
@@ -931,25 +919,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           />
         )}
 
-        {view === 'highlights' && (
-          <AllHighlightsView
-            lang={lang}
-            withBase={withBase}
-            onBack={() => navigateToView('home')}
-            onOpenLightbox={openLightbox}
-          />
-        )}
-
-        {view === 'anime' && (
-          <AllAnimeMusicView
-            lang={lang}
-            withBase={withBase}
-            isDark={isDark}
-            lenisRef={lenisRef}
-            onBack={() => navigateToView('home')}
-          />
-        )}
-
         {view === 'contact' && (
           <ContactPageView
             lang={lang}
@@ -1111,15 +1080,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   >
                     <span>{lang === 'id' ? 'Lihat Proyek' : 'View Projects'}</span>
                     <ArrowUpRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </button>
-                  <button
-                    type="button"
-                    data-hero-about-btn="true"
-                    onClick={() => navigateToView('anime')}
-                    className="group inline-flex items-center gap-2 h-[36px] px-4 rounded-full text-xs sm:text-[12.5px] font-medium bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-50 dark:hover:bg-neutral-800/80 shadow-[0_1px_2px_rgba(0,0,0,0.03)] transition cursor-pointer"
-                  >
-                    <SmilingTommyBadge />
-                    <span>{lang === 'id' ? 'Tentangku' : 'About Me'}</span>
                   </button>
                   <button
                     type="button"
@@ -1837,21 +1797,14 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
             {/* ================================================================
-               2B. GITHUB CONTRIBUTIONS SECTION (Tommy Edition — Real GitHub Calendar)
+               3. ABOUT ME + GITHUB CONTRIBUTIONS (Unified Section Right After Projects)
                ================================================================ */}
-            <section id="activity" className="bp-reveal w-full py-2 scroll-mt-16">
-              <div className="px-4">
-                <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  <MobileCurtainReveal
-                    text={lang === 'id' ? 'Kontribusi GitHub' : 'GitHub Contributions'}
-                  />
-                </h2>
-
-                <MobileCurtainBlock className="mt-4">
-                  <TommyContributionGraph lang={lang} />
-                </MobileCurtainBlock>
-              </div>
-            </section>
+            <AboutMeHomeSection
+              lang={lang}
+              isDark={isDark}
+              withBase={withBase}
+              lenisRef={lenisRef}
+            />
 
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
@@ -2012,21 +1965,13 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
             {/* ================================================================
-               5. HIGHLIGHTS SECTION (Continuous Left-Sliding Showcase Marquee)
+               6. HIGHLIGHTS SECTION (Continuous Left-Sliding Showcase Marquee)
                ================================================================ */}
             <section id="highlights" className="bp-reveal w-full py-2 scroll-mt-16">
               <div className="px-4 flex items-center justify-between gap-2">
                 <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
                   <MobileCurtainReveal text="Highlights" />
                 </h2>
-                <button
-                  type="button"
-                  onClick={() => navigateToView('highlights')}
-                  className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
-                >
-                  <span>{lang === 'id' ? 'Lihat Semua' : 'View All'}</span>
-                  <ArrowUpRight className="w-3 h-3 shrink-0" />
-                </button>
               </div>
 
               <MobileCurtainBlock>
@@ -2076,155 +2021,20 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
-            {/* ================================================================
-               6. TENTANG DIRIKU SECTION (#movies — Films + Interactive 3D Bookshelf + Music)
-               ================================================================ */}
-            <section id="movies" className="bp-reveal relative w-full py-2 scroll-mt-16">
-              <div className="px-4">
-                <MemoriesFolder
+            {/* Standalone Apple Music Card ("Sekian, Terima Kasih") right above Closing Query */}
+            <div className="bp-reveal w-full py-2 px-4">
+              <MobileCurtainBlock>
+                <AppleMusicCard
+                  trackId="home-sekian-terima-kasih"
+                  title={nowPlaying.title}
+                  artist={nowPlaying.artist}
+                  coverSrc={withBase(nowPlaying.cover.replace(/^\//, ''))}
+                  appleMusicUrl={nowPlaying.appleMusicUrl}
+                  previewUrl={nowPlaying.previewUrl}
                   lang={lang}
-                  isDark={isDark}
-                  withBase={withBase}
-                  lenisRef={lenisRef}
                 />
-                <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  <MobileCurtainReveal text={lang === 'id' ? 'Tentang Diriku' : 'About Me'} />
-                </h2>
-
-                {/* 1. Movies Poster Grid (Top) */}
-                <div className="mt-4">
-                  <div className="flex items-center justify-between mb-2.5">
-                    <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                      <MobileCurtainReveal
-                        text={lang === 'id' ? 'Film & Serial Favorit' : 'Favorite Films & Series'}
-                        delayMs={80}
-                      />
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setShowAllMovies((prev) => !prev)}
-                      className="text-[11px] font-mono text-neutral-500 hover:text-neutral-900 dark:hover:text-white hover:underline underline-offset-4 cursor-pointer"
-                    >
-                      {showAllMovies
-                        ? lang === 'id'
-                          ? 'Ringkas (8 Film)'
-                          : 'Show 8'
-                        : lang === 'id'
-                          ? `Tampilkan Semua (${animeWithCovers.length})`
-                          : `Show All (${animeWithCovers.length})`}
-                    </button>
-                  </div>
-
-                  <MobileCurtainBlock>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      {displayedMovies.map((movie) => (
-                        <div
-                          key={movie.title}
-                          onClick={() => navigateToView('anime')}
-                          className="group relative aspect-[3/4] rounded-xl overflow-hidden border border-neutral-300 dark:border-neutral-800 cursor-pointer bg-neutral-900"
-                        >
-                          <img
-                            src={withBase((movie.cover || '').replace(/^\//, ''))}
-                            alt={movie.title}
-                            className="w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-500"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                          {movie.year && (
-                            <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded bg-black/70 text-[10px] font-mono text-white/90 backdrop-blur-sm">
-                              {movie.year}
-                            </span>
-                          )}
-                          <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                            <p className="text-xs font-semibold text-white leading-snug line-clamp-2">
-                              {movie.title}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </MobileCurtainBlock>
-                </div>
-
-                {/* 2. Interactive 3D Bookshelf (Middle — Between Movies and Music) */}
-                <Bookshelf3D lang={lang} withBase={withBase} />
-
-                {/* 3. Music + Playable Apple Music Embed (Bottom) */}
-                <div className="mt-7">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
-                      <MobileCurtainReveal text={lang === 'id' ? 'Musik' : 'Music'} />
-                    </h3>
-                    <a
-                      href={nowPlaying.appleMusicUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition"
-                    >
-                      Apple Music <ArrowUpRight className="w-3 h-3" />
-                    </a>
-                  </div>
-
-                  <MobileCurtainBlock>
-                    <div className="p-4 rounded-2xl border border-neutral-200/90 dark:border-neutral-800 space-y-3">
-                      <div className="flex flex-wrap gap-1.5">
-                        {musicScenes.map((s) => (
-                          <span
-                            key={s.scene}
-                            className="text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-neutral-200/90 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300"
-                          >
-                            {s.scene}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="flex flex-wrap gap-1.5 items-center">
-                        {visibleArtists.map((artist) => (
-                          <span
-                            key={artist}
-                            className="text-xs px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700"
-                          >
-                            {artist}
-                          </span>
-                        ))}
-                        {allArtists.length > featuredArtists.length && (
-                          <button
-                            type="button"
-                            onClick={() => setShowAllMusicArtists((prev) => !prev)}
-                            className="text-xs px-2.5 py-1 rounded-md border border-neutral-200/90 dark:border-neutral-800 text-neutral-500 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer"
-                          >
-                            {showAllMusicArtists
-                              ? lang === 'id'
-                                ? 'Sembunyikan'
-                                : 'Show less'
-                              : `+${allArtists.length - featuredArtists.length} ${
-                                  lang === 'id' ? 'artis lainnya' : 'more artists'
-                                }`}
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="pt-1">
-                        <AppleMusicCard
-                          trackId="home-sekian-terima-kasih"
-                          title={nowPlaying.title}
-                          artist={nowPlaying.artist}
-                          coverSrc={withBase(nowPlaying.cover.replace(/^\//, ''))}
-                          appleMusicUrl={nowPlaying.appleMusicUrl}
-                          previewUrl={nowPlaying.previewUrl}
-                          lang={lang}
-                        />
-                      </div>
-                    </div>
-                  </MobileCurtainBlock>
-                </div>
-
-                <div className="mt-6 flex justify-center">
-                  <SoftPillButton onClick={() => navigateToView('anime')}>
-                    {lang === 'id' ? 'Lebih tentangku' : 'More about me'}
-                  </SoftPillButton>
-                </div>
-              </div>
-            </section>
+              </MobileCurtainBlock>
+            </div>
 
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
@@ -2250,7 +2060,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   kicker: lang === 'id' ? 'AKHIR HALAMAN' : 'END OF PAGE',
                   line1: lang === 'id' ? 'Makasih udah mampir,' : 'Thanks for scrolling,',
                   line2: lang === 'id' ? 'yuk bikin sesuatu yang seru.' : "let's build something fun.",
-                  dot: false,
                 },
                 projects: {
                   kicker: lang === 'id' ? 'ARSIP PROYEK' : 'PROJECT ARCHIVE',
@@ -2259,7 +2068,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     lang === 'id'
                       ? 'yuk wujudkan proyek berikutnya.'
                       : "let's turn ideas into impact.",
-                  dot: true,
                 },
                 'project-detail': {
                   kicker: lang === 'id' ? 'STUDI KASUS' : 'CASE STUDY',
@@ -2268,7 +2076,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     lang === 'id'
                       ? 'mari diskusikan solusinya bersama.'
                       : "let's craft the solution together.",
-                  dot: true,
                 },
                 experience: {
                   kicker: lang === 'id' ? 'PERJALANAN KARIER' : 'CAREER JOURNEY',
@@ -2277,28 +2084,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     lang === 'id'
                       ? 'mari bertumbuh dan berkarya bersama.'
                       : "let's grow and create together.",
-                  dot: true,
-                },
-                highlights: {
-                  kicker: lang === 'id' ? 'PENCAPAIAN & DAMPAK' : 'MILESTONES & IMPACT',
-                  line1:
-                    lang === 'id'
-                      ? 'Setiap pencapaian jadi pijakan,'
-                      : 'Every milestone is a stepping stone,',
-                  line2: lang === 'id' ? 'masih banyak cerita ke depan.' : 'more chapters ahead.',
-                  dot: true,
-                },
-                anime: {
-                  kicker: lang === 'id' ? 'DI BALIK LAYAR' : 'BEHIND THE SCREEN',
-                  line1:
-                    lang === 'id'
-                      ? 'Makasih udah kenal lebih dekat,'
-                      : 'Thanks for getting to know me,',
-                  line2:
-                    lang === 'id'
-                      ? 'selalu terbuka untuk ngobrol santai.'
-                      : 'always down for a good chat.',
-                  dot: true,
                 },
                 contact: {
                   kicker: lang === 'id' ? 'TERBUKA UNTUK PELUANG' : 'OPEN FOR OPPORTUNITIES',
@@ -2310,19 +2095,14 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     lang === 'id'
                       ? 'mari mulai obrolan yang seru.'
                       : "let's start a conversation.",
-                  dot: true,
                 },
               }[view];
 
               return (
                 <div className="px-4 sm:px-6 flex flex-col items-center text-center">
-                  {/* Context-Aware Kicker */}
+                  {/* Context-Aware Kicker with Idle Animated Tommy */}
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100/80 dark:bg-neutral-900/80 border border-neutral-200 dark:border-neutral-800 text-[10.5px] font-mono uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
-                    {footerCopy.dot ? (
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    ) : (
-                      <FooterTommyBadge />
-                    )}
+                    <FooterTommyBadge />
                     <span>{footerCopy.kicker}</span>
                   </div>
 
@@ -2457,50 +2237,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
               {/* Divider */}
               <div className="w-full max-w-md h-[1px] my-6" style={dashedX} />
 
-              {/* Navigation & Social Icons */}
-              <div className="flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-3 gap-y-2 text-[10.5px] sm:text-[11px] font-mono">
-                <button
-                  type="button"
-                  onClick={() => navigateToView('home')}
-                  className="hover:text-neutral-900 dark:hover:text-white cursor-pointer"
-                >
-                  {lang === 'id' ? 'Beranda' : 'Home'}
-                </button>
-                <span className="opacity-40">·</span>
-                <button
-                  type="button"
-                  onClick={() => navigateToView('projects')}
-                  className="hover:text-neutral-900 dark:hover:text-white cursor-pointer"
-                >
-                  {lang === 'id' ? 'Proyek' : 'Projects'}
-                </button>
-                <span className="opacity-40">·</span>
-                <button
-                  type="button"
-                  onClick={() => navigateToView('highlights')}
-                  className="hover:text-neutral-900 dark:hover:text-white cursor-pointer"
-                >
-                  Highlights
-                </button>
-                <span className="opacity-40">·</span>
-                <button
-                  type="button"
-                  onClick={() => navigateToView('anime')}
-                  className="hover:text-neutral-900 dark:hover:text-white cursor-pointer"
-                >
-                  {lang === 'id' ? 'Tentang Diriku' : 'About Me'}
-                </button>
-                <span className="opacity-40">·</span>
-                <button
-                  type="button"
-                  onClick={() => navigateToView('contact')}
-                  className="hover:text-neutral-900 dark:hover:text-white cursor-pointer"
-                >
-                  {lang === 'id' ? 'Kontak' : 'Contact'}
-                </button>
-              </div>
-
-              <div className="mt-3.5 flex items-center justify-center gap-2">
+              {/* Social Icons */}
+              <div className="flex items-center justify-center gap-2">
                 <a
                   href="https://www.linkedin.com/in/ravaelchessario/"
                   target="_blank"

@@ -78,21 +78,11 @@ export function AppleMusicCard({
 
       {/* Metadata + Play Pill */}
       <div className="min-w-0 flex-1 pr-4 sm:pr-6 py-0.5 flex flex-col justify-center">
-        <span className="text-[11.5px] sm:text-[13px] font-medium text-neutral-500 dark:text-neutral-400">
-          {isPlaying
-            ? lang === 'id'
-              ? 'Sedang diputar'
-              : 'Now playing'
-            : lang === 'id'
-              ? 'Baru diputar'
-              : 'Recently played'}
-        </span>
-
-        <h4 className="mt-0.5 text-[14px] sm:text-[16.5px] font-semibold tracking-[-0.02em] text-neutral-950 dark:text-neutral-50 truncate">
+        <h4 className="text-[15px] sm:text-[17px] font-semibold tracking-[-0.02em] text-neutral-950 dark:text-neutral-50 truncate">
           {title}
         </h4>
 
-        <p className="text-[12.5px] sm:text-[14px] text-neutral-500 dark:text-neutral-400 truncate">
+        <p className="mt-0.5 text-[12.5px] sm:text-[14px] text-neutral-500 dark:text-neutral-400 truncate">
           {artist}
         </p>
 
