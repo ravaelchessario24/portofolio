@@ -2030,7 +2030,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   artist={nowPlaying.artist}
                   coverSrc={withBase(nowPlaying.cover.replace(/^\//, ''))}
                   appleMusicUrl={nowPlaying.appleMusicUrl}
-                  previewUrl={nowPlaying.previewUrl}
+                  previewUrl={withBase(nowPlaying.previewUrl.replace(/^\//, ''))}
                   lang={lang}
                 />
               </MobileCurtainBlock>

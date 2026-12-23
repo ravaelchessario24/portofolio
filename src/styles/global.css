@@ -2251,7 +2251,13 @@ html.tommy-cursor-stolen * {
   .inline-photo-bike,
   .inline-photo-zoom-card,
   .tommy-smile-bob,
-  .highlights-marquee-track {
+  .highlights-marquee-track,
+  .music-tommy-idle,
+  .music-tommy-groove,
+  .music-tommy-tail,
+  .music-note-1,
+  .music-note-2,
+  .music-vinyl-spin {
     animation: none !important;
   }
   .hero-role-exit,
@@ -2264,3 +2270,89 @@ html.tommy-cursor-stolen * {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   MUSIC CARD — TOMMY HEADPHONES & SLIDING VINYL RECORD ANIMATIONS
+   ========================================================================== */
+@keyframes music-tommy-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+@keyframes music-tommy-groove-kf {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-2.5px) rotate(-2.2deg); }
+  50% { transform: translateY(0.5px) rotate(0deg); }
+  75% { transform: translateY(-2.5px) rotate(2.2deg); }
+}
+@keyframes music-tommy-tail-kf {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(7deg); }
+}
+@keyframes music-note-float-1 {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.7); }
+  22% { opacity: 0.95; }
+  80% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate(-7px, -18px) scale(1); }
+}
+@keyframes music-note-float-2 {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.7); }
+  25% { opacity: 0.9; }
+  80% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(9px, -21px) scale(1.05); }
+}
+@keyframes music-vinyl-spin-kf {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.music-tommy-idle {
+  animation: music-tommy-breathe 3s ease-in-out infinite;
+}
+.music-tommy-groove {
+  transform-origin: 50% 100%;
+  animation: music-tommy-groove-kf 0.95s ease-in-out infinite;
+}
+.music-tommy-tail {
+  transform-origin: 20px 18px;
+  animation: music-tommy-tail-kf 2.6s ease-in-out infinite;
+}
+.music-note-1 {
+  animation: music-note-float-1 2.1s ease-out infinite;
+}
+.music-note-2 {
+  animation: music-note-float-2 2.4s ease-out infinite 0.95s;
+}
+.music-vinyl-drawer {
+  top: 50%;
+  right: 0;
+  transform: translate(0px, -50%);
+  opacity: 0;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease;
+}
+.music-card-playing .music-vinyl-drawer {
+  transform: translate(30px, -50%);
+  opacity: 1;
+}
+@media (min-width: 640px) {
+  .music-card-playing .music-vinyl-drawer {
+    transform: translate(46px, -50%);
+  }
+}
+.music-vinyl-cover-shift {
+  margin-right: 0;
+  transition: margin-right 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.music-card-playing .music-vinyl-cover-shift {
+  margin-right: 22px;
+}
+@media (min-width: 640px) {
+  .music-card-playing .music-vinyl-cover-shift {
+    margin-right: 36px;
+  }
+}
+.music-vinyl-spin {
+  transform-origin: center;
+}
+.music-card-playing .music-vinyl-spin {
+  animation: music-vinyl-spin-kf 4.8s linear infinite;
+}
+

@@ -79,7 +79,7 @@ export function toggleTrackPreview(
     if (el.src !== resolvedUrl) {
       el.src = resolvedUrl;
       currentProgress = 0;
-    } else if (!options?.loop) {
+    } else if (el.ended) {
       el.currentTime = 0;
       currentProgress = 0;
     }
