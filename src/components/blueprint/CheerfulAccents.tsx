@@ -109,13 +109,8 @@ export function BannerMoodPill({
 /* ==========================================================================
    2. LEFT MARGIN COMPANION (Blueprint Scroll Ruler + Redesigned Vinyl Player with Default Tommy)
    ========================================================================== */
-const VINYL_FOLLOWUP_LINES: Record<Lang, string[]> = {
-  en: ['Hi, maybe some music?', 'Hi, want some tunes?', 'Hi, press play anytime~'],
-  id: ['Hai, dengerin lagu?', 'Hai, mau ditemenin musik?', 'Hai, klik piringannya yuk~'],
-};
-
 /** Exact 1:1 pixel sprite matching default PeekingTommySvg in ProfileCatPet.tsx */
-function DefaultTommyPixels({ happy = false, wavingPaw = false }: { happy?: boolean; wavingPaw?: boolean }) {
+export function DefaultTommyPixels({ happy = false, wavingPaw = false }: { happy?: boolean; wavingPaw?: boolean }) {
   return (
     <>
       {/* Ear Tips */}
@@ -202,6 +197,11 @@ function DefaultTommyPixels({ happy = false, wavingPaw = false }: { happy?: bool
   );
 }
 
+const VINYL_FOLLOWUP_LINES: Record<Lang, string[]> = {
+  en: ['Hi, maybe some music?', 'Hi, want some tunes?', 'Hi, press play anytime~'],
+  id: ['Hai, dengerin lagu?', 'Hai, mau ditemenin musik?', 'Hai, klik piringannya yuk~'],
+};
+
 function VinylTommyCenterSvg() {
   return (
     <g>
@@ -282,7 +282,6 @@ export function LeftMarginCompanion({
       }, delayBeforeShow);
     };
 
-    // Wait briefly after intro/mount, greet with "Hi, maybe some music?", pause 15s, then follow up gently
     runCycle(1400, true);
 
     return () => {
@@ -315,7 +314,6 @@ export function LeftMarginCompanion({
         }
       }
 
-      // Hide Tommy's speech bubble well before approaching the blue Memories folder
       const folderEl = document.querySelector<HTMLElement>('.mem-folder-anchor');
       const anchorEl = vinylAnchorRef.current;
       let nearMemories = false;
@@ -362,7 +360,6 @@ export function LeftMarginCompanion({
     }, 380);
   };
 
-  // Outer progress ring geometry (radius 21.5 -> circumference ~135.09)
   const ringRadius = 21.5;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const displayProgress = isVinylPlaying ? Math.max(0.14, audioProgress) : 0;
@@ -379,9 +376,9 @@ export function LeftMarginCompanion({
     >
       <div
         data-bp="left-rail"
-        className="absolute top-[22vh] right-[calc(82%+24px)] xl:right-[calc(74%+32px)] flex flex-col items-end gap-8 mt-3 pointer-events-auto"
+        className="absolute top-[22vh] right-[calc(50%+364px)] flex flex-col items-end gap-8 mt-3 pointer-events-auto"
       >
-        {/* 1. Architectural Scroll Progress Ruler */}
+        {/* 1. Minimal Architectural Scroll Progress Ruler */}
         <div
           aria-label={lang === 'id' ? 'Progres gulir halaman' : 'Page scroll progress'}
           className="flex flex-col items-end gap-2 select-none"
@@ -394,7 +391,6 @@ export function LeftMarginCompanion({
           </span>
 
           <div className="relative flex items-center gap-1.5 pr-0.5">
-            {/* Subtle Architect Ruler Ticks */}
             <div className="flex flex-col justify-between h-[76px] py-[1px] items-end opacity-45">
               {[0, 1, 2, 3, 4, 5, 6].map((t) => (
                 <span
@@ -406,7 +402,6 @@ export function LeftMarginCompanion({
               ))}
             </div>
 
-            {/* Vertical Track + GPU-Composited Progress Fill */}
             <div className="relative w-[3px] h-[76px] rounded-full bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
               <div
                 ref={barRef}
@@ -417,14 +412,13 @@ export function LeftMarginCompanion({
           </div>
         </div>
 
-        {/* 2. Standalone Redesigned Vinyl Player (Idle: Default Tommy + Follow-up Bubble -> Playing: Default Tommy Spinning Center Disc!) */}
+        {/* 2. Desktop Left-Rail Tommy Perched Vinyl Player (Idle: Default Tommy + Follow-up Bubble -> Playing: Spinning Tommy Center Disc!) */}
         <div
           ref={vinylAnchorRef}
           onMouseEnter={() => setIsVinylHovered(true)}
           onMouseLeave={() => setIsVinylHovered(false)}
           className="relative flex flex-col items-center mt-5"
         >
-          {/* Perched Default Tommy + Periodic Follow-Up Speech Bubble Above Vinyl */}
           <div
             data-vinyl-tommy-perch="true"
             data-visible={!isVinylPlaying ? 'true' : 'false'}
@@ -435,7 +429,6 @@ export function LeftMarginCompanion({
                 : 'opacity-100 translate-y-0 scale-100'
             }`}
           >
-            {/* Tommy Default-Style Follow-Up Speech Bubble (Pauses calmly between prompts) */}
             <span
               data-vinyl-tommy-bubble="true"
               data-hidden={!showBubbleNow ? 'true' : 'false'}
@@ -454,7 +447,6 @@ export function LeftMarginCompanion({
             <VinylPerchedTommySvg happy={showBubbleNow} />
           </div>
 
-          {/* Vinyl Turntable Card Button (Groove · Sheen · Live Progress Ring · Tonearm) */}
           <button
             type="button"
             data-sticker="vinyl"
@@ -477,7 +469,6 @@ export function LeftMarginCompanion({
               fill="none"
               aria-hidden="true"
             >
-              {/* Outer Track & Live Playback Progress Ring (Visible when playing) */}
               <circle
                 cx="24"
                 cy="24"
@@ -503,18 +494,14 @@ export function LeftMarginCompanion({
                 }`}
               />
 
-              {/* Spinning Vinyl Disc Group */}
               <g
                 style={{ transformOrigin: '24px 24px' }}
                 className={isVinylPlaying ? 'animate-[spin_4.5s_linear_infinite]' : ''}
               >
-                {/* Main Black Vinyl Disc */}
                 <circle cx="24" cy="24" r="17.5" fill="#171719" />
-                {/* Concentric Vinyl Grooves */}
                 <circle cx="24" cy="24" r="15" stroke="#ffffff" strokeOpacity="0.11" strokeWidth="0.65" />
                 <circle cx="24" cy="24" r="12.5" stroke="#ffffff" strokeOpacity="0.1" strokeWidth="0.65" />
                 <circle cx="24" cy="24" r="10" stroke="#ffffff" strokeOpacity="0.1" strokeWidth="0.65" />
-                {/* Diagonal Glossy Light Sheen (Kilau) */}
                 <path
                   d="M24 24L9.5 14.5A17.5 17.5 0 0 1 15 9.2Z"
                   fill="#ffffff"
@@ -526,7 +513,6 @@ export function LeftMarginCompanion({
                   fillOpacity="0.12"
                 />
 
-                {/* Center Disc: Terracotta Orange Label when Idle -> Miniature Default Tommy Disc when Playing! */}
                 {isVinylPlaying ? (
                   <VinylTommyCenterSvg />
                 ) : (
@@ -537,7 +523,6 @@ export function LeftMarginCompanion({
                 )}
               </g>
 
-              {/* Pivoting Miniature Tonearm (Lengan Jarum) */}
               <g
                 style={{
                   transformOrigin: '40px 9px',
@@ -545,10 +530,33 @@ export function LeftMarginCompanion({
                 }}
                 className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
               >
-                <circle cx="40" cy="9" r="3" fill="#f4f4f5" stroke="#18181b" strokeWidth="1.2" className="dark:fill-neutral-800 dark:stroke-neutral-200" />
+                <circle
+                  cx="40"
+                  cy="9"
+                  r="3"
+                  fill="#f4f4f5"
+                  stroke="#18181b"
+                  strokeWidth="1.2"
+                  className="dark:fill-neutral-800 dark:stroke-neutral-200"
+                />
                 <circle cx="40" cy="9" r="1" fill="#18181b" className="dark:fill-neutral-200" />
-                <path d="M38.2 10.8L31.4 18.6" stroke="#18181b" strokeWidth="1.5" strokeLinecap="round" className="dark:stroke-neutral-200" />
-                <rect x="29.5" y="17.8" width="3.2" height="1.9" rx="0.5" transform="rotate(-48 29.5 17.8)" fill="#18181b" className="dark:fill-neutral-200" />
+                <path
+                  d="M38.2 10.8L31.4 18.6"
+                  stroke="#18181b"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  className="dark:stroke-neutral-200"
+                />
+                <rect
+                  x="29.5"
+                  y="17.8"
+                  width="3.2"
+                  height="1.9"
+                  rx="0.5"
+                  transform="rotate(-48 29.5 17.8)"
+                  fill="#18181b"
+                  className="dark:fill-neutral-200"
+                />
               </g>
             </svg>
           </button>

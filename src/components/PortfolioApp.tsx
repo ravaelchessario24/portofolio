@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import Lenis from 'lenis';
 import {
   ArrowUp,
@@ -16,10 +17,8 @@ import { FaDiscord, FaInstagram, FaLinkedin, FaTiktok, FaXTwitter } from 'react-
 import { triggerHapticAndSound } from '../lib/feedback';
 import {
   dashedX,
-  dashedY,
   CurrentTime,
   FooterBackground,
-  LazyLoopVideo,
   SoftPillButton,
   PointText,
 } from './blueprint/BlueprintHelpers';
@@ -34,37 +33,27 @@ import { WebGLSkyBanner } from './blueprint/WebGLSkyBanner';
 import { InteractiveFooterGrass } from './blueprint/InteractiveFooterGrass';
 import { AppleMusicCard } from './blueprint/AppleMusicCard';
 import {
-  IconMoon,
-  IconSearch,
-  IconSun,
-} from './blueprint/BlueprintIcons';
-import {
   type Lang,
-  type ProjectCategory,
   blueprintExperiences,
   blueprintProjects,
-  projectCategories,
-  projectCategoryLabels,
-  blueprintSkillGroups,
   blueprintCertifications,
   blueprintCoursework,
   blueprintHighlights,
   nowPlaying,
-  techNames,
-  iconMap,
   pick,
 } from './blueprint/blueprintData';
 import { ClosingQuery } from './blueprint/ClosingQuery';
 import { AboutMeHomeSection } from './blueprint/AboutMeHomeSection';
 import { ProfileCatPet } from './blueprint/ProfileCatPet';
-import { MobileNavDock } from './blueprint/MobileNavDock';
+import { AppleSafariNavbar, ThemeContrastIcon } from './blueprint/AppleSafariNavbar';
+import { SkillsSection } from './blueprint/SkillsSection';
+import { ProjectInspectorModal, ProjectShowcaseCard } from './blueprint/ProjectShowcase';
 import {
   type BlueprintView,
   ProjectDetailView,
   AllProjectsView,
   ExperienceTimelineView,
   ContactPageView,
-  CommandMenuModal,
 } from './blueprint/BlueprintSubViews';
 
 interface PortfolioAppProps {
@@ -113,10 +102,9 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const [isDark, setIsDark] = useState<boolean>(false);
   const [introPhase, setIntroPhase] = useState<'locked' | 'revealing' | 'done'>('locked');
   const [view, setView] = useState<BlueprintView>('home');
-  const [activeProjectSlug, setActiveProjectSlug] = useState<string>('mobile-jkn');
-  const [projectCategory, setProjectCategory] = useState<ProjectCategory>('all');
+  const [activeProjectSlug] = useState<string>('cleanflow');
+  const [inspectedProjectSlug, setInspectedProjectSlug] = useState<string | null>(null);
   const [openExpIndex, setOpenExpIndex] = useState<number | null>(null);
-  const [cmdOpen, setCmdOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('experience');
   const [isAtTop, setIsAtTop] = useState<boolean>(true);
   const [hasScrolledTop, setHasScrolledTop] = useState<boolean>(false);
@@ -142,8 +130,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   const lenisRef = useRef<Lenis | null>(null);
   const openToMeasureRef = useRef<HTMLSpanElement | null>(null);
   const [openToWordWidth, setOpenToWordWidth] = useState<number | null>(null);
-  const projectsCarouselRef = useRef<HTMLDivElement | null>(null);
-  const [projectCarouselIdx, setProjectCarouselIdx] = useState<number>(0);
   const [headerMode, setHeaderMode] = useState<'painting' | 'sky'>('painting');
 
   const toggleHeaderBanner = useCallback(() => {
@@ -369,27 +355,10 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     };
   }, []);
 
-  // Keyboard shortcut Ctrl+K / Cmd+K, '/' (when outside inputs) & Escape
+  // Close lightbox on Escape
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCmdOpen((prev) => !prev);
-      } else if (
-        e.key === '/' &&
-        !e.metaKey &&
-        !e.ctrlKey &&
-        !e.altKey &&
-        !(
-          e.target instanceof HTMLInputElement ||
-          e.target instanceof HTMLTextAreaElement ||
-          (e.target instanceof HTMLElement && e.target.isContentEditable)
-        )
-      ) {
-        e.preventDefault();
-        setCmdOpen(true);
-      } else if (e.key === 'Escape') {
-        setCmdOpen(false);
+      if (e.key === 'Escape') {
         setLightbox(null);
       }
     };
@@ -478,25 +447,6 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     };
   }, [openToAnim.idx, lang, introPhase]);
 
-  const scrollProjectsCarousel = useCallback((direction: -1 | 1, total: number) => {
-    const track = projectsCarouselRef.current;
-    if (!track || total <= 1) return;
-    triggerHapticAndSound('tap');
-    const cards = Array.from(track.querySelectorAll<HTMLElement>('[data-carousel-card="true"]'));
-    if (cards.length === 0) return;
-    setProjectCarouselIdx((prev) => {
-      const next = (prev + direction + cards.length) % cards.length;
-      const target = cards[next];
-      if (target) {
-        track.scrollTo({
-          left: Math.max(0, target.offsetLeft - 16),
-          behavior: 'smooth',
-        });
-      }
-      return next;
-    });
-  }, []);
-
   const setThemeExplicit = useCallback((dark: boolean) => {
     triggerHapticAndSound(dark ? 'theme-dark' : 'theme-light');
     setIsDark(dark);
@@ -505,15 +455,66 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
     document.documentElement.dataset.theme = nextTheme;
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setIsDark((prev) => {
-      const next = !prev;
-      triggerHapticAndSound(next ? 'theme-dark' : 'theme-light');
-      const nextTheme = next ? 'dark' : 'light';
+  const toggleTheme = useCallback((e?: React.MouseEvent<HTMLElement>) => {
+    const next = !document.documentElement.classList.contains('dark');
+    triggerHapticAndSound(next ? 'theme-dark' : 'theme-light');
+
+    const applyThemeDom = () => {
+      flushSync(() => {
+        setIsDark(next);
+      });
       document.documentElement.classList.toggle('dark', next);
-      document.documentElement.dataset.theme = nextTheme;
-      return next;
-    });
+      document.documentElement.dataset.theme = next ? 'dark' : 'light';
+    };
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+
+    if (!prefersReduced && typeof docWithVT.startViewTransition === 'function') {
+      const rect = e?.currentTarget?.getBoundingClientRect();
+      const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2;
+      const y = rect ? rect.top + rect.height / 2 : 32;
+      const endRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      );
+
+      const transition = docWithVT.startViewTransition(() => {
+        applyThemeDom();
+      });
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 540,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            },
+          );
+        })
+        .catch(() => {});
+      return;
+    }
+
+    // Smooth surface transition fallback when View Transitions API is unavailable
+    document.documentElement.classList.add('theme-transitioning');
+    applyThemeDom();
+    window.setTimeout(() => {
+      document.documentElement.classList.remove('theme-transitioning');
+    }, 440);
   }, []);
 
   const setLangExplicit = useCallback((next: Lang) => {
@@ -543,6 +544,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
   const navigateToView = useCallback((nextView: BlueprintView) => {
     scrollLockUntilRef.current = Date.now() + 650;
+    setInspectedProjectSlug(null);
+    lenisRef.current?.start();
     setView(nextView);
     setIsAtTop(true);
     setHasScrolledTop(false);
@@ -555,16 +558,13 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
   }, []);
 
   const openProjectDetail = useCallback((slug: string) => {
-    scrollLockUntilRef.current = Date.now() + 500;
-    setActiveProjectSlug(slug);
-    setView('project-detail');
-    setIsAtTop(true);
-    setHasScrolledTop(false);
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-    }
+    setInspectedProjectSlug(slug);
+    lenisRef.current?.stop();
+  }, []);
+
+  const closeProjectModal = useCallback(() => {
+    setInspectedProjectSlug(null);
+    lenisRef.current?.start();
   }, []);
 
   const scrollToSection = useCallback((sectionId: string) => {
@@ -615,7 +615,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
           <nav
             data-bp="index"
             aria-label="Blueprint Section Index"
-            className="absolute top-[22vh] left-[calc(82%+24px)] xl:left-[calc(74%+32px)] pointer-events-auto flex flex-col gap-3.5 mt-3"
+            className="absolute top-[22vh] left-[calc(50%+364px)] pointer-events-auto flex flex-col gap-3.5 mt-3"
           >
             <h3 className="text-[10px] font-bold tracking-[0.2em] text-zinc-500 dark:text-zinc-500 uppercase mb-1">
               INDEX
@@ -655,55 +655,39 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         </div>
       )}
 
-      {/* Center Architectural Column (Borderless Apple Margins for Left VIBES & Right INDEX/Say Hi) */}
-      <div data-bp="column" className="mx-2.5 sm:mx-4 md:mx-[15%] lg:mx-[18%] xl:mx-[26%] pt-2.5 sm:pt-3">
-        {/* Top Utility Bar -> Smoothly becomes a Frosted Floating Navbar at Top When Scrolling Down */}
+      {/* Focused Centered Editorial Column (Tighter max-w-[660px] measure for balanced margins on all desktops) */}
+      <div data-bp="column" className="w-full max-w-[660px] mx-auto px-2.5 sm:px-4 pt-3 sm:pt-4">
+        {/* Top Utility Bar -> Smoothly becomes a Desktop Frosted Floating Pill When Scrolling Down (No Search Icon; Theme Icon Desktop-Only) */}
         <div
           data-step="1"
           data-floating-topbar={hasScrolledTop ? 'true' : 'false'}
-          className="hero-stagger sticky top-2.5 sm:top-3 z-40 px-2 sm:px-3"
+          className="hero-stagger relative md:sticky md:top-3 z-40 px-2 sm:px-3"
         >
           <div
             className={`flex items-center justify-between gap-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               hasScrolledTop
-                ? 'px-3 sm:px-4 py-1.5 rounded-full bg-white/88 dark:bg-neutral-900/88 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.12] shadow-[0_12px_30px_-12px_rgba(0,0,0,0.22)]'
-                : 'px-2 sm:px-2 py-1 rounded-full bg-transparent border border-transparent'
+                ? 'px-2 md:px-4 py-1 md:py-1.5 rounded-full bg-transparent md:bg-white/88 md:dark:bg-neutral-900/88 md:backdrop-blur-xl border border-transparent md:border-black/[0.08] md:dark:border-white/[0.12] md:shadow-[0_12px_30px_-12px_rgba(0,0,0,0.22)]'
+                : 'px-2 py-1 rounded-full bg-transparent border border-transparent'
             }`}
           >
-            {/* Left: Language Switch + Desktop Search Icon (Clean, No ⌘K Badge) */}
-            <div className="inline-flex items-center gap-1">
-              <button
-                type="button"
-                onClick={toggleLang}
-                aria-label="Switch Language ID / EN"
-                className="inline-flex items-center gap-1 h-[26px] px-2 rounded-full text-[11px] font-mono text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer"
-              >
-                <span className={lang === 'id' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'}>
-                  ID
-                </span>
-                <span className="opacity-30">/</span>
-                <span className={lang === 'en' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'}>
-                  EN
-                </span>
-              </button>
+            {/* Left: Language Switch (Search icon completely removed) */}
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label="Switch Language ID / EN"
+              className="inline-flex items-center gap-1 h-[26px] px-2 rounded-full text-[11px] font-mono text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer"
+            >
+              <span className={lang === 'id' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'}>
+                ID
+              </span>
+              <span className="opacity-30">/</span>
+              <span className={lang === 'en' ? 'font-bold text-neutral-950 dark:text-white' : 'opacity-50'}>
+                EN
+              </span>
+            </button>
 
-              <button
-                type="button"
-                data-desktop-search-icon="true"
-                onClick={() => {
-                  triggerHapticAndSound('tap');
-                  setCmdOpen(true);
-                }}
-                aria-label={lang === 'id' ? 'Pencarian Cepat' : 'Quick Search'}
-                title={lang === 'id' ? 'Pencarian Cepat' : 'Quick Search'}
-                className="hidden lg:inline-flex items-center justify-center w-[26px] h-[26px] rounded-full text-neutral-500 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer"
-              >
-                <IconSearch className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {/* Right: Location · Live WIB Clock + Day/Night Capsule Switch */}
-            <div data-bp="controls" className="inline-flex items-center gap-2 sm:gap-2.5 min-w-0">
+            {/* Right: Location & Live WIB Clock + Desktop Concentric Contrast Theme Toggle */}
+            <div className="inline-flex items-center gap-2 min-w-0">
               <div
                 data-bp="clock"
                 className="inline-flex items-center gap-1.5 text-[11.5px] sm:text-[12px] text-neutral-500 dark:text-neutral-400 truncate"
@@ -718,41 +702,23 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                 <CurrentTime variant="inline" />
               </div>
 
-              {/* Day / Night Pill Switch (Desktop only; mobile uses bottom floating dock theme toggle) */}
               <button
                 type="button"
-                data-topbar-theme-toggle="true"
+                data-desktop-theme-btn="true"
                 onClick={toggleTheme}
-                aria-label={isDark ? 'Switch to Light Mode (Daytime)' : 'Switch to Dark Mode (Nighttime)'}
-                title={
+                aria-label={
                   isDark
                     ? lang === 'id'
-                      ? 'Ubah ke Siang (Light Mode)'
-                      : 'Switch to Daytime (Light Mode)'
+                      ? 'Beralih ke Mode Terang'
+                      : 'Switch to Light Mode'
                     : lang === 'id'
-                      ? 'Ubah ke Malam (Dark Mode)'
-                      : 'Switch to Nighttime (Dark Mode)'
+                      ? 'Beralih ke Mode Gelap'
+                      : 'Switch to Dark Mode'
                 }
-                className="relative hidden lg:inline-flex items-center p-[2.5px] rounded-full bg-neutral-100/95 dark:bg-neutral-800/95 border border-neutral-200/90 dark:border-neutral-700/90 shadow-2xs transition cursor-pointer shrink-0"
+                title={isDark ? 'Light Mode' : 'Dark Mode'}
+                className="hidden md:inline-flex items-center justify-center w-[24px] h-[24px] text-neutral-900 dark:text-neutral-100 bg-transparent hover:opacity-70 transition-all duration-200 active:scale-[0.88] cursor-pointer shrink-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-neutral-400 rounded-full"
               >
-                <span
-                  className={`relative z-10 w-[21px] h-[21px] rounded-full inline-flex items-center justify-center transition-all duration-300 ${
-                    !isDark
-                      ? 'bg-white text-neutral-900 shadow-xs'
-                      : 'text-neutral-400 hover:text-neutral-200'
-                  }`}
-                >
-                  <IconSun className="w-3 h-3" />
-                </span>
-                <span
-                  className={`relative z-10 w-[21px] h-[21px] rounded-full inline-flex items-center justify-center transition-all duration-300 ${
-                    isDark
-                      ? 'bg-neutral-950 text-amber-200 shadow-xs'
-                      : 'text-neutral-400 hover:text-neutral-700'
-                  }`}
-                >
-                  <IconMoon className="w-3 h-3" />
-                </span>
+                <ThemeContrastIcon isDark={isDark} className="w-[17px] h-[17px]" />
               </button>
             </div>
           </div>
@@ -1368,431 +1334,51 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
             {/* ================================================================
-               2. PROJECTS SECTION (2-column blueprint cards + category filters)
+               2. PROJECTS SECTION (Flagship Lead + Twin Pair Studio Cards)
                ================================================================ */}
-            {(() => {
-              const filteredProjects =
-                projectCategory === 'all'
-                  ? blueprintProjects
-                  : blueprintProjects.filter((p) => p.category === projectCategory);
-              const totalProjects = filteredProjects.length;
-              return (
-                <section id="projects" className="bp-reveal w-full py-2 scroll-mt-16">
-                  <div className="px-4 pb-3.5 flex flex-col gap-3">
-                    <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                      <MobileCurtainReveal text={lang === 'id' ? 'Proyek' : 'Projects'} />
-                    </h2>
+            <section id="projects" className="bp-reveal w-full py-2 scroll-mt-16">
+              <div className="px-4 pb-4 flex items-baseline justify-between gap-2">
+                <h2
+                  data-bp="section"
+                  className="text-xl md:text-2xl font-semibold tracking-[-0.025em]"
+                >
+                  <MobileCurtainReveal text={lang === 'id' ? 'Proyek' : 'Projects'} />
+                </h2>
+                <a
+                  href="https://github.com/ravaelchessario24"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => triggerHapticAndSound('tap')}
+                  className="inline-flex items-center gap-1 text-[12.5px] font-medium text-neutral-500 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+                >
+                  <span>{lang === 'id' ? 'Lihat semua di GitHub' : 'View all on GitHub'}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
 
-                    {/* Category Filter Buttons */}
-                    <div
-                      role="tablist"
-                      aria-label={lang === 'id' ? 'Filter Kategori Proyek' : 'Filter Project Categories'}
-                      className="flex flex-wrap items-center gap-1.5"
-                    >
-                      {projectCategories.map((cat) => {
-                        const isSelected = projectCategory === cat.key;
-                        const count =
-                          cat.key === 'all'
-                            ? blueprintProjects.length
-                            : blueprintProjects.filter((p) => p.category === cat.key).length;
-                        return (
-                          <button
-                            key={cat.key}
-                            type="button"
-                            role="tab"
-                            aria-selected={isSelected}
-                            data-project-filter={cat.key}
-                            onClick={() => {
-                              if (projectCategory !== cat.key) {
-                                triggerHapticAndSound('switch');
-                                setProjectCategory(cat.key);
-                              }
-                            }}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-mono border transition-all duration-200 cursor-pointer ${
-                              isSelected
-                                ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white font-semibold shadow-xs'
-                                : 'bg-white/80 dark:bg-neutral-900/70 text-neutral-600 dark:text-neutral-400 border-neutral-300/80 dark:border-neutral-700/80 hover:border-neutral-500 dark:hover:border-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
-                            }`}
-                          >
-                            <span>{pick(cat.label, lang)}</span>
-                            <span
-                              className={`text-[10px] ${
-                                isSelected
-                                  ? 'text-white/75 dark:text-neutral-950/65'
-                                  : 'text-neutral-400 dark:text-neutral-500'
-                              }`}
-                            >
-                              {count}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
+              <MobileCurtainBlock>
+                <div className="px-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {blueprintProjects.map((project) => (
+                      <ProjectShowcaseCard
+                        key={project.slug}
+                        project={project}
+                        lang={lang}
+                        withBase={withBase}
+                        isWide={Boolean(project.featuredLead)}
+                        onInspect={openProjectDetail}
+                      />
+                    ))}
                   </div>
+                </div>
+              </MobileCurtainBlock>
 
-                  <MobileCurtainBlock>
-                  <div className="relative">
-                    <div className="w-full h-[1px]" style={dashedX} />
-
-                    {projectCategory === 'all' && totalProjects > 1 ? (
-                      <div className="relative py-5">
-                        {/* Subtle Right Edge Peek Fade (Hints Horizontal Scroll like Apple/Reference) */}
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute top-0 bottom-14 right-0 w-10 sm:w-14 z-20 bg-gradient-to-l from-[var(--background)] via-[var(--background)]/70 to-transparent"
-                        />
-
-                        {/* Horizontal Swipeable Project Cards Track */}
-                        <div
-                          ref={projectsCarouselRef}
-                          data-projects-carousel="true"
-                          onScroll={() => {
-                            const track = projectsCarouselRef.current;
-                            if (!track) return;
-                            const cards = Array.from(
-                              track.querySelectorAll<HTMLElement>('[data-carousel-card="true"]'),
-                            );
-                            if (!cards.length) return;
-                            const scrollLeft = track.scrollLeft + 24;
-                            let nearest = 0;
-                            let minDist = Infinity;
-                            cards.forEach((card, i) => {
-                              const d = Math.abs(card.offsetLeft - scrollLeft);
-                              if (d < minDist) {
-                                minDist = d;
-                                nearest = i;
-                              }
-                            });
-                            if (nearest !== projectCarouselIdx) {
-                              setProjectCarouselIdx(nearest);
-                            }
-                          }}
-                          className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar px-4 pr-10 sm:pr-14"
-                        >
-                          {filteredProjects.map((project) => {
-                            const isComingSoon = Boolean(project.isComingSoon);
-                            const displayedTech = project.homeTech ?? project.tech.slice(0, 4);
-                            const categoryLabel = pick(projectCategoryLabels[project.category], lang);
-                            return (
-                              <div
-                                key={project.slug}
-                                data-carousel-card="true"
-                                data-project-card={project.slug}
-                                onClick={() => {
-                                  if (!isComingSoon) openProjectDetail(project.slug);
-                                }}
-                                className={`group shrink-0 snap-start w-[85%] sm:w-[78%] rounded-2xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/65 dark:bg-neutral-900/40 p-3 sm:p-3.5 transition-colors duration-300 hover:border-neutral-300 dark:hover:border-neutral-700 hover:bg-neutral-100/50 dark:hover:bg-neutral-900/65 relative ${
-                                  isComingSoon ? 'cursor-default' : 'cursor-pointer'
-                                }`}
-                              >
-                                {/* Framed Preview Container */}
-                                <div
-                                  data-bp="card"
-                                  className="relative aspect-[16/10] w-full rounded-xl border border-neutral-200/90 dark:border-neutral-800 p-1.5 bg-white/80 dark:bg-neutral-950/60"
-                                >
-                                  <div className="relative w-full h-full rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-950 transition-colors duration-300 group-hover:bg-neutral-200/70 dark:group-hover:bg-neutral-900">
-                                    {/* Category Pill (Top-Left) */}
-                                    <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/92 dark:bg-neutral-950/88 text-neutral-800 dark:text-neutral-200 border border-black/10 dark:border-white/15">
-                                      {categoryLabel}
-                                    </span>
-
-                                    {/* Completion Year Pill (Top-Right) */}
-                                    <span
-                                      data-project-year={project.year}
-                                      className="absolute top-2.5 right-2.5 z-10 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-neutral-900/85 dark:bg-neutral-100/90 text-white dark:text-neutral-950"
-                                    >
-                                      {project.year}
-                                    </span>
-
-                                    {/* Floating Bottom Preview Card (Video or Screenshot) */}
-                                    <div
-                                      style={
-                                        project.previewBg
-                                          ? { backgroundColor: project.previewBg }
-                                          : undefined
-                                      }
-                                      className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900"
-                                    >
-                                      {project.videoSrc ? (
-                                        <LazyLoopVideo
-                                          src={withBase(project.videoSrc)}
-                                          poster={withBase(project.src)}
-                                          ariaLabel={pick(project.title, lang)}
-                                          className="w-full h-full object-cover object-center"
-                                        />
-                                      ) : (
-                                        <img
-                                          src={withBase(project.src)}
-                                          alt={pick(project.title, lang)}
-                                          loading="lazy"
-                                          decoding="async"
-                                          className={`w-full h-full ${
-                                            project.previewFit === 'contain'
-                                              ? 'object-contain object-center px-1.5 py-2'
-                                              : 'object-cover object-top'
-                                          }`}
-                                        />
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Title + Action Icons */}
-                                <div className="mt-3 px-1 flex items-start justify-between gap-2">
-                                  <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 leading-snug group-hover:underline">
-                                    {pick(project.title, lang)}
-                                  </h3>
-
-                                  <div
-                                    className="flex items-center gap-2 text-neutral-500 shrink-0"
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    {project.live ? (
-                                      <a
-                                        href={project.live}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        title={
-                                          project.liveLabel
-                                            ? pick(project.liveLabel, lang)
-                                            : lang === 'id'
-                                              ? 'Buka Live Demo'
-                                              : 'Open Live Demo'
-                                        }
-                                        className="hover:text-neutral-900 dark:hover:text-white transition"
-                                      >
-                                        <ExternalLink className="w-3.5 h-3.5" />
-                                      </a>
-                                    ) : project.downloads?.[0] ? (
-                                      <a
-                                        href={withBase(project.downloads[0].file)}
-                                        download
-                                        title={pick(project.downloads[0].label, lang)}
-                                        className="hover:text-neutral-900 dark:hover:text-white transition"
-                                      >
-                                        <Download className="w-3.5 h-3.5" />
-                                      </a>
-                                    ) : null}
-                                    <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                                  </div>
-                                </div>
-
-                                {/* Short Description */}
-                                <p className="mt-1 px-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
-                                  {pick(project.description, lang)}
-                                </p>
-
-                                {/* Tech Stack Pills */}
-                                <div className="mt-2.5 px-1 flex flex-wrap gap-1">
-                                  {displayedTech.map((t) => {
-                                    const Icon = iconMap[t];
-                                    return (
-                                      <span
-                                        key={t}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded bg-white/90 dark:bg-neutral-800/90 text-neutral-600 dark:text-neutral-300 border border-neutral-200/80 dark:border-neutral-700"
-                                      >
-                                        {Icon && <Icon className="w-3 h-3" />}
-                                        {techNames[t] || t}
-                                      </span>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        {/* Centered Floating Pill Controls (< >) Matching Reference Style */}
-                        <div className="mt-4 flex items-center justify-center">
-                          <div
-                            data-carousel-controls="true"
-                            className="inline-flex items-center gap-1 px-1.5 py-1 rounded-full bg-white dark:bg-neutral-900 border border-black/[0.08] dark:border-white/[0.12] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.2)]"
-                          >
-                            <button
-                              type="button"
-                              data-carousel-prev="true"
-                              onClick={() => scrollProjectsCarousel(-1, totalProjects)}
-                              aria-label={lang === 'id' ? 'Proyek sebelumnya' : 'Previous project'}
-                              className="w-8 h-7 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition active:scale-[0.94] cursor-pointer"
-                            >
-                              <ChevronLeft className="w-4 h-4 stroke-[1.9]" />
-                            </button>
-                            <button
-                              type="button"
-                              data-carousel-next="true"
-                              onClick={() => scrollProjectsCarousel(1, totalProjects)}
-                              aria-label={lang === 'id' ? 'Proyek berikutnya' : 'Next project'}
-                              className="w-8 h-7 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white hover:bg-neutral-100 dark:hover:bg-neutral-800 transition active:scale-[0.94] cursor-pointer"
-                            >
-                              <ChevronRight className="w-4 h-4 stroke-[1.9]" />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <>
-                        {totalProjects > 1 && (
-                          <div
-                            className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] pointer-events-none z-10"
-                            style={dashedY}
-                          />
-                        )}
-
-                        <div className="grid grid-cols-1 md:grid-cols-2">
-                          {filteredProjects.map((project, index) => {
-                            const isComingSoon = Boolean(project.isComingSoon);
-                            const notLastMobile = index < totalProjects - 1;
-                            const lastRowStart =
-                              totalProjects % 2 === 0 ? totalProjects - 2 : totalProjects - 1;
-                            const notLastDesktopRow = index < lastRowStart;
-                            const displayedTech = project.homeTech ?? project.tech.slice(0, 4);
-                            const categoryLabel = pick(projectCategoryLabels[project.category], lang);
-                            return (
-                              <div
-                                key={project.slug}
-                                data-project-card={project.slug}
-                                onClick={() => {
-                                  if (!isComingSoon) openProjectDetail(project.slug);
-                                }}
-                                className={`group p-4 transition-colors duration-300 hover:bg-neutral-100/40 dark:hover:bg-neutral-900/30 relative ${
-                                  isComingSoon ? 'cursor-default' : 'cursor-pointer'
-                                } ${
-                                  notLastMobile
-                                    ? 'border-b border-neutral-200/90 dark:border-neutral-800'
-                                    : ''
-                                } ${notLastDesktopRow ? '' : 'md:border-b-0'}`}
-                              >
-                                {/* Framed Preview Container */}
-                                <div
-                                  data-bp="card"
-                                  className="relative aspect-[15/10] w-full rounded-2xl border border-neutral-200 dark:border-neutral-800 p-1.5 bg-neutral-100/60 dark:bg-neutral-900/40"
-                                >
-                                  <div className="relative w-full h-full rounded-xl overflow-hidden bg-neutral-100 dark:bg-neutral-950 transition-colors duration-300 group-hover:bg-neutral-200/70 dark:group-hover:bg-neutral-900">
-                                    {/* Category Pill (Top-Left) */}
-                                    <span className="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/92 dark:bg-neutral-950/88 text-neutral-800 dark:text-neutral-200 border border-black/10 dark:border-white/15">
-                                      {categoryLabel}
-                                    </span>
-
-                                    {/* Completion Year Pill (Top-Right) */}
-                                    <span
-                                      data-project-year={project.year}
-                                      className="absolute top-2.5 right-2.5 z-10 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-neutral-900/85 dark:bg-neutral-100/90 text-white dark:text-neutral-950"
-                                    >
-                                      {project.year}
-                                    </span>
-
-                                    {/* Floating Bottom Preview Card (Video or Screenshot) */}
-                                    <div
-                                      style={
-                                        project.previewBg
-                                          ? { backgroundColor: project.previewBg }
-                                          : undefined
-                                      }
-                                      className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[84%] h-[80%] rounded-t-xl overflow-hidden shadow-2xl border border-white/15 transition-transform duration-500 group-hover:scale-[1.03] bg-neutral-200 dark:bg-neutral-900"
-                                    >
-                                      {project.videoSrc ? (
-                                        <LazyLoopVideo
-                                          src={withBase(project.videoSrc)}
-                                          poster={withBase(project.src)}
-                                          ariaLabel={pick(project.title, lang)}
-                                          className="w-full h-full object-cover object-center"
-                                        />
-                                      ) : (
-                                        <img
-                                          src={withBase(project.src)}
-                                          alt={pick(project.title, lang)}
-                                          loading="lazy"
-                                          decoding="async"
-                                          className={`w-full h-full ${
-                                            project.previewFit === 'contain'
-                                              ? 'object-contain object-center px-1.5 py-2'
-                                              : 'object-cover object-top'
-                                          }`}
-                                        />
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Title + Action Icons */}
-                                <div className="mt-3 px-1 flex items-start justify-between gap-2">
-                                  <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 leading-snug group-hover:underline">
-                                    {pick(project.title, lang)}
-                                  </h3>
-
-                                  <div
-                                    className="flex items-center gap-2 text-neutral-500 shrink-0"
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    {project.live ? (
-                                      <a
-                                        href={project.live}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        title={
-                                          project.liveLabel
-                                            ? pick(project.liveLabel, lang)
-                                            : lang === 'id'
-                                              ? 'Buka Live Demo'
-                                              : 'Open Live Demo'
-                                        }
-                                        className="hover:text-neutral-900 dark:hover:text-white transition"
-                                      >
-                                        <ExternalLink className="w-3.5 h-3.5" />
-                                      </a>
-                                    ) : project.downloads?.[0] ? (
-                                      <a
-                                        href={withBase(project.downloads[0].file)}
-                                        download
-                                        title={pick(project.downloads[0].label, lang)}
-                                        className="hover:text-neutral-900 dark:hover:text-white transition"
-                                      >
-                                        <Download className="w-3.5 h-3.5" />
-                                      </a>
-                                    ) : null}
-                                    <ArrowUpRight className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 dark:group-hover:text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                                  </div>
-                                </div>
-
-                                {/* Short Description */}
-                                <p className="mt-1 px-1 text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
-                                  {pick(project.description, lang)}
-                                </p>
-
-                                {/* Tech Stack Pills */}
-                                <div className="mt-2.5 px-1 flex flex-wrap gap-1">
-                                  {displayedTech.map((t) => {
-                                    const Icon = iconMap[t];
-                                    return (
-                                      <span
-                                        key={t}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800/90 text-neutral-600 dark:text-neutral-300 border border-neutral-300/60 dark:border-neutral-700"
-                                      >
-                                        {Icon && <Icon className="w-3 h-3" />}
-                                        {techNames[t] || t}
-                                      </span>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </>
-                    )}
-
-                    <div className="w-full h-[1px]" style={dashedX} />
-                  </div>
-                  </MobileCurtainBlock>
-
-                  <div data-bp="cta" className="mt-6 flex justify-center">
-                    <SoftPillButton onClick={() => navigateToView('projects')}>
-                      {lang === 'id' ? 'Lihat Semua Proyek' : 'View All Projects'}
-                    </SoftPillButton>
-                  </div>
-                </section>
-              );
-            })()}
+              <div data-bp="cta" className="mt-6 flex justify-center">
+                <SoftPillButton onClick={() => navigateToView('projects')}>
+                  {lang === 'id' ? 'Lihat Semua Proyek' : 'View All Projects'}
+                </SoftPillButton>
+              </div>
+            </section>
 
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
@@ -1809,43 +1395,9 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
             {/* ================================================================
-               3. SKILLS & TECHNOLOGIES SECTION
+               3. SKILLS & TECHNOLOGIES SECTION (Redesigned Architectural Ledger)
                ================================================================ */}
-            <section id="skills" className="bp-reveal w-full py-2 scroll-mt-16">
-              <div className="px-4">
-                <h2 data-bp="section" className="text-xl md:text-2xl font-bold tracking-tight">
-                  <MobileCurtainReveal
-                    text={lang === 'id' ? 'Keahlian & Teknologi' : 'Skills & Technologies'}
-                  />
-                </h2>
-
-                <div className="mt-4 space-y-4">
-                  {blueprintSkillGroups.map((grp, idx) => (
-                    <MobileCurtainBlock key={idx} delayMs={idx * 55}>
-                      <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500 mb-2">
-                        <MobileCurtainReveal text={pick(grp.group, lang)} />
-                      </h3>
-                      <div className="flex flex-wrap gap-2">
-                        {grp.skills.map((skill) => {
-                          const IconComp = skill.icon;
-                          return (
-                            <div
-                              key={skill.name}
-                              className="flex items-center gap-2 px-2.5 py-1 text-xs rounded-md bg-neutral-100 dark:bg-neutral-800/80 border border-neutral-200/90 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-500 transition"
-                            >
-                              <IconComp className="w-3.5 h-3.5 shrink-0 text-neutral-700 dark:text-neutral-300" />
-                              <span className="text-neutral-800 dark:text-neutral-200 font-medium">
-                                {skill.name}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </MobileCurtainBlock>
-                  ))}
-                </div>
-              </div>
-            </section>
+            <SkillsSection lang={lang} withBase={withBase} />
 
             <div className="w-full h-[1px] my-4" style={dashedX} />
 
@@ -2234,11 +1786,14 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     )}
                   </div>
 
-              {/* Divider */}
-              <div className="w-full max-w-md h-[1px] my-6" style={dashedX} />
+              {/* Divider (Desktop Only — hidden on mobile where bottom Safari navbar holds quick links) */}
+              <div className="hidden md:block w-full max-w-md h-[1px] my-6" style={dashedX} />
 
-              {/* Social Icons */}
-              <div className="flex items-center justify-center gap-2">
+              {/* Social Icons (Desktop Only) */}
+              <div
+                data-footer-socials="true"
+                className="hidden md:flex items-center justify-center gap-2"
+              >
                 <a
                   href="https://www.linkedin.com/in/ravaelchessario/"
                   target="_blank"
@@ -2288,7 +1843,7 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
               <div
                 data-footer-copyright="true"
-                className="mt-5 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400"
+                className="mt-7 md:mt-5 pb-12 md:pb-2 text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400"
               >
                 <p>
                   Design &amp; Developed by{' '}
@@ -2332,34 +1887,28 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
         className="bp-bottom-blur"
       />
 
-      {/* Redesigned Clean Apple Floating Mobile Pill Navbar */}
-      <MobileNavDock
+      {/* Mobile-Only Apple Safari Morphing Liquid Glass Navbar (md:hidden) */}
+      <AppleSafariNavbar
         lang={lang}
         isDark={isDark}
         view={view}
-        isAtTop={isAtTop}
-        activeSection={activeSection}
-        onSetLang={setLangExplicit}
-        onSetTheme={setThemeExplicit}
-        onNavigateView={navigateToView}
-        onScrollToSection={scrollToSection}
-        onScrollToTop={scrollToTop}
-        onOpenSearch={() => setCmdOpen(true)}
+        expanded={!isAtTop}
+        onToggleTheme={toggleTheme}
+        onBackToTop={scrollToTop}
+        onNavigateHome={() => navigateToView('home')}
         withBase={withBase}
       />
 
-      {/* Command Menu Modal (⌘K) */}
-      <CommandMenuModal
-        open={cmdOpen}
-        onClose={() => setCmdOpen(false)}
+      {/* Focused Project Inspector Sheet */}
+      <ProjectInspectorModal
+        project={
+          inspectedProjectSlug
+            ? blueprintProjects.find((p) => p.slug === inspectedProjectSlug) ?? null
+            : null
+        }
         lang={lang}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
-        onToggleLang={toggleLang}
-        onNavigateView={navigateToView}
-        onScrollToSection={scrollToSection}
-        onSelectProject={openProjectDetail}
         withBase={withBase}
+        onClose={closeProjectModal}
       />
 
       {/* Lightbox Modal for Certificates, Project Dashboards & Photos */}

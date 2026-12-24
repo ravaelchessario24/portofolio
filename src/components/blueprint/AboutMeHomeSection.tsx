@@ -264,21 +264,21 @@ export function AboutMeHomeSection({
                       Ben 10 merah
                     </span>
                     {inlineThenPhoto}
-                    yang yakin betul semua hal bisa dipahami asal cukup sering diutak-atik.
-                    Sekarang masih dengan energi baju merah yang sama, cuma sedikit lebih tinggi,
-                    dan di tengah perjalanan sempat lulus{' '}
+                    yang selalu penasaran cara kerja segala sesuatu dan hobi mengulik sampai ketemu
+                    jawabannya. Sekarang rasa ingin tahunya masih sama, cuma sedikit lebih tinggi,
+                    dan baru saja lulus{' '}
                     <span className="font-medium text-neutral-900 dark:text-neutral-100">
                       Cum Laude
                     </span>{' '}
-                    S1 Teknologi Informasi dari ITB Ahmad Dahlan Jakarta (IPK 3,77)
+                    S1 Teknologi Informasi dari ITB Ahmad Dahlan Jakarta
                     {inlineNowPhoto}.
                   </p>
                   <p>
-                    Hari-hariku diisi dengan mengubah tumpukan data mentah jadi cerita yang jernih,
-                    menjaga sistem tetap tenang tanpa drama, dan merangkai sudut internet yang
-                    rapi seperti halaman ini. Begitu laptop ditutup, biasanya aku lagi berburu es
-                    kopi enak, nonton balapan F1 di Minggu malam, muter LANY atau{' '}
-                    {rollingArtistSlot}, tenggelam dalam film dan buku favorit, atau{' '}
+                    Bedanya, yang dikulik bukan mainan lagi, melainkan data yang mudah dibaca,
+                    kendala hardware dan software, serta proyek kecil yang benar-benar berguna.
+                    Begitu laptop ditutup, biasanya waktunya mencari es kopi, menonton balapan F1
+                    Minggu malam, mendengarkan LANY atau {rollingArtistSlot}, nonton film, baca
+                    buku, atau{' '}
                     <span className="font-medium text-neutral-900 dark:text-neutral-100">
                       terkadang bersepeda
                     </span>
@@ -288,25 +288,25 @@ export function AboutMeHomeSection({
               ) : (
                 <>
                   <p>
-                    Started out as a kid in Tangerang rocking a{' '}
+                    Started out as a kid in Tangerang in a{' '}
                     <span className="font-medium text-neutral-900 dark:text-neutral-100">
                       red Ben 10 tee
                     </span>
-                    {inlineThenPhoto}, genuinely convinced I could figure out how anything worked
-                    if I poked at it long enough. Same red-shirt energy, just a little taller now,
-                    and somewhere along the way I graduated{' '}
+                    {inlineThenPhoto}, always curious about how things worked and willing to tinker
+                    until I figured them out. Same curiosity today, just a little taller, and along
+                    the way I graduated{' '}
                     <span className="font-medium text-neutral-900 dark:text-neutral-100">
                       Cum Laude
                     </span>{' '}
-                    in Information Technology from ITB Ahmad Dahlan Jakarta (3.77 GPA)
+                    in Information Technology from ITB Ahmad Dahlan Jakarta
                     {inlineNowPhoto}.
                   </p>
                   <p>
-                    These days I love turning messy rows of data into clear stories, keeping
-                    everyday systems calm under pressure, and crafting clean little corners of the
-                    internet like this one. Once the laptop closes, you&apos;ll usually catch me
-                    hunting for good iced coffee, watching Formula 1 Sundays, replaying LANY or{' '}
-                    {rollingArtistSlot}, getting lost in a great film or book, or{' '}
+                    The difference is I no longer take toys apart. Now I work on making data easy
+                    to read, troubleshooting hardware and software issues, and building small
+                    projects that are actually useful. Once the laptop closes, it&apos;s usually
+                    time for iced coffee, Sunday night F1 races, listening to LANY or{' '}
+                    {rollingArtistSlot}, watching a film, reading a book, or{' '}
                     <span className="font-medium text-neutral-900 dark:text-neutral-100">
                       sometimes biking
                     </span>
@@ -317,41 +317,10 @@ export function AboutMeHomeSection({
             </div>
           </MobileCurtainBlock>
 
-          {/* Clean 2-Row Hairline Info (Based in & Education) */}
-          <MobileCurtainBlock delayMs={50}>
-            <div className="pt-1">
-              <div
-                className="flex items-center justify-between py-2.5 text-[13px] sm:text-[13.5px]"
-                style={{ borderTop: '1px solid rgba(120, 120, 128, 0.16)' }}
-              >
-                <span className="font-mono text-neutral-400 dark:text-neutral-500">
-                  {lang === 'id' ? 'Domisili' : 'Based in'}
-                </span>
-                <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                  Tangerang, Indonesia
-                </span>
-              </div>
-              <div
-                className="flex items-center justify-between py-2.5 text-[13px] sm:text-[13.5px]"
-                style={{
-                  borderTop: '1px solid rgba(120, 120, 128, 0.16)',
-                  borderBottom: '1px solid rgba(120, 120, 128, 0.16)',
-                }}
-              >
-                <span className="font-mono text-neutral-400 dark:text-neutral-500">
-                  {lang === 'id' ? 'Pendidikan' : 'Education'}
-                </span>
-                <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                  {lang === 'id' ? 'S.Kom · IPK 3,77' : 'B.Sc. IT · 3.77 GPA'}
-                </span>
-              </div>
-            </div>
-          </MobileCurtainBlock>
-
           {/* Animated Signature (Left) + Interactive Blue Memories Folder (Right) on BOTH Desktop & Mobile */}
           <div
             data-about-sig-memories-row="true"
-            className="flex items-center justify-between gap-4 pt-1"
+            className="flex items-center justify-between gap-4 pt-2"
           >
             <RavaelSignature
               lang={lang}

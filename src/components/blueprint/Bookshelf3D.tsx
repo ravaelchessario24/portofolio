@@ -128,20 +128,20 @@ export const BOOKSHELF_ITEMS: Book3DItem[] = [
     spineBg: '#D81B3A',
     spineText: '#FFFFFF',
     renderSpine: () => (
-      <div className="w-full h-full flex flex-col items-center justify-between py-3 select-none">
+      <div className="w-full h-full flex flex-col items-center justify-between py-3 px-0.5 select-none">
         <div
           className="flex-1 flex items-center justify-center"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[12.5px] font-bold tracking-[0.14em] text-white uppercase">
+          <span className="text-[11px] font-bold tracking-[0.12em] text-white uppercase whitespace-nowrap">
             THEBOOKOFELON
           </span>
         </div>
         <div
-          className="pt-2 flex items-center justify-center"
+          className="pt-1 flex items-center justify-center"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[7.5px] font-bold tracking-[0.12em] text-white/90 uppercase">
+          <span className="text-[6.5px] font-bold tracking-[0.1em] text-white/90 uppercase whitespace-nowrap">
             ERIC JORGENSON
           </span>
         </div>
@@ -164,7 +164,7 @@ export const BOOKSHELF_ITEMS: Book3DItem[] = [
           className="flex items-center justify-center pt-1"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[16px] font-semibold tracking-tight text-[#171717]">
+          <span className="text-[15.5px] font-semibold tracking-tight text-[#171717] whitespace-nowrap">
             Steve Jobs
           </span>
         </div>
@@ -172,7 +172,9 @@ export const BOOKSHELF_ITEMS: Book3DItem[] = [
           className="flex items-center justify-center pb-2"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[9.5px] font-normal text-[#737373]">Walter Isaacson</span>
+          <span className="text-[9.5px] font-normal text-[#737373] whitespace-nowrap">
+            Walter Isaacson
+          </span>
         </div>
       </div>
     ),
@@ -187,22 +189,22 @@ export const BOOKSHELF_ITEMS: Book3DItem[] = [
     spineBg: '#F15B1B',
     spineText: '#121212',
     renderSpine: () => (
-      <div className="w-full h-full flex flex-col items-center justify-between py-2.5 select-none">
+      <div className="w-full h-full flex flex-col items-center justify-between py-2.5 px-0.5 select-none">
         <div
-          className="flex-1 flex items-center justify-center leading-[1.05]"
+          className="flex-1 flex items-center justify-center leading-[1.12]"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[11px] font-black tracking-tight text-[#141414] uppercase">
-            THE SUBTLE ART OF
+          <span className="text-[9px] font-black tracking-tight text-[#141414] uppercase text-center">
+            THE SUBTLE ART
             <br />
-            NOT GIVING A F*CK
+            OF NOT GIVING A F*CK
           </span>
         </div>
         <div
           className="pt-1 flex items-center justify-center"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[7.5px] font-bold tracking-wider text-white uppercase">
+          <span className="text-[7px] font-bold tracking-wider text-white uppercase whitespace-nowrap">
             MARK MANSON
           </span>
         </div>
@@ -296,18 +298,18 @@ export const BOOKSHELF_ITEMS: Book3DItem[] = [
     renderSpine: () => (
       <div className="w-full h-full flex flex-col justify-between overflow-hidden select-none">
         <div
-          className="flex-1 flex items-center justify-center pt-3"
+          className="flex-1 flex items-center justify-center py-2"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[13px] font-black tracking-[0.1em] text-[#D1AB4A] uppercase">
+          <span className="text-[11.5px] font-black tracking-[0.09em] text-[#D1AB4A] uppercase whitespace-nowrap">
             CAN&apos;T HURT ME
           </span>
         </div>
         <div
-          className="h-[74px] w-full bg-[#B5923D] flex items-center justify-center py-2"
+          className="h-[64px] w-full bg-[#B5923D] flex items-center justify-center py-1.5"
           style={{ writingMode: 'vertical-rl', textOrientation: 'mixed' }}
         >
-          <span className="text-[8px] font-extrabold tracking-[0.12em] text-white uppercase">
+          <span className="text-[7px] font-extrabold tracking-[0.1em] text-white uppercase whitespace-nowrap">
             DAVID GOGGINS
           </span>
         </div>
@@ -323,7 +325,7 @@ export function Bookshelf3D({
   lang: Lang;
   withBase: (p: string) => string;
 }) {
-  const [activeBookId, setActiveBookId] = useState<string | null>(null);
+  const [activeBookId, setActiveBookId] = useState<string | null>('steve-jobs');
   const [shelved, setShelved] = useState<boolean>(false);
   const [shelveDone, setShelveDone] = useState<boolean>(false);
   const stageRef = React.useRef<HTMLDivElement | null>(null);
@@ -346,7 +348,7 @@ export function Bookshelf3D({
       setShelved(true);
       doneTimer = window.setTimeout(
         () => setShelveDone(true),
-        BOOKSHELF_ITEMS.length * 75 + 600,
+        BOOKSHELF_ITEMS.length * 65 + 560,
       );
     };
 
@@ -357,7 +359,7 @@ export function Bookshelf3D({
           observer.disconnect();
         }
       },
-      { threshold: 0.2, rootMargin: '0px 0px -32px 0px' },
+      { threshold: 0.15, rootMargin: '0px 0px -24px 0px' },
     );
 
     observer.observe(el);
@@ -376,150 +378,125 @@ export function Bookshelf3D({
 
   return (
     <div className="mt-7">
-      <div className="flex items-center justify-between mb-3">
+      <div className="mb-3">
         <h3 className="text-xs font-mono uppercase tracking-wider text-neutral-500">
           <MobileCurtainReveal
-            text={lang === 'id' ? 'BUKU YANG AKAN AKU BACA BERULANG KALI' : 'BOOKS I WOULD HAPPILY REREAD'}
+            text={
+              lang === 'id'
+                ? 'Buku yang akan aku baca berulang kali'
+                : 'Books I would happily reread'
+            }
           />
         </h3>
-        {activeBook && (
-          <span className="text-[11px] font-mono text-neutral-400">
-            {`${activeBook.title} · ${activeBook.author}`}
-          </span>
-        )}
       </div>
 
-      {/* 3D Bookshelf Stage */}
+      {/* Spine-to-Flat-Cover Bookshelf Stage */}
       <MobileCurtainBlock>
         <div
           ref={stageRef}
           data-shelved={shelved ? 'true' : 'false'}
-          className="relative rounded-xl border border-neutral-200/90 dark:border-neutral-800 bg-neutral-50/50 dark:bg-neutral-900/30 pt-8 pb-5 px-2 sm:px-4 overflow-x-auto"
+          className="relative rounded-2xl border border-black/[0.08] dark:border-white/[0.09] bg-white dark:bg-[#18181a] pt-7 pb-5 px-3 sm:px-5"
         >
-        <div className="min-w-[540px] flex flex-col items-center">
-          {/* Books Row */}
-          <div className="flex items-end justify-center gap-[5px] sm:gap-[6px] px-2">
-            {BOOKSHELF_ITEMS.map((book, index) => {
-              const isOpen = activeBookId === book.id;
-              const coverWidth = Math.round(book.height * 0.67);
-              const openSlotWidth = coverWidth + 18;
-              const staggerDelayMs = shelveDone ? 0 : index * 75;
+          <div className="overflow-x-auto no-scrollbar pb-1">
+            <div className="min-w-[540px] flex flex-col items-center">
+              {/* Books Row */}
+              <div className="flex items-end justify-center gap-[6px] px-2 pt-3">
+                {BOOKSHELF_ITEMS.map((book, index) => {
+                  const isOpen = activeBookId === book.id;
+                  const scaledHeight = Math.round(book.height * 0.86);
+                  const coverWidth = Math.round(scaledHeight * 0.66);
+                  const closedWidth = Math.max(36, Math.round(book.spineWidth * 0.9));
+                  const staggerDelayMs = shelveDone ? 0 : index * 60;
 
-              return (
-                <button
-                  key={book.id}
-                  type="button"
-                  onClick={() => handleBookClick(book.id)}
-                  aria-expanded={isOpen}
-                  aria-label={`${book.title} - ${book.author}`}
-                  style={{
-                    width: isOpen ? `${openSlotWidth}px` : `${book.spineWidth}px`,
-                    height: `${book.height}px`,
-                    perspective: '1100px',
-                    transition:
-                      'width 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
-                  }}
-                  className={`group/book relative shrink-0 cursor-pointer bg-transparent border-0 p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-500 ${
-                    isOpen ? 'z-20' : 'z-10 hover:-translate-y-2.5'
-                  }`}
-                >
-                  {/* Sequential Left-to-Right Book Shelving Entrance Wrapper */}
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '100%',
-                      opacity: shelved ? 1 : 0,
-                      transform: shelved
-                        ? 'translate3d(0px, 0px, 0px) rotateZ(0deg)'
-                        : 'translate3d(-16px, -38px, 0px) rotateZ(-9deg)',
-                      transformOrigin: 'bottom left',
-                      transitionProperty: 'opacity, transform',
-                      transitionDuration: '520ms',
-                      transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                      transitionDelay: `${staggerDelayMs}ms`,
-                      willChange: shelveDone ? 'auto' : 'transform, opacity',
-                    }}
-                  >
-                    {/* 3D Preserve-3D Book Object */}
-                    <div
+                  return (
+                    <button
+                      key={book.id}
+                      type="button"
+                      data-book-id={book.id}
+                      onClick={() => handleBookClick(book.id)}
+                      aria-expanded={isOpen}
+                      aria-label={`${book.title} by ${book.author}`}
                       style={{
-                        width: '100%',
-                        height: '100%',
-                        position: 'relative',
-                        transformStyle: 'preserve-3d',
-                        transition: 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)',
-                        transform: isOpen
-                          ? 'translateX(12px) rotateY(-76deg)'
-                          : 'translateX(0px) rotateY(0deg)',
-                        transformOrigin: 'left center',
+                        width: isOpen ? `${coverWidth}px` : `${closedWidth}px`,
+                        height: `${scaledHeight}px`,
+                        transition:
+                          'width 460ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease',
+                        boxShadow: isOpen
+                          ? '0 18px 34px -14px rgba(0, 0, 0, 0.38)'
+                          : '0 4px 10px -6px rgba(0, 0, 0, 0.2)',
                       }}
+                      className={`relative shrink-0 rounded-[6px] overflow-hidden border border-black/[0.08] dark:border-white/[0.1] bg-transparent p-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-500 ${
+                        isOpen ? 'z-20 -translate-y-2' : 'z-10 hover:-translate-y-1.5'
+                      }`}
                     >
-                      {/* 1. SPINE FACE (Front at 0deg) */}
+                      {/* Entrance Wrapper */}
                       <div
                         style={{
-                          width: `${book.spineWidth}px`,
-                          height: `${book.height}px`,
-                          backgroundColor: book.spineBg,
-                          color: book.spineText,
-                          border: book.spineBorder ? `1px solid ${book.spineBorder}` : undefined,
-                          backfaceVisibility: 'hidden',
+                          width: '100%',
+                          height: '100%',
+                          opacity: shelved ? 1 : 0,
+                          transform: shelved
+                            ? 'translate3d(0px, 0px, 0px)'
+                            : 'translate3d(0px, -18px, 0px)',
+                          transitionProperty: 'opacity, transform',
+                          transitionDuration: '480ms',
+                          transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                          transitionDelay: `${staggerDelayMs}ms`,
                         }}
-                        className="relative rounded-t-[2px] overflow-hidden shadow-md"
+                        className="relative w-full h-full"
                       >
-                        {book.renderSpine()}
-
-                        {/* Realistic Cylindrical Spine Lighting Overlay */}
+                        {/* Flat, Even Front Cover (Zero Left Crease / Cekungan) */}
                         <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0"
+                          className="absolute inset-0 transition-opacity duration-250 ease-out"
                           style={{
-                            background:
-                              'linear-gradient(90deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0.06) 18%, rgba(0,0,0,0) 72%, rgba(0,0,0,0.24) 100%)',
+                            opacity: isOpen ? 1 : 0,
+                            pointerEvents: isOpen ? 'auto' : 'none',
                           }}
-                        />
-                      </div>
+                        >
+                          <img
+                            src={withBase(book.cover)}
+                            alt={book.title}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover block select-none"
+                            draggable={false}
+                          />
+                        </div>
 
-                      {/* 2. FRONT COVER FACE (Attached to right edge of spine at 90deg) */}
-                      <div
-                        style={{
-                          position: 'absolute',
-                          top: 0,
-                          left: `${book.spineWidth - 1}px`,
-                          width: `${coverWidth}px`,
-                          height: `${book.height}px`,
-                          transformOrigin: 'left center',
-                          transform: 'rotateY(92deg)',
-                          backfaceVisibility: 'hidden',
-                        }}
-                        className="rounded-r-[3px] overflow-hidden shadow-2xl bg-neutral-900 border border-black/10 dark:border-white/10"
-                      >
-                        <img
-                          src={withBase(book.cover)}
-                          alt={book.title}
-                          className="w-full h-full object-cover block select-none"
-                          draggable={false}
-                        />
-
-                        {/* Realistic Book Hinge Crease & Lighting */}
+                        {/* Vertical Spine Face */}
                         <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0"
+                          className="absolute inset-0 transition-opacity duration-250 ease-out"
                           style={{
-                            background:
-                              'linear-gradient(90deg, rgba(0,0,0,0.34) 0%, rgba(255,255,255,0.22) 3.5%, rgba(0,0,0,0.12) 6.5%, rgba(255,255,255,0.06) 9%, transparent 18%)',
+                            backgroundColor: book.spineBg,
+                            color: book.spineText,
+                            opacity: isOpen ? 0 : 1,
+                            pointerEvents: isOpen ? 'none' : 'auto',
                           }}
-                        />
+                        >
+                          {book.renderSpine()}
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Clean Architectural Shelf Ledge */}
+              <div className="mt-2.5 w-full max-w-[620px] h-[5px] rounded-full bg-neutral-200 dark:bg-neutral-800" />
+            </div>
           </div>
 
-          {/* Minimalist Shelf Ledge (Matches Video Bottom Bar) */}
-          <div className="w-full max-w-[650px] h-[11px] rounded-full bg-[#e4e4e7] dark:bg-[#27272a] shadow-inner" />
-        </div>
+          {/* Clean Caption: Title & Author Only */}
+          {activeBook && (
+            <div className="mt-3.5 px-1 flex flex-wrap items-baseline gap-2">
+              <span className="text-[14px] font-semibold tracking-tight text-neutral-900 dark:text-neutral-100">
+                {activeBook.title}
+              </span>
+              <span className="text-[12.5px] text-neutral-500 dark:text-neutral-400">
+                {activeBook.author}
+              </span>
+            </div>
+          )}
         </div>
       </MobileCurtainBlock>
     </div>

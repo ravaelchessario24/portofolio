@@ -35,6 +35,7 @@ import {
   pick,
 } from './blueprintData';
 import { dashedX, dashedY, LazyLoopVideo, PointText } from './BlueprintHelpers';
+import { ProjectShowcaseCard } from './ProjectShowcase';
 import {
   IconAbout,
   IconContact,
@@ -378,23 +379,35 @@ export function AllProjectsView({
   return (
     <div className="w-full pb-20">
       <div className="px-4 md:px-6 pt-6 pb-4">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs font-mono text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          {lang === 'id' ? 'Kembali ke Beranda' : 'Back to Home'}
-        </button>
-        <h1 className="mt-3 text-xl md:text-2xl font-bold tracking-tight">
-          {lang === 'id' ? 'Semua Proyek & Studi Kasus' : 'All Projects & Case Studies'}
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            {lang === 'id' ? 'Kembali ke Beranda' : 'Back to Home'}
+          </button>
+          <a
+            href="https://github.com/ravaelchessario24"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[12.5px] font-medium text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 transition-colors"
+          >
+            <span>{lang === 'id' ? 'Lihat semua di GitHub' : 'View all on GitHub'}</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
+
+        <h1 className="mt-3 text-xl md:text-2xl font-semibold tracking-[-0.025em] text-neutral-900 dark:text-neutral-100">
+          {lang === 'id' ? 'Semua Proyek' : 'All Projects'}
         </h1>
 
-        {/* Category Filter Buttons */}
+        {/* Category Filter Tabs (Lives on All Projects page) */}
         <div
           role="tablist"
           aria-label={lang === 'id' ? 'Filter Kategori Proyek' : 'Filter Project Categories'}
-          className="mt-3 flex flex-wrap items-center gap-1.5"
+          className="mt-3.5 flex flex-wrap items-center gap-1.5"
         >
           {projectCategories.map((cat) => {
             const isSelected = selectedCategory === cat.key;
@@ -408,23 +421,24 @@ export function AllProjectsView({
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
+                data-project-filter={cat.key}
                 onClick={() => {
                   if (selectedCategory !== cat.key) {
                     triggerHapticAndSound('switch');
                     setSelectedCategory(cat.key);
                   }
                 }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] font-mono border transition-all duration-200 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium border transition-colors duration-200 cursor-pointer ${
                   isSelected
-                    ? 'bg-neutral-950 text-white border-neutral-950 dark:bg-white dark:text-neutral-950 dark:border-white font-semibold shadow-xs'
-                    : 'bg-white/80 dark:bg-neutral-900/70 text-neutral-600 dark:text-neutral-400 border-neutral-300/80 dark:border-neutral-700/80 hover:border-neutral-500 dark:hover:border-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
+                    ? 'bg-neutral-900 text-white border-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 dark:border-neutral-100'
+                    : 'bg-transparent text-neutral-600 dark:text-neutral-400 border-black/[0.09] dark:border-white/[0.11] hover:border-black/[0.2] dark:hover:border-white/[0.24] hover:text-neutral-900 dark:hover:text-neutral-100'
                 }`}
               >
                 <span>{pick(cat.label, lang)}</span>
                 <span
-                  className={`text-[10px] ${
+                  className={`text-[11px] ${
                     isSelected
-                      ? 'text-white/75 dark:text-neutral-950/65'
+                      ? 'text-white/70 dark:text-neutral-900/60'
                       : 'text-neutral-400 dark:text-neutral-500'
                   }`}
                 >
@@ -438,85 +452,19 @@ export function AllProjectsView({
 
       <div className="w-full h-[1px]" style={dashedX} />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 relative">
-        {filteredProjects.length > 1 && (
-          <div
-            className="hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[1px] pointer-events-none"
-            style={dashedY}
-          />
-        )}
-        {filteredProjects.map((project) => {
-          const categoryLabel = pick(projectCategoryLabels[project.category], lang);
-          const displayedTech = project.homeTech ?? project.tech;
-          return (
-            <div
+      <div className="px-4 md:px-6 pt-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {filteredProjects.map((project) => (
+            <ProjectShowcaseCard
               key={project.slug}
-              onClick={() => onSelectProject(project.slug)}
-              className="group p-5 transition-colors hover:bg-neutral-50/70 dark:hover:bg-neutral-900/40 border-b border-neutral-200/90 dark:border-neutral-800 cursor-pointer"
-            >
-              <div
-                style={project.previewBg ? { backgroundColor: project.previewBg } : undefined}
-                className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 mb-4"
-              >
-                {project.videoSrc ? (
-                  <LazyLoopVideo
-                    src={withBase(project.videoSrc)}
-                    poster={withBase(project.src)}
-                    ariaLabel={pick(project.title, lang)}
-                    className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300"
-                  />
-                ) : (
-                  <img
-                    src={withBase(project.src)}
-                    alt={pick(project.title, lang)}
-                    className={`w-full h-full ${
-                      project.previewFit === 'contain'
-                        ? 'object-contain object-center p-1.5'
-                        : 'object-cover'
-                    } group-hover:scale-[1.02] transition-transform duration-300`}
-                  />
-                )}
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
-                    {project.status === 'live'
-                      ? lang === 'id'
-                        ? 'Selesai & Aktif'
-                        : 'Live & Verified'
-                      : project.status}
-                  </span>
-                  <span className="text-[10.5px] font-mono px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
-                    {categoryLabel}
-                  </span>
-                </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-neutral-400 tabular-nums">
-                  {project.year}
-                </span>
-              </div>
-              <h2 className="mt-1.5 text-base font-semibold text-neutral-900 dark:text-neutral-100 group-hover:underline">
-                {pick(project.title, lang)}
-              </h2>
-              <p className="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                {pick(project.description, lang)}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {displayedTech.map((t) => {
-                  const Icon = iconMap[t];
-                  return (
-                    <span
-                      key={t}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300"
-                    >
-                      {Icon && <Icon className="w-3 h-3" />}
-                      {techNames[t] || t}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
+              project={project}
+              lang={lang}
+              withBase={withBase}
+              isWide={Boolean(project.featuredLead) && selectedCategory === 'all'}
+              onInspect={onSelectProject}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );
