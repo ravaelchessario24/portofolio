@@ -1,9 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, X } from 'lucide-react';
 import type Lenis from 'lenis';
 import { triggerHapticAndSound } from '../../lib/feedback';
 import {
-  type AnimeItem,
   type Lang,
   animeWithCovers,
 } from './blueprintData';
@@ -39,8 +37,8 @@ interface AboutMeHomeSectionProps {
 
 /**
  * Unified Home "About Me" section placed right after Projects:
- * 1. Editorial Story ("THE PERSON BEHIND THE SCREEN" + "Hi, I'm Ravael." + Tommy + inline photos/bike video + Based in/Education + Signature & inline Memories Folder)
- * 2. Favorite Films & Series (compact zero-orphan poster grid: 10 on desktop 5-col, 9 on mobile 3-col, with Show All (17) + Film Detail Modal)
+ * 1. Editorial Story ("THE PERSON BEHIND THE SCREEN" + "Hi, I'm Ravael." + Tommy + inline photos/bike video + Signature & inline Memories Folder)
+ * 2. Favorite Films & Series (compact zero-orphan poster grid: 10 on desktop 5-col, 9 on mobile 3-col, with Show All (17))
  * 3. Interactive 3D Bookshelf
  * 4. Unified GitHub Contributions (Tommy Edition — shares the About Me INDEX anchor)
  */
@@ -52,7 +50,6 @@ export function AboutMeHomeSection({
 }: AboutMeHomeSectionProps) {
   const [showAllMovies, setShowAllMovies] = useState(false);
   const [isSmUp, setIsSmUp] = useState(true);
-  const [selectedAnime, setSelectedAnime] = useState<AnimeItem | null>(null);
   const [zoomedInlineMedia, setZoomedInlineMedia] = useState<'then' | 'now' | 'bike' | null>(null);
   const [artistAnim, setArtistAnim] = useState<{
     idx: number;
@@ -86,16 +83,15 @@ export function AboutMeHomeSection({
   }, []);
 
   useEffect(() => {
-    if (!zoomedInlineMedia && !selectedAnime) return;
+    if (!zoomedInlineMedia) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setZoomedInlineMedia(null);
-        setSelectedAnime(null);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [zoomedInlineMedia, selectedAnime]);
+  }, [zoomedInlineMedia]);
 
   useEffect(() => {
     const measure = () => {
@@ -372,14 +368,9 @@ export function AboutMeHomeSection({
               className="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5"
             >
               {displayedMovies.map((movie) => (
-                <button
+                <div
                   key={movie.title}
-                  type="button"
-                  onClick={() => {
-                    triggerHapticAndSound('tap');
-                    setSelectedAnime(movie);
-                  }}
-                  className="group relative aspect-[3/4] rounded-[10px] overflow-hidden border border-neutral-200/90 dark:border-neutral-800 text-left cursor-pointer bg-neutral-900"
+                  className="group relative aspect-[3/4] rounded-[10px] overflow-hidden border border-neutral-200/90 dark:border-neutral-800 text-left bg-neutral-900 select-none"
                 >
                   <img
                     src={withBase((movie.cover || '').replace(/^\//, ''))}
@@ -394,7 +385,7 @@ export function AboutMeHomeSection({
                       {movie.title}
                     </p>
                   </div>
-                </button>
+                </div>
               ))}
             </div>
           </MobileCurtainBlock>
@@ -470,94 +461,6 @@ export function AboutMeHomeSection({
               )}
             </div>
           </button>
-        </div>
-      )}
-
-      {/* Movie Detail Modal (Opens directly on Home when clicking any film poster) */}
-      {selectedAnime && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          data-movie-detail-modal="true"
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setSelectedAnime(null)}
-        >
-          <div
-            className="max-w-lg w-full rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 overflow-hidden shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex gap-4 p-4">
-              {selectedAnime.cover && (
-                <img
-                  src={withBase(selectedAnime.cover.replace(/^\//, ''))}
-                  alt={selectedAnime.title}
-                  className="w-28 h-40 object-cover rounded-lg border border-neutral-300 dark:border-neutral-700 shrink-0"
-                />
-              )}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                      {selectedAnime.title}
-                    </h3>
-                    {selectedAnime.studio && (
-                      <p className="text-xs text-neutral-500">{selectedAnime.studio}</p>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedAnime(null)}
-                    aria-label="Close"
-                    className="p-1 rounded-md text-neutral-500 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] font-mono text-neutral-500">
-                  {selectedAnime.year && <span>{selectedAnime.year}</span>}
-                  {selectedAnime.episodes && selectedAnime.episodes > 1 ? (
-                    <span>· {selectedAnime.episodes} eps</span>
-                  ) : selectedAnime.runtime ? (
-                    <span>· {selectedAnime.runtime} min</span>
-                  ) : null}
-                  {selectedAnime.score && <span>· ★ {(selectedAnime.score / 10).toFixed(1)}</span>}
-                  {selectedAnime.note && <span>· {selectedAnime.note}</span>}
-                </div>
-
-                {selectedAnime.genres && (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {selectedAnime.genres.map((g) => (
-                      <span
-                        key={g}
-                        className="px-2 py-0.5 text-[10px] font-mono rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
-                      >
-                        {g}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {selectedAnime.synopsis && (
-                  <p className="mt-2.5 text-xs text-neutral-600 dark:text-neutral-400 line-clamp-4 leading-relaxed">
-                    {selectedAnime.synopsis}
-                  </p>
-                )}
-
-                {selectedAnime.url && (
-                  <a
-                    href={selectedAnime.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-mono text-neutral-900 dark:text-white hover:underline"
-                  >
-                    {lang === 'id' ? 'Referensi Film' : 'Film Reference'}{' '}
-                    <ArrowUpRight className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
         </div>
       )}
     </section>

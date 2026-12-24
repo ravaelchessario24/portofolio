@@ -657,16 +657,16 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
 
       {/* Focused Centered Editorial Column (Tighter max-w-[660px] measure for balanced margins on all desktops) */}
       <div data-bp="column" className="w-full max-w-[660px] mx-auto px-2.5 sm:px-4 pt-3 sm:pt-4">
-        {/* Top Utility Bar -> Smoothly becomes a Desktop Frosted Floating Pill When Scrolling Down (No Search Icon; Theme Icon Desktop-Only) */}
+        {/* Top Utility Bar -> Smoothly becomes a Frosted Floating Pill on Scroll Across ALL Devices (No Search Icon; Theme Icon Desktop-Only) */}
         <div
           data-step="1"
           data-floating-topbar={hasScrolledTop ? 'true' : 'false'}
-          className="hero-stagger relative md:sticky md:top-3 z-40 px-2 sm:px-3"
+          className="hero-stagger sticky top-2.5 sm:top-3 z-40 px-2 sm:px-3"
         >
           <div
             className={`flex items-center justify-between gap-2 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               hasScrolledTop
-                ? 'px-2 md:px-4 py-1 md:py-1.5 rounded-full bg-transparent md:bg-white/88 md:dark:bg-neutral-900/88 md:backdrop-blur-xl border border-transparent md:border-black/[0.08] md:dark:border-white/[0.12] md:shadow-[0_12px_30px_-12px_rgba(0,0,0,0.22)]'
+                ? 'px-3 sm:px-4 py-1.5 rounded-full bg-white/88 dark:bg-neutral-900/88 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.12] shadow-[0_12px_30px_-12px_rgba(0,0,0,0.22)]'
                 : 'px-2 py-1 rounded-full bg-transparent border border-transparent'
             }`}
           >
@@ -1412,49 +1412,46 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                   />
                 </h2>
 
-                <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Left Card: Education */}
-                  <MobileCurtainBlock className="h-full">
-                    <div className="h-full p-4 rounded-lg border border-neutral-200/90 dark:border-neutral-800 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                            <MobileCurtainReveal
-                              text={lang === 'id' ? 'Pendidikan Tinggi' : 'Higher Education'}
-                            />
-                          </h3>
-                          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-                            Cum Laude
-                          </span>
-                        </div>
-
-                        <div className="mt-3 flex items-start gap-3">
+                <div className="mt-4 space-y-3.5">
+                  {/* Full-Width Higher Education Card (Eliminates narrow vertical coursework stacking & empty right void) */}
+                  <MobileCurtainBlock>
+                    <div className="p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5 sm:gap-4">
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
                           <img
                             src={withBase('images/itb-ad-logo.webp')}
                             alt="ITB Ahmad Dahlan Jakarta"
                             className="w-10 h-10 rounded-md object-contain border border-neutral-300 dark:border-neutral-700 p-1 bg-white shrink-0"
                           />
-                          <div className="text-xs text-neutral-600 dark:text-neutral-400 space-y-1">
-                            <p className="font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
-                              Institut Teknologi dan Bisnis Ahmad Dahlan Jakarta
-                            </p>
-                            <p>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <h3 className="text-[13.5px] sm:text-sm font-semibold leading-snug text-neutral-900 dark:text-neutral-100">
+                                Institut Teknologi dan Bisnis Ahmad Dahlan Jakarta
+                              </h3>
+                              <span className="text-[10.5px] font-mono leading-none px-1.5 py-[3px] rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 whitespace-nowrap shrink-0">
+                                Cum Laude
+                              </span>
+                            </div>
+                            <p className="text-xs text-neutral-500 mt-1">
                               {lang === 'id'
                                 ? 'Sarjana Komputer (S.Kom), S1 Teknologi Informasi'
                                 : 'Bachelor of Information Technology (B.Sc. IT)'}
                             </p>
-                            <p className="text-neutral-500 font-mono">2022 – 2026</p>
-                            <p className="text-neutral-500">
-                              {lang === 'id' ? 'IPK:' : 'GPA:'}{' '}
-                              <span className="text-neutral-900 dark:text-neutral-100 font-mono font-bold">
-                                {lang === 'id' ? '3,77 / 4,00' : '3.77 / 4.00'}
-                              </span>
-                            </p>
                           </div>
+                        </div>
+
+                        <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1 shrink-0 sm:text-right font-mono text-[11.5px] text-neutral-500 whitespace-nowrap pt-0.5 sm:pt-0">
+                          <span>2022 – 2026</span>
+                          <span>
+                            {lang === 'id' ? 'IPK:' : 'GPA:'}{' '}
+                            <strong className="text-neutral-900 dark:text-neutral-100 font-bold">
+                              {lang === 'id' ? '3,77 / 4,00' : '3.77 / 4.00'}
+                            </strong>
+                          </span>
                         </div>
                       </div>
 
-                      <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-neutral-800">
+                      <div className="mt-3.5 pt-3 border-t border-neutral-200/80 dark:border-neutral-800">
                         <p className="text-[11px] font-mono uppercase tracking-wider text-neutral-500 mb-2">
                           {lang === 'id' ? 'Mata Kuliah Relevan' : 'Relevant Coursework'}
                         </p>
@@ -1475,41 +1472,26 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                     </div>
                   </MobileCurtainBlock>
 
-                  {/* Right Card: Strictly 2 Professional Certifications (Text Only — No Duplicate Cert Image) */}
-                  <MobileCurtainBlock className="h-full" delayMs={75}>
-                    <div className="h-full p-4 rounded-lg border border-neutral-200/90 dark:border-neutral-800">
-                      <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-                        <MobileCurtainReveal
-                          text={lang === 'id' ? 'Sertifikasi Pelatihan' : 'Training Certifications'}
-                        />
-                      </h3>
-
-                      <div className="mt-3 space-y-3 text-xs text-neutral-600 dark:text-neutral-400">
-                        {blueprintCertifications.map((cert, idx) => (
-                          <div
-                            key={cert.id}
-                            className={
-                              idx === 0
-                                ? 'pb-3 border-b border-neutral-200 dark:border-neutral-800'
-                                : ''
-                            }
-                          >
+                  {/* Equal-Height Side-by-Side Training Certifications Row */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {blueprintCertifications.map((cert, idx) => (
+                      <MobileCurtainBlock key={cert.id} className="h-full" delayMs={60 + idx * 50}>
+                        <div className="h-full p-3.5 rounded-xl border border-neutral-200/90 dark:border-neutral-800 flex flex-col justify-between gap-2 text-xs text-neutral-600 dark:text-neutral-400">
+                          <div>
                             <p className="font-semibold text-neutral-900 dark:text-neutral-100 leading-snug">
                               {cert.title}
                             </p>
-                            <p className="text-neutral-500 mt-0.5">
+                            <p className="text-neutral-500 mt-1 leading-relaxed">
                               {pick(cert.period, lang)} · {pick(cert.detail, lang)}
                             </p>
-                            {cert.credentialId && (
-                              <p className="text-[11px] text-neutral-500 font-mono mt-0.5">
-                                ID: {cert.credentialId}
-                              </p>
-                            )}
                           </div>
-                        ))}
-                      </div>
-                    </div>
-                  </MobileCurtainBlock>
+                          <p className="text-[11px] text-neutral-500 font-mono">
+                            {cert.credentialId ? `ID: ${cert.credentialId}` : cert.issuer}
+                          </p>
+                        </div>
+                      </MobileCurtainBlock>
+                    ))}
+                  </div>
                 </div>
               </div>
             </section>

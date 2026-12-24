@@ -56,18 +56,18 @@
     "runtime": 155
   },
   {
-    "title": "The Godfather",
+    "title": "Oppenheimer",
     "section": "favorites",
     "status": "Completed",
     "episodes": 1,
-    "year": 1972,
-    "cover": "/movies/the-godfather.webp",
-    "url": "https://en.wikipedia.org/wiki/The_Godfather",
-    "synopsis": "Mahakarya sinema klasik Francis Ford Coppola tentang keluarga Corleone, dinamika kekuasaan, loyalitas, dan transformasi Michael Corleone mewarisi takhta keluarga.",
-    "genres": ["Crime", "Drama"],
-    "score": 92,
-    "studio": "Paramount Pictures · Francis Ford Coppola",
-    "runtime": 175
+    "year": 2023,
+    "cover": "/movies/oppenheimer.webp",
+    "url": "https://en.wikipedia.org/wiki/Oppenheimer_(film)",
+    "synopsis": "Biopik epik garapan Christopher Nolan tentang fisikawan teoretis J. Robert Oppenheimer yang memimpin Proyek Manhattan hingga terciptanya senjata nuklir pertama dan dilema moral setelahnya.",
+    "genres": ["Biography", "Drama", "History"],
+    "score": 89,
+    "studio": "Universal Pictures · Christopher Nolan",
+    "runtime": 180
   },
   {
     "title": "Iron Man",
@@ -126,20 +126,6 @@
     "runtime": 126
   },
   {
-    "title": "(500) Days of Summer",
-    "section": "favorites",
-    "status": "Completed",
-    "episodes": 1,
-    "year": 2009,
-    "cover": "/movies/500-days-of-summer.webp",
-    "url": "https://en.wikipedia.org/wiki/500_Days_of_Summer",
-    "synopsis": "Potret non-linear yang jujur dan realistis tentang ekspektasi vs realita dalam hubungan Tom dan Summer selama 500 hari.",
-    "genres": ["Romance", "Comedy", "Drama"],
-    "score": 82,
-    "studio": "Fox Searchlight · Marc Webb",
-    "runtime": 95
-  },
-  {
     "title": "Interstellar",
     "section": "favorites",
     "status": "Completed",
@@ -152,6 +138,20 @@
     "score": 90,
     "studio": "Paramount · Christopher Nolan",
     "runtime": 169
+  },
+  {
+    "title": "(500) Days of Summer",
+    "section": "favorites",
+    "status": "Completed",
+    "episodes": 1,
+    "year": 2009,
+    "cover": "/movies/500-days-of-summer.webp",
+    "url": "https://en.wikipedia.org/wiki/500_Days_of_Summer",
+    "synopsis": "Potret non-linear yang jujur dan realistis tentang ekspektasi vs realita dalam hubungan Tom dan Summer selama 500 hari.",
+    "genres": ["Romance", "Comedy", "Drama"],
+    "score": 82,
+    "studio": "Fox Searchlight · Marc Webb",
+    "runtime": 95
   },
   {
     "title": "Spider-Man: Brand New Day",
