@@ -513,14 +513,14 @@ export function ExperienceTimelineView({
             key={exp.id}
             className="rounded-xl border border-neutral-200/90 dark:border-neutral-800 p-4 md:p-5 bg-neutral-50/40 dark:bg-neutral-900/30"
           >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 {exp.srcDark ? (
                   <>
                     <img
                       src={withBase(exp.src)}
                       alt={pick(exp.title, lang)}
-                      className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 block dark:hidden ${
+                      className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 shrink-0 block dark:hidden ${
                         exp.imageFit === 'contain'
                           ? 'object-contain p-1 bg-white'
                           : 'object-cover bg-white'
@@ -529,7 +529,7 @@ export function ExperienceTimelineView({
                     <img
                       src={withBase(exp.srcDark)}
                       alt={pick(exp.title, lang)}
-                      className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 hidden dark:block ${
+                      className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 shrink-0 hidden dark:block ${
                         exp.imageFit === 'contain'
                           ? 'object-contain p-1 bg-neutral-900'
                           : 'object-cover bg-neutral-900'
@@ -540,14 +540,14 @@ export function ExperienceTimelineView({
                   <img
                     src={withBase(exp.src)}
                     alt={pick(exp.title, lang)}
-                    className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 ${
+                    className={`w-11 h-11 rounded-lg border border-neutral-300 dark:border-neutral-700 shrink-0 ${
                       exp.imageFit === 'contain'
                         ? 'object-contain p-1 bg-white dark:bg-neutral-900'
                         : 'object-cover bg-white'
                     }`}
                   />
                 )}
-                <div>
+                <div className="min-w-0">
                   <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">
                     {pick(exp.title, lang)}
                   </h2>
@@ -557,7 +557,7 @@ export function ExperienceTimelineView({
                   </p>
                 </div>
               </div>
-              <div className="text-left sm:text-right font-mono text-xs text-neutral-500">
+              <div className="text-left sm:text-right font-mono text-xs text-neutral-500 shrink-0 whitespace-nowrap">
                 <div>{pick(exp.dates, lang)}</div>
                 <div>{pick(exp.location, lang)}</div>
               </div>

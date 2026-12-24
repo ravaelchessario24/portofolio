@@ -1186,8 +1186,8 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                           onClick={() => setOpenExpIndex(isOpen ? null : index)}
                           className="p-3.5 rounded-lg border border-neutral-200/90 dark:border-neutral-800 transition hover:border-neutral-400 dark:hover:border-neutral-600 cursor-pointer"
                         >
-                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
-                          <div className="flex gap-3">
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2.5 sm:gap-4">
+                          <div className="flex items-start gap-3 min-w-0 flex-1">
                             {exp.srcDark ? (
                               <>
                                 <img
@@ -1220,13 +1220,13 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                 }`}
                               />
                             )}
-                            <div>
-                              <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <h3 className="text-[13.5px] sm:text-sm font-semibold leading-snug text-neutral-900 dark:text-neutral-100">
                                   {pick(exp.title, lang)}
                                 </h3>
                                 <span
-                                  className={`inline-flex items-center gap-1.5 text-[11px] font-mono px-2 py-[2px] rounded border ${
+                                  className={`inline-flex items-center gap-1 text-[10.5px] font-mono leading-none px-1.5 py-[3px] rounded border whitespace-nowrap shrink-0 ${
                                     exp.isCurrent
                                       ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                                       : 'border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400'
@@ -1238,22 +1238,22 @@ export default function PortfolioApp({ baseUrl = '/' }: PortfolioAppProps) {
                                   {pick(exp.type, lang)}
                                 </span>
                               </div>
-                              <p className="text-xs text-neutral-500 mt-0.5">
+                              <p className="text-xs text-neutral-500 mt-1 leading-snug">
                                 {pick(exp.role, lang)}
                               </p>
                             </div>
                           </div>
 
-                          <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 text-xs text-neutral-500">
-                            <div className="flex items-center gap-1 font-mono">
+                          <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1 shrink-0 sm:text-right text-neutral-500 pt-0.5 sm:pt-0">
+                            <div className="inline-flex items-center gap-1 font-mono text-[11.5px] whitespace-nowrap">
                               <span>{pick(exp.dates, lang)}</span>
                               <ChevronDown
-                                className={`w-4 h-4 transition-transform duration-300 ${
+                                className={`w-3.5 h-3.5 shrink-0 transition-transform duration-300 ${
                                   isOpen ? 'rotate-180' : ''
                                 }`}
                               />
                             </div>
-                            <p className="text-[11px]">{pick(exp.location, lang)}</p>
+                            <p className="text-[11px] whitespace-nowrap">{pick(exp.location, lang)}</p>
                           </div>
                         </div>
 
