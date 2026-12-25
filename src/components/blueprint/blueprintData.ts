@@ -743,6 +743,7 @@ export const blueprintProjects: BlueprintProject[] = [
     },
     homeTech: ['excel', 'pivottable', 'xlookup', 'datacleaning', 'sheets'],
     tech: ['excel', 'pivottable', 'xlookup', 'datacleaning', 'sheets'],
+    github: 'https://github.com/ravaelchessario24/klinik-medinara',
     downloads: [
       {
         file: 'files/Klinik_Medinara_Dashboard.xlsx',
